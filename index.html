@@ -121,6 +121,10 @@
   .gcard:hover{transform:translateY(-3px)}
   .gcard.selected{border-color:var(--gold);box-shadow:0 0 0 2px #fbbf2455,0 8px 18px #0008;transform:translateY(-5px)}
   .gcard.cant{opacity:.55;filter:saturate(.45)}
+  .gcard.flak-full{border-color:#b45309}
+  .gcard.flak-full .art{filter:saturate(.35) brightness(.75)}
+  .gcard .limit-badge{position:absolute;top:-.45rem;right:-.3rem;z-index:2;background:#365314;border:2px solid #d9f99d;color:#ecfccb;border-radius:99px;padding:.08rem .45rem;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.72rem;line-height:1.25;white-space:nowrap}
+  .gcard .limit-badge.full{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
   .gcard .cost{position:absolute;top:-.45rem;left:-.35rem;width:1.75rem;height:1.75rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea 65%,#6b21a8);border:2px solid #e9d5ff;color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.02rem;z-index:2}
   .gcard .art{height:4.15rem;border-radius:.5rem;overflow:hidden;background:#87a5ba}
   .gcard .art img{width:100%;height:100%;object-fit:cover;display:block}
@@ -210,6 +214,7 @@
       <span class="chip">Hidak: <b id="bridgeStatus">senkié</b></span>
       <span class="chip">Mana bónusz: <b id="manaBonus">nincs</b></span>
       <span class="chip">Flakturmok: <b id="towerStatus">1 - 1</b></span>
+      <span class="chip">Védelmi lövegek: <b id="flakStatus">0 / 4</b></span>
     </div>
     <div class="toast" id="toast"></div>
     <div class="arena-tools">
@@ -287,7 +292,7 @@
     <details class="card-box">
       <summary>Hogyan kell játszani?</summary>
       <ul>
-        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz.</li>
+        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le.</li>
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 30 percen belül.</li>
         <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A lőtávjuk jóval nagyobb a tankokénál (Flakzwilling 40: 34 m, Flak 40: 33 m, Flak 41: 31 m), ezért a lerakási zóna elejéről a hídon túl is fedezik a sávot, hátrébb téve pedig biztonságosabban lőhetnek.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
@@ -296,7 +301,7 @@
         <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán akár 10x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
         <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp.</li>
         <li>A Flakzwilling csövenként 490-et sebez, és a két cső egymás után töltődik újra: a 20 másodperces teljes újratöltésből 10 másodperc után az egyik cső már lövésre kész, újabb 10 másodperc után a másik is. Egy töltött csővel is lehet lőni, nem kell megvárni a másikat. Ha mindkét cső töltve van, és a cél HP-ja 490 fölött, de legfeljebb 980 körül van, mindkét csövet egyszerre lövi rá dupla sortűzzel, két jól látható lövedékkel. Nagyobb HP-jú célra tu-tu: előbb az egyik, kb. 0,5 másodperccel később a másik cső lő. Ha egy lövés megöli a célt, a másik cső nem pazarlódik rá, hanem a következő ellenségre fordul.</li>
-        <li>A pálya 200 hosszú és 87 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
+        <li>A pálya 200 hosszú és 87 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
@@ -2109,6 +2114,7 @@ const caliberText=c=>c.caliber+' mm';
 const LANES=[-25.5,0,25.5],GROUND_Y=.25,TOWER_X=78,DEPLOY_BACK=72,DEPLOY_FRONT=19; /* három sáv, 200 hosszú és 87 széles pálya (50 százalékkal szélesebb a korábbinál), tornyok a két végén */
 const MAP_LEN=200,MAP_WID=87,RIVER_HALF=5.8,BRIDGE_HALF=3.4; /* folyózóna és híd-folyosó félszélessége: tank csak hídon kelhet át */
 const MATCH_TIME=1800; /* 30 perces időkorlát */
+const MAX_FLAK_PER_PLAYER=4; /* védelmi lövegből (kind:'flak') játékosonként legfeljebb ennyi lehet egyszerre lent, botnál is */
 const DIFFS=[{mana:.82,think:[1.6,2.6]},{mana:1,think:[1.1,1.9]},{mana:1.18,think:[.75,1.3]}];
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -2151,6 +2157,62 @@ const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),con
       rockMat=Mat('#767a7e',0,.95,conc),roofBlue=Mat('#1d4e6e',.2,.6),roofRed=Mat('#7e2a22',.2,.6),
       bannerBlue=Mat('#2563eb',0,.8,null,{unlit:0}),bannerRed=Mat('#dc2626',0,.8),
       goldMat=Mat('#c7a94f',.8,.35);
+/* A lerakási zóna festett textúrája. A vászon bal oldala a zóna hátulja
+   (a saját Flakturm felé), jobb oldala az eleje (a híd felé); a vászon
+   teteje a pálya -z oldala, alja a +z oldala, így a sávok és a nyilak
+   pontosan a helyükre kerülnek. */
+function deployZoneTex(){
+  const W=512,H=1024,c=document.createElement('canvas'); /* kettőhatvány méret kell a WebGL1 mipmappeléshez, különben fekete a textúra */c.width=W;c.height=H;
+  const g=c.getContext('2d');
+  const grad=g.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'#6d8233');grad.addColorStop(.55,'#8b9c3e');grad.addColorStop(1,'#a3a947');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+  /* Nyírt fűcsíkok a haladási irányra merőlegesen */
+  for(let i=0;i<10;i++){if(i%2)continue;g.fillStyle='rgba(255,255,220,.07)';g.fillRect(i*W/10,0,W/10,H)}
+  /* A három sáv folytatása a zónán belül, homokos-olív színnel */
+  for(const lz of LANES){
+    const y=(lz+42)/84*H,h=13/84*H;
+    const lg=g.createLinearGradient(0,y-h/2,0,y+h/2);
+    lg.addColorStop(0,'rgba(168,152,92,0)');lg.addColorStop(.18,'#9c8a52');
+    lg.addColorStop(.82,'#a8945c');lg.addColorStop(1,'rgba(168,152,92,0)');
+    g.fillStyle=lg;g.fillRect(0,y-h/2,W,h);
+    g.fillStyle='rgba(90,78,44,.35)';
+    g.fillRect(0,y-h/2+3,W,3);g.fillRect(0,y+h/2-6,W,3);
+  }
+  /* Fűszálak és földfoltok, hogy ne legyen sima színlap */
+  for(let i=0;i<9000;i++){
+    const x=Math.random()*W,y=Math.random()*H;
+    g.strokeStyle='hsla('+(62+Math.random()*28)+',42%,'+(26+Math.random()*26)+'%,.5)';
+    g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*4,y-3-Math.random()*7);g.stroke();
+  }
+  for(let i=0;i<260;i++){
+    g.fillStyle='rgba(70,64,34,'+(.05+Math.random()*.1)+')';
+    g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,6+Math.random()*26,4+Math.random()*14,Math.random()*3,0,7);g.fill();
+  }
+  /* Finom pontozott rács a lerakási pontok tájékozódásához */
+  g.fillStyle='rgba(240,246,200,.28)';
+  for(let x=44;x<W-30;x+=44)for(let y=44;y<H-30;y+=44){g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}
+  /* Dupla keret: sötét külső él és világos belső vonal */
+  g.strokeStyle='#42501f';g.lineWidth=22;g.strokeRect(11,11,W-22,H-22);
+  g.strokeStyle='#e7e58a';g.lineWidth=7;g.strokeRect(30,30,W-60,H-60);
+  g.strokeStyle='rgba(66,80,31,.75)';g.lineWidth=3;g.strokeRect(42,42,W-84,H-84);
+  /* Erős sarokjelölések */
+  g.strokeStyle='#f2ef9e';g.lineWidth=16;g.lineCap='square';
+  const L=86,I=30;
+  for(const[sx,sy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){
+    const cx=sx>0?I:W-I,cy=sy>0?I:H-I;
+    g.beginPath();g.moveTo(cx+sx*L,cy);g.lineTo(cx,cy);g.lineTo(cx,cy+sy*L);g.stroke();
+  }
+  /* Nyilak az elején, a híd felé mutatva */
+  for(let i=0;i<7;i++){
+    const cy=92+i*(H-184)/6,cx=W-78;
+    g.fillStyle='rgba(66,80,31,.55)';
+    g.beginPath();g.moveTo(cx-26,cy-34);g.lineTo(cx+22,cy);g.lineTo(cx-26,cy+34);g.lineTo(cx-8,cy);g.closePath();g.fill();
+    g.fillStyle='#f2ef9e';
+    g.beginPath();g.moveTo(cx-30,cy-34);g.lineTo(cx+18,cy);g.lineTo(cx-30,cy+34);g.lineTo(cx-12,cy);g.closePath();g.fill();
+  }
+  return makeTex(c,false,true);
+}
 function buildArena(){
   collectInto(arena,()=>{
     skyNode=add(null,sphereGeo(340,24,14),Mat('#ffffff',0,1,skyTex(),{unlit:1,fog:0}));
@@ -2186,10 +2248,16 @@ function buildArena(){
       const flag=add(br,planeGeo(1.6,.9),flagMat,.82,3.15,6.4);flag.shadow=false;
       bridgeFlags.push({mat:flagMat,flag});
     }
-    /* Lerakási zóna: széles, a hídhoz közelebb ér (19 m-re a középponttól),
-       visszafogott zöldessárga jelöléssel. A jelölés a sávok síkja felett,
+    /* Lerakási zóna: széles, a hídhoz közelebb ér (19 m-re a középponttól).
+       Átlátszatlan (opaque, alpha:1), festett felület: zöldessárga
+       átmenet a hídfelé világosodva, nyírt csíkok, a három sáv
+       folytatása, dupla keret, sarokjelölések és a híd felé mutató
+       nyilak az elején. Világítást és árnyékot is kap, így a talaj
+       részeként hat, nem lebegő áttetsző lapként. A sávok síkja felett,
        de a lánctalpak alja alatt fut, hogy ne vágjon bele a modellekbe. */
-    deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,84),Mat('#b7bd4a',0,1,null,{unlit:1,alpha:.20,fog:0}),-(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.075,0);
+    deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,84),
+      Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1}),
+      -(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.075,0);
     deployZone.rot[0]=-Math.PI/2;deployZone.shadow=false;deployZone.vis=false;
     /* Fák és sziklák a széleken */
     const treeSpots=[[-92,-38.5],[-61,-39.3],[-31,-38.5],[7,-39.3],[41,-38.5],[92,-39],
@@ -2455,7 +2523,7 @@ function newMatch(m){
   $('btnPause').textContent="Szünet";
   $('btn1v1').classList.toggle('active',m==="1v1");
   $('btn2v2').classList.toggle('active',m==="2v2");
-  renderHand();updateHud(true);setHintDefault();
+  handSig='';renderHand();updateHud(true);setHintDefault();
 }
 function nearestLane(z){let best=0,bd=1e9;LANES.forEach((lz,i)=>{const d=Math.abs(z-lz);if(d<bd){bd=d;best=i}});return best}
 /* Egység- és toronycímke: név, HP csík, újratöltési csík, alatta a hátralévő
@@ -2530,7 +2598,7 @@ function spawnUnit(owner,cardId,x,z){
   const u={card:c,owner,team:owner.team,color:owner.color,x,z,hp:c.hp,maxHp:c.hp,dmg:c.dmg, /* fix értékek, nincs szintlépéses skálázás */pen:c.pen,shell:c.shell,caliber:c.caliber,armor:c.armor,turretArmor:c.turretArmor,hullSlope:c.hullSlope,lowerFront:c.lowerFront,trackArmor:c.trackArmor,barrels:c.barrels,barrelsLoaded:c.barrels,readyBarrels:Array.from({length:c.barrels},(_,i)=>i),reloadingBarrels:[],splitReload:!!c.splitReload,groundY:pose.y,groundPitch:pose.pitch,groundRoll:pose.roll,fireT:0,fireTeam:-1,firePuff:0,trackT:0,wreck:false,wreckT:0,wreckLife:0,turFly:null,
     reload:c.reload,range:c.range,speed:c.speed,immobile:c.immobile,radius:c.radius,height:c.height,paintName,
     splash:c.splash||0,cooldown:1.0,burstTimer:0,lastTarget:null,heading,turretAng:heading,elev:.05,lane:nearestLane(z),laneOff:clamp(z-LANES[nearestLane(z)],-3,3),
-    spawn:.45,shotT:9,shotTs:Array.from({length:Math.max(2,c.barrels)},()=>9),dead:false,api,store,root,muzzle:[x,2,z],retarget:rand(0,.15),target:null,
+    spawn:.45,avoidSide:Math.random()<.5?-1:1,detourT:0,detourX:0,detourZ:0,stuckT:0,stuckX:x,stuckZ:z,shotT:9,shotTs:Array.from({length:Math.max(2,c.barrels)},()=>9),dead:false,api,store,root,muzzle:[x,2,z],retarget:rand(0,.15),target:null,
     name:c.name,tag:null,flashInt:0,sepSeed:Math.random()*6.283};
   root.rot[1]=-heading;
   makeUnitTag(u,c.name,owner.color);
@@ -2574,8 +2642,16 @@ function findFreeSpot(owner,cardId,x,z){
   }
   return null;
 }
+/* Élő védelmi lövegek száma egy játékosnál. A kilőtt löveg roncsa már
+   nem számít bele, tehát a helye felszabadul. */
+function flakCount(owner){
+  let n=0;for(const u of S.units)if(u.owner===owner&&!u.dead&&u.card.kind==='flak')n++;
+  return n;
+}
+const flakLimitReached=(owner,c)=>c.kind==='flak'&&flakCount(owner)>=MAX_FLAK_PER_PLAYER;
 function playCard(owner,handIndex,x,z){
   const cardId=owner.hand[handIndex],c=CARD_BY_ID[cardId];
+  if(flakLimitReached(owner,c))return false; /* max 4 védelmi löveg játékosonként, botnál is, manát sem von le */
   if(owner.mana<c.cost)return false;
   if(placementBlocked(cardId,x,z))return false; /* egymásba rakás tilos, manát sem von le */
   owner.mana-=c.cost;
@@ -3158,12 +3234,54 @@ function updateUnit(u,dt){
        hidakon egymás mellett haladnak, nem egy oszlopban összetömörülve. */
     let dirX=0,dirZ=0,sp=0;
     if(moveTo){
-      const dx=moveTo.x-u.x,dz=moveTo.z-u.z,len=Math.hypot(dx,dz)||1;
+      /* Elakadás elleni kitérőpont: ha a tank egy ideig nem haladt,
+         előbb oldalra-előre kerül, és csak utána folytatja a cél felé. */
+      let goalX=moveTo.x,goalZ=moveTo.z;
+      if(u.detourT>0){
+        if(Math.hypot(u.detourX-u.x,u.detourZ-u.z)<1.3)u.detourT=0;
+        else{goalX=u.detourX;goalZ=u.detourZ}
+      }
+      const dx=goalX-u.x,dz=goalZ-u.z,len=Math.hypot(dx,dz)||1;
       dirX=dx/len;dirZ=dz/len;
       const want=Math.atan2(dz,dx);
-      sp=u.speed*(Math.abs(angDiff(u.heading,want))>1.1?.35:1);
+      sp=u.speed*(Math.abs(angDiff(u.heading,want))>1.1?.55:1);
     }
     let vx=dirX*sp,vz=dirZ*sp,sepX=0,sepZ=0;
+    if(moveTo&&sp>0){
+      /* Akadálykerülő kormányzás: a tank már távolról észleli az
+         útjában álló egységet, mozgásképtelen Flak ágyút, roncsot vagy
+         Flakturmot, és az akadály körüli érintő irányba kormányoz,
+         így elhalad mellette ahelyett, hogy mögötte megállna. A
+         kerülési oldalt megjegyzi, ezért nem billeg vissza középre. */
+      const perpX=-dirZ,perpZ=dirX,look=7+sp*1.7;
+      let bestW=0,bestTx=0,bestTz=0;
+      const consider=(o,clearance,stationary)=>{
+        if(!o||o===u||o.dead||o===moveTo)return;
+        const dx=o.x-u.x,dz=o.z-u.z,d=Math.hypot(dx,dz);
+        if(d>clearance+look)return;
+        const ahead=dx*dirX+dz*dirZ,lateral=dx*perpX+dz*perpZ;
+        if(ahead<-clearance*.4)return; /* már mögöttünk van */
+        if(Math.abs(lateral)>clearance+2.3)return; /* nincs az utunkban */
+        let w=clamp(1-(d-clearance)/look,0,1);
+        w*=clamp(1.15-Math.abs(lateral)/(clearance+2.3),0,1);
+        if(stationary)w*=1.18;
+        if(w<=bestW)return;
+        const dd=d||1,rx=-dx/dd,rz=-dz/dd; /* akadálytól kifelé mutató irány */
+        let tx=-rz,tz=rx; /* érintő az akadály körül */
+        const along=tx*dirX+tz*dirZ;
+        if(along<-.12||(Math.abs(along)<=.12&&(tx*perpX+tz*perpZ)*u.avoidSide<0)){tx=-tx;tz=-tz}
+        if(Math.abs(lateral)>.6)u.avoidSide=lateral>0?-1:1;
+        bestW=w;bestTx=tx;bestTz=tz;
+      };
+      for(const o of S.units)consider(o,u.radius+o.radius+.9,!!o.immobile);
+      for(const o of S.wrecks)consider(o,u.radius+o.radius+.9,true);
+      for(const st of S.structures)consider(st,st.radius+u.radius*.6,true);
+      if(bestW>0){
+        const blend=clamp(bestW*1.3,0,.93);
+        vx=vx*(1-blend)+bestTx*sp*1.08*blend;
+        vz=vz*(1-blend)+bestTz*sp*1.08*blend;
+      }
+    }
     for(const o of S.units){
       if(o===u||o.dead)continue;
       let dx=u.x-o.x,dz=u.z-o.z,d=Math.hypot(dx,dz);
@@ -3171,7 +3289,9 @@ function updateUnit(u,dt){
       if(d>=want)continue;
       if(d<.05){dx=Math.cos(u.sepSeed);dz=Math.sin(u.sepSeed);d=1}
       const str=(want-d)/want,ux=dx/d,uz=dz/d;
-      const w=(o.team===u.team?2.5:1.7)*str*str+ .8*str;
+      let w=((o.team===u.team?2.5:1.7)*(moveTo&&o.immobile?.38:1))*str*str+.8*str*(moveTo&&o.immobile?.45:1);
+      const touch=u.radius+o.radius+.4;
+      if(d<touch)w+=(touch-d)*3; /* tényleges érintkezésnél erős kitolás, nem préselődik át Flak falon */
       sepX+=ux*w;sepZ+=uz*w;
       if(moveTo&&o.team===u.team){
         /* Csapattárs előttünk: oldalra térünk ki mellé, nem mögé torlódunk */
@@ -3183,6 +3303,16 @@ function updateUnit(u,dt){
           sepX-=perpX*side*lat;sepZ-=perpZ*side*lat;
         }
       }
+    }
+    for(const o of S.wrecks){
+      let dx=u.x-o.x,dz=u.z-o.z,d=Math.hypot(dx,dz);
+      const want=(u.radius+o.radius)*1.12+.55;
+      if(d>=want)continue;
+      if(d<.05){dx=Math.cos(u.sepSeed);dz=Math.sin(u.sepSeed);d=1}
+      const str=(want-d)/want;let w=(moveTo?.9:1.8)*str*str+.5*str;
+      const touch=u.radius+o.radius+.4;
+      if(d<touch)w+=(touch-d)*3;
+      sepX+=dx/d*w;sepZ+=dz/d*w;
     }
     for(const st of S.structures){
       if(st.dead)continue;
@@ -3203,6 +3333,33 @@ function updateUnit(u,dt){
   }
   u.x=clamp(u.x,-96,96);u.z=clamp(u.z,-40,40);
   keepOutOfRiver(u,prevX);
+  /* Elakadás-figyelés: ha a tank cél felé tartva 1,4 másodperc alatt
+     alig mozdult (például Flak ágyúk vagy roncsok közé szorult), kitérő
+     pontot kap arra az oldalra, ahol több a szabad hely. Hídon a
+     kitérő a híd folyosóján belül marad, vízbe sosem vezet. */
+  if(u.detourT>0)u.detourT-=dt;
+  if(moveTo&&!u.immobile&&u.trackT<=0){
+    u.stuckT+=dt;
+    if(u.stuckT>=1.4){
+      if(Math.hypot(u.x-u.stuckX,u.z-u.stuckZ)<.8&&u.detourT<=0){
+        const gx=moveTo.x-u.x,gz=moveTo.z-u.z,gl=Math.hypot(gx,gz)||1;
+        const dirX=gx/gl,dirZ=gz/gl,perpX=-dirZ,perpZ=dirX;
+        let bestSide=u.avoidSide,bestScore=-1e9,bestX=u.x,bestZ=u.z;
+        for(const side of[-1,1]){
+          let cx=u.x+dirX*6+perpX*side*6.5,cz=u.z+dirZ*6+perpZ*side*6.5;
+          cz=clamp(cz,-37.5,37.5);cx=clamp(cx,-94,94);
+          if(Math.abs(cx)<RIVER_HALF)cz=LANES[nearestLane(cz)]+clamp(cz-LANES[nearestLane(cz)],-BRIDGE_HALF,BRIDGE_HALF);
+          let score=8;for(const o of S.units)if(o!==u&&!o.dead)score=Math.min(score,Math.hypot(cx-o.x,cz-o.z)-o.radius);
+          for(const o of S.wrecks)score=Math.min(score,Math.hypot(cx-o.x,cz-o.z)-o.radius);
+          for(const st of S.structures)if(!st.dead)score=Math.min(score,Math.hypot(cx-st.x,cz-st.z)-st.radius);
+          if(side===u.avoidSide)score+=.6;
+          if(score>bestScore){bestScore=score;bestSide=side;bestX=cx;bestZ=cz}
+        }
+        u.avoidSide=bestSide;u.detourX=bestX;u.detourZ=bestZ;u.detourT=2.4;
+      }
+      u.stuckT=0;u.stuckX=u.x;u.stuckZ=u.z;
+    }
+  }else{u.stuckT=0;u.stuckX=u.x;u.stuckZ=u.z}
   /* Torony célzása */
   const aim=aimAt||moveTo;
   if(aim){
@@ -3274,7 +3431,8 @@ function botThink(bot){
   const diff=DIFFS[difficulty];
   bot.think=rand(diff.think[0],diff.think[1]);
   const affordable=[];
-  bot.hand.forEach((id,i)=>{if(CARD_BY_ID[id].cost<=bot.mana)affordable.push(i)});
+  bot.hand.forEach((id,i)=>{const c=CARD_BY_ID[id];
+    if(c.cost<=bot.mana&&!flakLimitReached(bot,c))affordable.push(i)}); /* limitnél a bot tankot választ, nem ragad be Flakkal */
   if(!affordable.length)return;
   const ownSide=u=>bot.team===0?u.x<-5:u.x>5;
   const threats=S.units.filter(u=>u.team!==bot.team&&!u.dead&&ownSide(u))
@@ -3698,14 +3856,23 @@ function clearShowcase(){
 }
 /* ================= Felület ================= */
 const human=()=>S.players[0];
+let handSig='';
 function renderHand(){
-  const h=human(),box=$('hand');box.innerHTML='';
+  const h=human(),box=$('hand');
+  const flaks=flakCount(h),flakFull=flaks>=MAX_FLAK_PER_PLAYER;
+  /* Csak változáskor épül újra a kéz: a folyamatos újrarenderelés
+     elnyelhetné a koppintást a kártyán. */
+  const sig=h.hand.join(',')+'|'+selected+'|'+flaks+'|'+h.deck[0]+'|'
+    +h.hand.map(id=>(h.mana>=CARD_BY_ID[id].cost?1:0)+(thumbs[id]?2:0)).join('');
+  if(sig===handSig&&box.children.length===h.hand.length)return;
+  handSig=sig;box.innerHTML='';
   h.hand.forEach((id,i)=>{
     const c=CARD_BY_ID[id],b=document.createElement('button');
     b.type='button';
-    b.className='gcard'+(i===selected?' selected':'')+(h.mana<c.cost?' cant':'');
-    b.setAttribute('aria-label',c.full+', '+c.cost+' mana');
+    b.className='gcard'+(i===selected?' selected':'')+(h.mana<c.cost?' cant':'')+(c.kind==='flak'&&flakFull?' flak-full':'');
+    b.setAttribute('aria-label',c.full+', '+c.cost+' mana'+(c.kind==='flak'?', védelmi löveg '+flaks+' / '+MAX_FLAK_PER_PLAYER:''));
     b.innerHTML='<span class="cost">'+c.cost+'</span>'
+      +(c.kind==='flak'?'<span class="limit-badge'+(flakFull?' full':'')+'">Flak '+flaks+' / '+MAX_FLAK_PER_PLAYER+'</span>':'')
       +'<span class="art">'+(thumbs[id]?'<img alt="" src="'+thumbs[id]+'">':'')+'</span>'
       +'<span class="nm">'+c.name+'</span>'
       +'<span class="stats">'+(FEATURES.cardCaliber?'<span><i>Ágyú</i><b>'+caliberText(c)+'</b></span>':'')+'<span><i>HP</i><b>'+c.hp+'</b></span><span><i>Átl.sebz.</i><b>'+(c.barrels>1?c.barrels+'×'+c.dmg:c.dmg)+'</b></span>'
@@ -3717,10 +3884,16 @@ function renderHand(){
       ensureAudio();detailId=id;renderDetail();
       if(!S.running||S.over)return;
       if(selected===i){selected=-1;deployZone.vis=false;setHintDefault()}
+      else if(flakLimitReached(h,c)){
+        selected=-1;deployZone.vis=false;
+        $('hint').innerHTML='<b>'+c.name+'</b>: már '+MAX_FLAK_PER_PLAYER+' védelmi löved van lent, ez a maximum. Új Flakot csak akkor rakhatsz le, ha egyet kilőnek.';
+        showToast('Max '+MAX_FLAK_PER_PLAYER+' védelmi löveg lehet lent egyszerre ('+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+')');
+        playSound('error');
+      }
       else{
         selected=i;deployZone.vis=true;
         if(h.mana<c.cost){$('hint').innerHTML='<b>'+c.name+'</b>: még '+Math.ceil(c.cost-h.mana)+' mana kell hozzá.';playSound('error')}
-        else $('hint').innerHTML='<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz.'+(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad.':'');
+        else $('hint').innerHTML='<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz.'+(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad. Védelmi lövegek: '+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+'.':'');
       }
       renderHand();
     });
@@ -3747,6 +3920,7 @@ function renderDetail(){
     +'<div class="d"><small>Lőtáv</small>'+c.range+' m</div>'
     +'<div class="d"><small>Sebesség</small>'+(c.kind==='flak'?'mozgásképtelen':c.speed.toFixed(2).replace('.',',')+' m/mp')+'</div>'
     +'<div class="d"><small>Típus</small>'+(c.kind==='tank'?'Tank':'Flak ágyú')+'</div>'
+    +(c.kind==='flak'?'<div class="d"><small>Max egyszerre</small>'+MAX_FLAK_PER_PLAYER+' / játékos</div>':'')
     +'<div class="d"><small>Toronyfordulás</small>'+Math.round(c.traverse*57.3)+' fok/mp</div>'
     +'</div>';
 }
@@ -3785,6 +3959,7 @@ function updateHud(force){
   const t0=S.structures.filter(s=>s.team===0&&!s.dead).length;
   const t1=S.structures.filter(s=>s.team===1&&!s.dead).length;
   $('towerStatus').textContent=t0+' - '+t1;
+  const fs=$('flakStatus');if(fs)fs.textContent=flakCount(h)+' / '+MAX_FLAK_PER_PLAYER;
   renderStats();
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
 }
@@ -3802,6 +3977,7 @@ function renderStats(){
     +row('Sebzés egységekre',Math.round(st.dmg[0]),Math.round(st.dmg[1]))
     +row('Toronysebzés',Math.round(st.towerDmg[0]),Math.round(st.towerDmg[1]))
     +row('Lerakott egység',st.deployed[0],st.deployed[1])
+    +row('Védelmi löveg lent',S.units.filter(u=>u.team===0&&!u.dead&&u.card.kind==='flak').length,S.units.filter(u=>u.team===1&&!u.dead&&u.card.kind==='flak').length)
     +row('Lőszerrobbanás',st.ammoKills[0],st.ammoKills[1])
     +row('Kigyújtás',st.fires[0],st.fires[1])
     +'<span class="sep"></span><span class="h">Kilőtt típusok</span><span class="h mi">Mi</span><span class="h them">Ők</span>';
@@ -3826,6 +4002,11 @@ function deployAt(clientX,clientY){
   const h=human(),c=CARD_BY_ID[h.hand[selected]];
   if(x>-DEPLOY_FRONT||x<-DEPLOY_BACK||Math.abs(z)>40.5){
     $('hint').innerHTML='Csak a saját, zöldessárgával jelölt lerakási zónádra rakhatod le.';
+    playSound('error');return;
+  }
+  if(flakLimitReached(h,c)){
+    $('hint').innerHTML='<b>'+c.name+'</b>: már '+MAX_FLAK_PER_PLAYER+' védelmi löved van lent, ez a maximum. Új Flakot csak akkor rakhatsz le, ha egyet kilőnek.';
+    showToast('Max '+MAX_FLAK_PER_PLAYER+' védelmi löveg lehet lent egyszerre ('+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+')');
     playSound('error');return;
   }
   if(h.mana<c.cost){
