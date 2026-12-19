@@ -417,17 +417,17 @@ const shProg=link(
 
 const mainProg=link(
   `attribute vec3 aPos,aNorm;attribute vec2 aUv;
-   uniform mat4 uVP,uModel,uLightVP;uniform mat3 uNormMat;
-   varying vec3 vWPos,vNorm;varying vec2 vUv;varying vec4 vShPos;
+   uniform mat4 uVP,uModel;uniform mat3 uNormMat;
+   varying vec3 vWPos,vNorm;varying vec2 vUv;
    void main(){
      vec4 wp=uModel*vec4(aPos,1.0);
      vWPos=wp.xyz;vNorm=normalize(uNormMat*aNorm);vUv=aUv;
-     vShPos=uLightVP*wp;
      gl_Position=uVP*wp;
    }`,
   `${extDeriv?'#extension GL_OES_standard_derivatives : enable\n':''}
    precision highp float;
-   varying vec3 vWPos,vNorm;varying vec2 vUv;varying vec4 vShPos;
+   varying vec3 vWPos,vNorm;varying vec2 vUv;
+   uniform mat4 uLightVP;
    uniform vec3 uColor,uEye,uFlashPos,uFogCol;
    uniform float uMetal,uRough,uAlpha,uUnlit,uHasTex,uHasBump,uBumpScale,uFlashInt,uFogOn,uAdditive;
    uniform vec2 uUvOff;
@@ -451,10 +451,15 @@ const mainProg=link(
    }
    float unpackDepth(vec4 v){return dot(v,(255.0/256.0)/vec4(16777216.0,65536.0,256.0,1.0));}
    float getShadow(vec3 n){
-     vec3 p=vShPos.xyz/vShPos.w*0.5+0.5;
+     /* Normal-offset (normalBias): a mintavételi pontot 7 cm-rel a felület
+        normálisa mentén toljuk el, így a talaj nem árnyékolja önmagát
+        csíkosan (shadow acne), ami a fehér havon fekete villogásként
+        látszott kamera mozgáskor. A bias a fény beesési szögével nő. */
+     vec4 sp=uLightVP*vec4(vWPos+n*0.07,1.0);
+     vec3 p=sp.xyz/sp.w*0.5+0.5;
      if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;
-     float bias=max(0.0020*(1.0-dot(n,normalize(vec3(9.0,14.0,7.0)))),0.0007);
-     float sh=0.0,t=1.0/2048.0;
+     float bias=max(0.0032*(1.0-dot(n,normalize(vec3(9.0,14.0,7.0)))),0.0011);
+     float sh=0.0,t=1.0/${isSoftwareGL?'1024.0':'2048.0'};
      for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
        float d=unpackDepth(texture2D(uShadow,p.xy+vec2(float(x),float(y))*t));
        sh+=p.z-bias>d?0.0:1.0;
@@ -498,7 +503,7 @@ const mainProg=link(
        ${extDeriv?'if(uHasBump>0.5)N=perturb(vWPos,N,uv*3.5);':''}
        vec3 V=normalize(uEye-vWPos);
        vec3 L1=normalize(vec3(9.0,14.0,7.0)),L2=normalize(vec3(-7.0,4.5,-8.0));
-       float sh=getShadow(N);
+       float sh=getShadow(normalize(vNorm));
        vec3 skyCol=vec3(0.863,0.910,0.941),gndCol=vec3(0.302,0.353,0.188);
        vec3 hemiIrr=mix(gndCol,skyCol,N.y*0.5+0.5)*0.65*3.14159265;
        vec3 diff=alb*(1.0-uMetal);
@@ -599,7 +604,11 @@ function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=25
 
 const wear=noiseTex('#ececec',3200,.05),camo=camoTex(),zim=zimTex(),lawn=lawnTex(),conc=concreteTex(),groundTex=noiseTex('#5b7232',9000,.14);
 let matSeq=0;
-const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,bump:null,bumpScale:0,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],_mid:matSeq++,...ext});
+const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,bump:null,bumpScale:0,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],po:0,_mid:matSeq++,...ext});
+/* po: polygonOffset egységekben. A talajrétegek (platform teteje, hó/fű,
+   sáv, lerakási zóna, folyó) csak pár cm-re vannak egymástól, ezért
+   mélységben rétegenként eltoljuk őket, különben z-fighting villogás
+   jelenik meg rajtuk, főleg a fehér havas pályán. Negatív = közelebb. */
 /* A modellek segédfüggvényei (bolts, wheel) ezeket a globális anyagokat használják,
    pontosan az eredeti Flak fájlok értékeivel. */
 const paint=Mat('#53595b'),dark=Mat('#2b2c29',.6,.5),steel=Mat('#8d9092',.85,.3),leather=Mat('#4a2f1f',0,.8);
@@ -864,7 +873,7 @@ function drawShadowList(list,lVP){
 /* Anyagállapot-cache érték alapján: két külön anyagobjektum azonos
    értékekkel nem tölt fel újra uniformokat, és ha csak egy érték
    változott (például füst alpha), csak az megy fel a GPU-ra. */
-let lastDrawMat=null;
+let lastDrawMat=null,poBase=0,lastPo=null;
 function drawNode(n){
   if(!n.wVis||!n.geo||n._ws<lodMinSize)return;
   const m=n.material;
@@ -910,6 +919,10 @@ function drawNode(n){
       else gl.uniform1f(mU.uHasBump,0);
     }
   }
+  const po=poBase+(m.po||0);
+  if(po!==lastPo){lastPo=po;
+    if(po){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(po,po)}
+    else gl.disable(gl.POLYGON_OFFSET_FILL)}
   bindBuf(mA.p,n.geo.p);bindBuf(mA.n,n.geo.n);bindBuf(mA.u,n.geo.u);
   gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
 }
@@ -2722,7 +2735,7 @@ function collectInto(store,fn){const prev=COLLECT;COLLECT=store;try{return fn()}
 const sortOpaque=store=>store.opaque.sort((a,b)=>((a.material&&a.material._mid)||0)-((b.material&&b.material._mid)||0));
 const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),concDark=Mat('#3c3e3a',0,.95),
       woodMat=Mat('#6e5135',0,.85),woodDark=Mat('#4c3722',0,.9),
-      dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13)),grassMat=Mat('#ffffff',0,1,lawn,{rough:1}),
+      dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13),{po:-4}),grassMat=Mat('#ffffff',0,1,lawn,{rough:1,po:-2}),
       leafMat=Mat('#3f6128',0,.95),leafMat2=Mat('#557a33',0,.95),trunkMat=Mat('#4a3826',0,.95),
       rockMat=Mat('#767a7e',0,.95,conc),roofBlue=Mat('#1d4e6e',.2,.6),roofRed=Mat('#7e2a22',.2,.6),
       bannerBlue=Mat('#2563eb',0,.8,null,{unlit:0}),bannerRed=Mat('#dc2626',0,.8),
@@ -2799,11 +2812,11 @@ function buildArena(){
     }
     /* Sávok */
     for(const lz of LANES){
-      const lane=add(null,planeGeo(186,13,34),dirtMat,0,GROUND_Y+.06,lz);lane.rot[0]=-Math.PI/2;lane.shadow=false;
+      const lane=add(null,planeGeo(186,13,34),dirtMat,0,GROUND_Y+.07,lz);lane.rot[0]=-Math.PI/2;lane.shadow=false;
     }
     /* Folyó */
-    riverMat=Mat('#2a6b80',.1,.25,noiseTex('#2a6b80',2600,.16),{alpha:.94});
-    const river=add(null,planeGeo(7,MAP_WID,4),riverMat,0,GROUND_Y+.09,0);river.rot[0]=-Math.PI/2;river.shadow=false;
+    riverMat=Mat('#2a6b80',.1,.25,noiseTex('#2a6b80',2600,.16),{alpha:.94,po:-6});
+    const river=add(null,planeGeo(7,MAP_WID,4),riverMat,0,GROUND_Y+.115,0);river.rot[0]=-Math.PI/2;river.shadow=false;
     for(const sx of[-1,1])box(null,.8,.36,MAP_WID,stoneMat,sx*3.9,GROUND_Y+.1,0);
     /* Három széles híd, hogy a tankok egymás mellett is elférjenek */
     for(let li=0;li<LANES.length;li++){
@@ -2826,8 +2839,8 @@ function buildArena(){
        részeként hat, nem lebegő áttetsző lapként. A sávok síkja felett,
        de a lánctalpak alja alatt fut, hogy ne vágjon bele a modellekbe. */
     deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,84),
-      Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1}),
-      -(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.075,0);
+      Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1,po:-5}),
+      -(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.09,0);
     deployZone.rot[0]=-Math.PI/2;deployZone.shadow=false;deployZone.vis=false;
     /* Fák és sziklák a széleken */
     const treeSpots=[[-92,-38.5],[-61,-39.3],[-31,-38.5],[7,-39.3],[41,-38.5],[92,-39],
@@ -4475,7 +4488,7 @@ function updatePuffs(dt){
   }
 }
 /* ================= Kamera és render ================= */
-let camEye=[0,43,58],camTarget=[0,0,-1],camFov=42,parallax=0,parallaxTarget=0;
+let camEye=[0,43,58],camTarget=[0,0,-1],camFov=42,camNear=6,parallax=0,parallaxTarget=0;
 let camZoom=1.18,camPanX=0,camPanZ=0; /* alapból közelebb, két ujjal tovább zoomolható */
 /* Finom dinamikus felbontás, képminőség elsőbbséggel: csak 85-100%
    között mozog, egyszerre legfeljebb 5 százalékpontot, több másodperces
@@ -4516,7 +4529,13 @@ function cameraVP(){
   const px=camZoom<1.35?parallax:0;
   camTarget=[camPanX+px*.4,0,-1+camPanZ];
   camEye=[camTarget[0]+px,(80+up)/sq,camTarget[2]+(111+back)/sq]; /* 200 hosszú, 87 széles pálya, távolabbról indul a kamera, hogy 1x-en kiférjen */
-  return M4.mul(new Float32Array(16),M4.persp(camFov,asp,.1,640),M4.lookAt(camEye,camTarget,[0,1,0]));
+  /* Közeli vágósík méterekben, zoomhoz igazítva (1x: 9 m, 10x: 2,85 m):
+     a kamera sosem kerül ennél közelebb a pályához vagy a tornyokhoz,
+     a mélységpuffer pontossága viszont nagyságrendekkel jobb lesz, mint
+     a régi 0,1 m-es near mellett, így a pár cm-re lévő talajrétegek
+     (hó, sáv, folyó) nem villognak egymáson (z-fighting). */
+  camNear=9/sq;
+  return M4.mul(new Float32Array(16),M4.persp(camFov,asp,camNear,640),M4.lookAt(camEye,camTarget,[0,1,0]));
 }
 function setZoom(z){camZoom=clamp(z,1,10); /* max 10x zoom */const b=$('zoomReset');if(b)b.textContent=camZoom<1.05?'1×':camZoom.toFixed(1).replace('.',',')+'×'}
 const lightVP=M4.mul(new Float32Array(16),M4.ortho(-118,118,-78,78,1,280),M4.lookAt([55,80,45],[0,0,0],[0,1,0]));
@@ -4548,18 +4567,22 @@ function render(now){
     gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SH_SIZE,SH_SIZE);
     gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+    /* Árnyéktérképbe íráskor a mélységet hátrafelé toljuk: ez a másik
+       fele az acne elleni védelemnek a shaderbeli normal-offset mellett. */
+    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
     drawShadowList(arena.opaque,lightVP);
     for(const st of structureViews)drawShadowList(st.opaque,lightVP);
     for(const u of units)drawShadowList(u.store.opaque,lightVP);
     for(const u of wrecks)drawShadowList(u.store.opaque,lightVP);
     for(const sc of showcase)drawShadowList(sc.store.opaque,lightVP);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
   gl.viewport(0,0,cv.width,cv.height);
   gl.clearColor(clearCol[0],clearCol[1],clearCol[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(mainProg);
   const shX=shake>0?(Math.random()-.5)*shake:0,shY=shake>0?(Math.random()-.5)*shake:0;
-  const VPsh=shake>0?M4.mul(new Float32Array(16),M4.persp(camFov,cv.width/cv.height,.1,640),
+  const VPsh=shake>0?M4.mul(new Float32Array(16),M4.persp(camFov,cv.width/cv.height,camNear,640),
     M4.lookAt([camEye[0]+shX,camEye[1]+shY,camEye[2]],camTarget,[0,1,0])):VP;
   gl.uniformMatrix4fv(mU.uVP,false,VPsh);gl.uniformMatrix4fv(mU.uLightVP,false,lightVP);
   gl.uniform3fv(mU.uEye,camEye);
@@ -4569,7 +4592,7 @@ function render(now){
   gl.uniform3fv(mU.uFogCol,fogCol);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(mU.uShadow,2);
   gl.disable(gl.BLEND);gl.depthMask(false);gl.cullFace(gl.FRONT);
-  lastDrawMat=null;drawNode(skyNode);
+  lastDrawMat=null;lastPo=null;drawNode(skyNode);
   gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.cullFace(gl.BACK);
   for(const n of arena.opaque)drawNode(n);
   for(const st of structureViews)for(const n of st.opaque)drawNode(n);
@@ -4577,11 +4600,11 @@ function render(now){
   for(const u of units)for(const n of u.store.opaque)drawNode(n);
   for(const u of wrecks)for(const n of u.store.opaque)drawNode(n);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);
+  poBase=-2; /* matricák mélységeltolása, a drawNode kapcsolja ténylegesen */
   for(const sc of showcase)for(const n of sc.store.decal)drawNode(n);
   for(const u of units)for(const n of u.store.decal)drawNode(n);
   for(const u of wrecks)for(const n of u.store.decal)drawNode(n);
-  gl.disable(gl.POLYGON_OFFSET_FILL);
+  poBase=0;
   gl.depthMask(false);
   for(const p of puffs)drawNode(p.o);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
@@ -4707,7 +4730,7 @@ function captureThumb(sc){
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const eye=[10.5,5.2,10.5],tgt=[.4,1.5,0];
-  const VP=M4.mul(new Float32Array(16),M4.persp(38,cv.width/cv.height,.1,420),M4.lookAt(eye,tgt,[0,1,0]));
+  const VP=M4.mul(new Float32Array(16),M4.persp(38,cv.width/cv.height,1,420),M4.lookAt(eye,tgt,[0,1,0]));
   gl.viewport(0,0,cv.width,cv.height);
   gl.clearColor(.62,.72,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(mainProg);
@@ -4716,12 +4739,12 @@ function captureThumb(sc){
   gl.uniform3fv(mU.uFogCol,fogCol);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(mU.uShadow,2);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.cullFace(gl.BACK);
-  lastDrawMat=null;
+  lastDrawMat=null;lastPo=null;
   for(const n of sc.store.opaque)drawNode(n);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);
+  poBase=-2;
   for(const n of sc.store.decal)drawNode(n);
-  gl.disable(gl.POLYGON_OFFSET_FILL);gl.disable(gl.BLEND);
+  poBase=0;gl.disable(gl.BLEND);
   const c2=document.createElement('canvas');c2.width=320;c2.height=200;
   const g=c2.getContext('2d');
   const sw=cv.width,sh=cv.height,cropW=Math.min(sw,sh*1.6),cropH=cropW/1.6;
@@ -4729,6 +4752,7 @@ function captureThumb(sc){
   thumbs[sc.id]=c2.toDataURL('image/jpeg',.82);
   sc.root.pos=oldPos;sc.root.rot[1]=oldRot;sc.api.tur.rot[1]=0;
   cv.width=savedW;cv.height=savedH;
+  shadowTick=0; /* a kártyakép törölte az árnyéktérképet: következő képkockán újra kell rajzolni, különben villan az árnyék hiánya */
 }
 function clearShowcase(){
   showcaseToken++;
