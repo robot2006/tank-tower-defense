@@ -124,7 +124,11 @@
   .stats-grid .them{color:#ff6b6b;text-align:right;font-variant-numeric:tabular-nums}
   .stats-grid .sep{grid-column:1/-1;border-top:1px solid #ffffff26;margin:.3rem 0 .15rem}
   .floater{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;white-space:nowrap}
-  .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:10;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
+  /* A ragadós kártyasáv z-indexe a bal alsó Statisztika/Beállítások
+     gombok és a jobb alsó zoomgombok (z-index:6) alatt marad, így
+     telefonon félúton felgörgetve sem takarhatja ki őket: a gombok
+     mindig láthatók és kattinthatók maradnak a kártyák felett. */
+  .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:4;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
   .dock-inner{max-width:1240px;margin:0 auto}
   .hand-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
   .hand-head h2{margin:0;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1rem;letter-spacing:.05em}
@@ -605,10 +609,13 @@ function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=25
 const wear=noiseTex('#ececec',3200,.05),camo=camoTex(),zim=zimTex(),lawn=lawnTex(),conc=concreteTex(),groundTex=noiseTex('#5b7232',9000,.14);
 let matSeq=0;
 const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,bump:null,bumpScale:0,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],po:0,_mid:matSeq++,...ext});
-/* po: polygonOffset egységekben. A talajrétegek (platform teteje, hó/fű,
-   sáv, lerakási zóna, folyó) csak pár cm-re vannak egymástól, ezért
-   mélységben rétegenként eltoljuk őket, különben z-fighting villogás
-   jelenik meg rajtuk, főleg a fehér havas pályán. Negatív = közelebb. */
+/* po: polygonOffset units-eltolás (factor nélkül, lásd drawNode).
+   A talajrétegek (platform teteje, hó/fű, sáv, lerakási zóna, folyó)
+   csak pár cm-re vannak egymástól, ezért mélységben rétegenként
+   eltoljuk őket, különben z-fighting villogás jelenik meg rajtuk,
+   főleg a fehér havas pályán. Negatív = közelebb, de csak annyira,
+   hogy a rétegek sorrendje biztos legyen: a hídpallót és más
+   geometriát sosem előzheti meg így egy talajréteg. */
 /* A modellek segédfüggvényei (bolts, wheel) ezeket a globális anyagokat használják,
    pontosan az eredeti Flak fájlok értékeivel. */
 const paint=Mat('#53595b'),dark=Mat('#2b2c29',.6,.5),steel=Mat('#8d9092',.85,.3),leather=Mat('#4a2f1f',0,.8);
@@ -921,7 +928,13 @@ function drawNode(n){
   }
   const po=poBase+(m.po||0);
   if(po!==lastPo){lastPo=po;
-    if(po){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(po,po)}
+    /* Csak units-eltolás, factor nélkül: a factor a felület mélység-
+       meredekségével szoroz, lapos talajrétegeknél ez méterekkel a
+       kamera felé húzná a réteget, így a folyó a hídpalló fölé került
+       volna, pedig fizikailag alatta folyik. Az units-eltolás csak a
+       rétegek egymás közti sorrendjét biztosítja z-fighting ellen,
+       a híd és minden más geometria mélységben továbbra is takar. */
+    if(po){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(0,po)}
     else gl.disable(gl.POLYGON_OFFSET_FILL)}
   bindBuf(mA.p,n.geo.p);bindBuf(mA.n,n.geo.n);bindBuf(mA.u,n.geo.u);
   gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
@@ -2735,7 +2748,7 @@ function collectInto(store,fn){const prev=COLLECT;COLLECT=store;try{return fn()}
 const sortOpaque=store=>store.opaque.sort((a,b)=>((a.material&&a.material._mid)||0)-((b.material&&b.material._mid)||0));
 const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),concDark=Mat('#3c3e3a',0,.95),
       woodMat=Mat('#6e5135',0,.85),woodDark=Mat('#4c3722',0,.9),
-      dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13),{po:-4}),grassMat=Mat('#ffffff',0,1,lawn,{rough:1,po:-2}),
+      dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13),{po:-2}),grassMat=Mat('#ffffff',0,1,lawn,{rough:1,po:-1}),
       leafMat=Mat('#3f6128',0,.95),leafMat2=Mat('#557a33',0,.95),trunkMat=Mat('#4a3826',0,.95),
       rockMat=Mat('#767a7e',0,.95,conc),roofBlue=Mat('#1d4e6e',.2,.6),roofRed=Mat('#7e2a22',.2,.6),
       bannerBlue=Mat('#2563eb',0,.8,null,{unlit:0}),bannerRed=Mat('#dc2626',0,.8),
@@ -2814,9 +2827,12 @@ function buildArena(){
     for(const lz of LANES){
       const lane=add(null,planeGeo(186,13,34),dirtMat,0,GROUND_Y+.07,lz);lane.rot[0]=-Math.PI/2;lane.shadow=false;
     }
-    /* Folyó */
-    riverMat=Mat('#2a6b80',.1,.25,noiseTex('#2a6b80',2600,.16),{alpha:.94,po:-6});
-    const river=add(null,planeGeo(7,MAP_WID,4),riverMat,0,GROUND_Y+.115,0);river.rot[0]=-Math.PI/2;river.shadow=false;
+    /* Folyó: a vízszint a sáv síkja felett, de jóval a hídpalló teteje
+       (GROUND_Y+.24) alatt van, így a víz a hidak alatt folyik el, a
+       palló mélységben takarja. A po csak units-eltolás (lásd drawNode),
+       nem húzza a vizet a híd elé. */
+    riverMat=Mat('#2a6b80',.1,.25,noiseTex('#2a6b80',2600,.16),{alpha:.94,po:-4});
+    const river=add(null,planeGeo(7,MAP_WID,4),riverMat,0,GROUND_Y+.10,0);river.rot[0]=-Math.PI/2;river.shadow=false;
     for(const sx of[-1,1])box(null,.8,.36,MAP_WID,stoneMat,sx*3.9,GROUND_Y+.1,0);
     /* Három széles híd, hogy a tankok egymás mellett is elférjenek */
     for(let li=0;li<LANES.length;li++){
@@ -2839,7 +2855,7 @@ function buildArena(){
        részeként hat, nem lebegő áttetsző lapként. A sávok síkja felett,
        de a lánctalpak alja alatt fut, hogy ne vágjon bele a modellekbe. */
     deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,84),
-      Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1,po:-5}),
+      Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1,po:-3}),
       -(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.09,0);
     deployZone.rot[0]=-Math.PI/2;deployZone.shadow=false;deployZone.vis=false;
     /* Fák és sziklák a széleken */
