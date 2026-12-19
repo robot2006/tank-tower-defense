@@ -301,7 +301,7 @@
     <details class="card-box">
       <summary>Hogyan kell játszani?</summary>
       <ul>
-        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le.</li>
+        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Ha a zónán kívülre kattintasz, az egység akkor is lerakódik: a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül, tehát például a híd felé túl messzire kattintva a zóna elejére, ugyanabba a sávba, oldalra kikattintva pedig a zóna oldalélére. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le.</li>
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 30 percen belül.</li>
         <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A lőtávjuk jóval nagyobb a tankokénál (Flakzwilling 40: 60 m, Flak 40: 33 m, Flak 41: 31 m). A Flakzwilling a lerakási zóna elejéről a hídon túl, a túlpart nagy részét is fedezi, a többi Flak hátrébb téve biztonságosabban lőhet.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
@@ -2681,6 +2681,38 @@ function findFreeSpot(owner,cardId,x,z){
   }
   return null;
 }
+/* Zónán kívülre kattintás: a lerakási pontot a kattintással egy
+   vonalban fogjuk be a zónába. Ha a híd felé vagy hátrafelé kattintasz
+   túl messzire, az oldalirányú helyzet (a sáv) megmarad, és az egység
+   a zóna elejére, illetve hátuljára kerül. Ha oldalra kattintasz ki,
+   az előre-hátra helyzet marad meg, és a zóna oldalélére kerül.
+   Sarokra kattintva a legközelebbi sarokpontra kerül. */
+function clampToDeployZone(x,z){
+  return[clamp(x,-DEPLOY_BACK,-DEPLOY_FRONT),clamp(z,-40.5,40.5)];
+}
+/* Ha a befogott pont foglalt, a hozzá legközelebbi szabad helyet
+   keressük a zónán belül, a kattintás vonalát előnyben részesítve:
+   túl messzire kattintva ugyanabban a sávban maradunk, oldalra
+   kattintva ugyanabban az előre-hátra helyzetben. */
+function nearestFreeDeploySpot(cardId,rawX,rawZ){
+  const[cx,cz]=clampToDeployZone(rawX,rawZ);
+  if(!placementBlocked(cardId,cx,cz))return[cx,cz];
+  const keepZ=(rawX<-DEPLOY_BACK||rawX>-DEPLOY_FRONT)&&Math.abs(rawZ)<=40.5;
+  const keepX=Math.abs(rawZ)>40.5&&rawX>=-DEPLOY_BACK&&rawX<=-DEPLOY_FRONT;
+  let best=null,bestScore=Infinity;
+  const consider=(x,z)=>{
+    const score=Math.hypot(x-cx,z-cz)
+      +(keepZ?Math.abs(z-cz)*3:0)
+      +(keepX?Math.abs(x-cx)*3:0);
+    if(score>=bestScore||placementBlocked(cardId,x,z))return;
+    best=[x,z];bestScore=score;
+  };
+  for(let x=-DEPLOY_BACK;x<=-DEPLOY_FRONT+.001;x+=.5)consider(x,cz);
+  for(let z=-40.5;z<=40.5+.001;z+=.5)consider(cx,z);
+  for(let x=-DEPLOY_BACK;x<=-DEPLOY_FRONT+.001;x+=.75)
+    for(let z=-40.5;z<=40.5+.001;z+=.75)consider(x,z);
+  return best;
+}
 /* Élő védelmi lövegek száma egy játékosnál. A kilőtt löveg roncsa már
    nem számít bele, tehát a helye felszabadul. */
 function flakCount(owner){
@@ -4064,7 +4096,7 @@ function renderHand(){
       else{
         selected=i;deployZone.vis=true;
         if(h.mana<c.cost){$('hint').innerHTML='<b>'+c.name+'</b>: még '+Math.ceil(c.cost-h.mana)+' mana kell hozzá.';playSound('error')}
-        else $('hint').innerHTML='<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz.'+(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad. Védelmi lövegek: '+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+'.':'');
+        else $('hint').innerHTML='<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz, vagy akár azon kívülre: akkor a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül.'+(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad. Védelmi lövegek: '+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+'.':'');
       }
       renderHand();
     });
@@ -4108,7 +4140,7 @@ function renderDeckList(){
 }
 function setHintDefault(){
   $('hint').textContent=S&&S.running
-    ?'Válassz egy kártyát, majd koppints a saját lerakási zónádra. Két ujjal zoomolhatsz, húzással mozgathatod a kamerát.'
+    ?'Válassz egy kártyát, majd koppints a lerakási zónádra vagy azon kívülre: kívülre kattintva a kattintással egy vonalban, a zóna legközelebbi pontjára kerül az egység. Két ujjal zoomolhatsz, húzással mozgathatod a kamerát.'
     :'Indíts meccset az 1 vs 1 vagy 2 vs 2 gombbal.';
 }
 let hudTimer=0,handTimer=0;
@@ -4171,10 +4203,12 @@ function deployAt(clientX,clientY){
   const t=(GROUND_Y-camEye[1])/dir[1];
   const x=camEye[0]+dir[0]*t,z=camEye[2]+dir[2]*t;
   const h=human(),c=CARD_BY_ID[h.hand[selected]];
-  if(x>-DEPLOY_FRONT||x<-DEPLOY_BACK||Math.abs(z)>40.5){
-    $('hint').innerHTML='Csak a saját, zöldessárgával jelölt lerakási zónádra rakhatod le.';
-    playSound('error');return;
-  }
+  /* Zónán kívülre kattintva sem utasítjuk el a lerakást: a pontot a
+     kattintással egy vonalban befogjuk a zónába, az oldalirányú
+     helyzet megtartásával, a legközelebbi pontra a zóna szélén. */
+  const outsideZone=x>-DEPLOY_FRONT||x<-DEPLOY_BACK||Math.abs(z)>40.5;
+  let[deployX,deployZ]=clampToDeployZone(x,z);
+  let movedForSpace=false;
   if(flakLimitReached(h,c)){
     $('hint').innerHTML='<b>'+c.name+'</b>: már '+MAX_FLAK_PER_PLAYER+' védelmi löved van lent, ez a maximum. Új Flakot csak akkor rakhatsz le, ha egyet kilőnek.';
     showToast('Max '+MAX_FLAK_PER_PLAYER+' védelmi löveg lehet lent egyszerre ('+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+')');
@@ -4184,13 +4218,25 @@ function deployAt(clientX,clientY){
     $('hint').innerHTML='<b>'+c.name+'</b>: még '+Math.ceil(c.cost-h.mana)+' mana kell hozzá.';
     playSound('error');return;
   }
-  if(placementBlocked(c.id,x,z)){
-    $('hint').innerHTML='<b>'+c.name+'</b>: ide nem rakhatod, túl közel van egy másik egységhez. Hagyj köztük egy kis távolságot.';
-    playSound('error');return;
+  if(placementBlocked(c.id,deployX,deployZ)){
+    if(!outsideZone){
+      $('hint').innerHTML='<b>'+c.name+'</b>: ide nem rakhatod, túl közel van egy másik egységhez. Hagyj köztük egy kis távolságot.';
+      playSound('error');return;
+    }
+    /* A zóna szélére befogott pont foglalt: a kattintás vonalában a
+       legközelebbi szabad helyre kerül az egység, nem utasítjuk el. */
+    const spot=nearestFreeDeploySpot(c.id,x,z);
+    if(!spot){
+      $('hint').innerHTML='<b>'+c.name+'</b>: a lerakási zónában nincs szabad hely, túl közel lenne egy másik egységhez.';
+      playSound('error');return;
+    }
+    [deployX,deployZ]=spot;movedForSpace=true;
   }
-  if(playCard(h,selected,x,z)){
+  if(playCard(h,selected,deployX,deployZ)){
     detailId=c.id;selected=-1;deployZone.vis=false;
-    setHintDefault();renderHand();updateHud(true);
+    if(outsideZone)$('hint').innerHTML='<b>'+c.name+'</b> lerakva: a zónán kívülre kattintottál, ezért a kattintásoddal egy vonalban, a zóna '+(movedForSpace?'legközelebbi szabad helyére':'legközelebbi pontjára')+' került.';
+    else setHintDefault();
+    renderHand();updateHud(true);
   }
 }
 const activePtrs=new Map();
