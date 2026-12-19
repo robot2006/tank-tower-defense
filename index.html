@@ -84,7 +84,7 @@
   .errbar{position:absolute;left:.7rem;right:.7rem;bottom:.6rem;z-index:9;background:#7f1d1d;color:#fff;border-radius:.6rem;padding:.5rem .8rem;font-weight:700;display:none}
   .menu-open .unit-tag{display:none!important}
   .menu-open .hud-top,.menu-open .status-chips{opacity:0}
-  .unit-tag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:3;text-align:center;width:6.6rem}
+  .unit-tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);will-change:transform;pointer-events:none;z-index:3;text-align:center;width:6.6rem}
   .unit-tag .nm{font-size:.68rem;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #0009;line-height:1.05;white-space:nowrap}
   .unit-tag .bar{height:.42rem;background:rgba(0,0,0,.65);border:1px solid #000;border-radius:99px;overflow:hidden;margin-top:.12rem}
   .unit-tag .bar>i{display:block;height:100%}
@@ -305,7 +305,7 @@
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 30 percen belül.</li>
         <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A lőtávjuk jóval nagyobb a tankokénál (Flakzwilling 40: 60 m, Flak 40: 33 m, Flak 41: 31 m). A Flakzwilling a lerakási zóna elejéről a hídon túl, a túlpart nagy részét is fedezi, a többi Flak hátrébb téve biztonságosabban lőhet.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. Az Object 279 (e) teste elöl 240 mm döntött, tornya elöl 305 mm, ezért szemből szinte semmi nem üti át, az alsó lemeze viszont gyengébb pont, oldalról (test 182 mm, torony 217 mm) és hátulról (100, illetve 97 mm) pedig sebezhető. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
-        <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez.</li>
+        <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez. Mellélövés minden lövedéknél 1-5 százalék között van: közelről 1 százalék körüli, távolsággal nő, de 5 százalék fölé sosem megy.</li>
         <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről, és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
         <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán akár 10x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
         <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp, Object 279 (e) 11 mp.</li>
@@ -590,11 +590,23 @@ const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:
    pontosan az eredeti Flak fájlok értékeivel. */
 const paint=Mat('#53595b'),dark=Mat('#2b2c29',.6,.5),steel=Mat('#8d9092',.85,.3),leather=Mat('#4a2f1f',0,.8);
 
+/* Geometria-cache: ugyanaz a modell sokszor lerakva ugyanazokat a GPU
+   puffereket használja, nem készül minden egységhez új másolat.
+   A cache-elt geometria shared, ezért egység törlésekor sem szabadul fel. */
+const geoCache=new Map();
+function cacheGeo(key,geo){
+  if(geoCache.size<900){geo.shared=true;geoCache.set(key,geo)}
+  return geo;
+}
 function uploadGeo(pos,norm,uv){
   const makeBuf=(arr,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,sz}};
-  return{p:makeBuf(pos,3),n:makeBuf(norm,3),u:makeBuf(uv,2),count:pos.length/3};
+  let ext=0;
+  for(let i=0;i<pos.length;i++){const a=Math.abs(pos[i]);if(a>ext)ext=a}
+  return{p:makeBuf(pos,3),n:makeBuf(norm,3),u:makeBuf(uv,2),count:pos.length/3,ext};
 }
 function hexaGeo(bbl,bbr,fbr,fbl,btl,btr,ftr,ftl){
+  const _k='hexa|'+JSON.stringify([bbl,bbr,fbr,fbl,btl,btr,ftr,ftl]);
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[];
   const q=(a,b,c,d,uM)=>{
     const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));
@@ -604,9 +616,11 @@ function hexaGeo(bbl,bbr,fbr,fbl,btl,btr,ftr,ftl){
     }
   };
   q(btl,btr,ftr,ftl,0);q(bbl,fbl,fbr,bbr,0);q(fbl,ftl,ftr,fbr,1);q(bbr,btr,btl,bbl,1);q(fbr,ftr,btr,bbr,2);q(bbl,btl,ftl,fbl,2);
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function mausFrontGeo(xBase,y0,y1,zBot,zTop,bulge,segs=16){
+  const _k='mausFront|'+[xBase,y0,y1,zBot,zTop,bulge,segs].join('|');
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[],cy=(y0+y1)*.5,ry=(y1-y0)*.5;
   const pt=(a)=>{const s=Math.sin(a),c=Math.cos(a),t=(s+1)*.5;return[xBase+c*bulge,cy+s*ry,zBot+t*(zTop-zBot),[c,s,0]]};
   for(let j=0;j<segs;j++){
@@ -622,9 +636,11 @@ function mausFrontGeo(xBase,y0,y1,zBot,zTop,bulge,segs=16){
     pos.push(...ctrR,...B,...C);norm.push(...snR,...snR,...snR);uvs.push(0,0,0,0,0,0);
     pos.push(...ctrL,...D,...A);norm.push(...snL,...snL,...snL);uvs.push(0,0,0,0,0,0);
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function loftGeo(R,flat){
+  const _k='loft|'+(flat?1:0)+'|'+JSON.stringify(R);
+  const _g=geoCache.get(_k);if(_g)return _g;
   const m=R.length,n=R[0].length,pos=[],norm=[],uvs=[];
   let c=[0,0,0],k=0;for(const r of R)for(const p of r){c=V3.add(c,p);k++}c=V3.scale(c,1/k);
   const vn=R.map((r,i)=>r.map((p,j)=>{
@@ -642,10 +658,12 @@ function loftGeo(R,flat){
     const j2=(j+1)%n,A=R[i][j],B=R[i+1][j],C=R[i+1][j2],D=R[i][j2];
     tri(A,B,C,vn[i][j],vn[i+1][j],vn[i+1][j2]);tri(A,C,D,vn[i][j],vn[i+1][j2],vn[i][j2]);
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function boxGeo(w,h,d){const x=w/2,y=h/2,z=d/2;return hexaGeo([-x,-y,-z],[-x,-y,z],[x,-y,z],[x,-y,-z],[-x,y,-z],[-x,y,z],[x,y,z],[x,y,-z])}
 function cylGeo(r1,r2,h,n=24,open=false){
+  const _k='cyl|'+[r1,r2,h,n,open?1:0].join('|');
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[],y0=-h/2,y1=h/2,sl=(r1-r2)/h;
   const pushQ=(a,b,c,d,na,nb,nc,nd,ua,ub,uc,ud)=>{pos.push(...a,...b,...c,...a,...c,...d);norm.push(...na,...nb,...nc,...na,...nc,...nd);uvs.push(...ua,...ub,...uc,...ua,...uc,...ud)};
   for(let i=0;i<n;i++){
@@ -655,9 +673,11 @@ function cylGeo(r1,r2,h,n=24,open=false){
     if(!open&&r2>0){pos.push(0,y1,0,r2*s0,y1,r2*c0,r2*s1,y1,r2*c1);norm.push(0,1,0,0,1,0,0,1,0);uvs.push(.5,.5,c0*.5+.5,s0*.5+.5,c1*.5+.5,s1*.5+.5)}
     if(!open&&r1>0){pos.push(0,y0,0,r1*s1,y0,r1*c1,r1*s0,y0,r1*c0);norm.push(0,-1,0,0,-1,0,0,-1,0);uvs.push(.5,.5,c1*.5+.5,s1*.5+.5,c0*.5+.5,s0*.5+.5)}
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function latheGeo(pts,n=32){
+  const _k='lathe|'+n+'|'+JSON.stringify(pts);
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[],pn=[];
   for(let j=0;j<pts.length;j++){
     const p0=pts[Math.max(0,j-1)],p1=pts[Math.min(pts.length-1,j+1)],dr=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dr,dy)||1;
@@ -673,9 +693,11 @@ function latheGeo(pts,n=32){
       uvs.push(i/n,(j+1)/pts.length,i/n,j/pts.length,(i+1)/n,j/pts.length,i/n,(j+1)/pts.length,(i+1)/n,j/pts.length,(i+1)/n,(j+1)/pts.length);
     }
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function torusGeo(R,r,nR=28,nr=8){
+  const _k='torus|'+[R,r,nR,nr].join('|');
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[];
   const pt=(u,v)=>{const th=u*6.283185,ph=v*6.283185,ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
     return[[(R+r*cp)*ct,(R+r*cp)*st,r*sp],[cp*ct,cp*st,sp],[u,v]]};
@@ -683,28 +705,34 @@ function torusGeo(R,r,nR=28,nr=8){
     const a=pt(i/nR,j/nr),b=pt((i+1)/nR,j/nr),c=pt((i+1)/nR,(j+1)/nr),d=pt(i/nR,(j+1)/nr);
     pos.push(...a[0],...b[0],...c[0],...a[0],...c[0],...d[0]);norm.push(...a[1],...b[1],...c[1],...a[1],...c[1],...d[1]);uvs.push(...a[2],...b[2],...c[2],...a[2],...c[2],...d[2]);
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function sphereGeo(r,w=20,h=12){
+  const _k='sphere|'+[r,w,h].join('|');
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[];
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const pt=(u,v)=>{const ph=v*Math.PI,th=u*6.283185,x=-Math.cos(th)*Math.sin(ph),y=Math.cos(ph),z=Math.sin(th)*Math.sin(ph);return[[x*r,y*r,z*r],[x,y,z],[u,1-v]]};
     const a=pt(i/w,j/h),b=pt(i/w,(j+1)/h),c=pt((i+1)/w,(j+1)/h),d=pt((i+1)/w,j/h);
     pos.push(...a[0],...b[0],...c[0],...a[0],...c[0],...d[0]);norm.push(...a[1],...b[1],...c[1],...a[1],...c[1],...d[1]);uvs.push(...a[2],...b[2],...c[2],...a[2],...c[2],...d[2]);
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function icoGeo(r){
+  const _k='ico|'+r;
+  const _g=geoCache.get(_k);if(_g)return _g;
   const t=(1+Math.sqrt(5))/2,v0=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(V3.norm);
   const f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const pos=[],norm=[],uvs=[],mid=(a,b)=>V3.norm(V3.add(a,b));
   const sub=(a,b,c)=>{const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));for(const p of[a,b,c]){pos.push(p[0]*r,p[1]*r,p[2]*r);norm.push(...n);uvs.push(0,0)}};
   for(const[i,j,k]of f){const a=v0[i],b=v0[j],c=v0[k],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);sub(a,ab,ca);sub(b,bc,ab);sub(c,ca,bc);sub(ab,bc,ca)}
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 function planeGeo(w,h,uScale=1){
+  const _k='plane|'+[w,h,uScale].join('|');
+  const _g=geoCache.get(_k);if(_g)return _g;
   const x=w/2,y=h/2;
-  return uploadGeo([-x,-y,0,x,-y,0,x,y,0,-x,-y,0,x,y,0,-x,y,0],[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],[0,0,uScale,0,uScale,uScale,0,0,uScale,uScale,0,uScale]);
+  return cacheGeo(_k,uploadGeo([-x,-y,0,x,-y,0,x,y,0,-x,-y,0,x,y,0,-x,y,0],[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],[0,0,uScale,0,uScale,uScale,0,0,uScale,uScale,0,uScale]));
 }
 function quadInfo(a,b,c,d){
   const ctr=[(a[0]+b[0]+c[0]+d[0])*.25,(a[1]+b[1]+c[1]+d[1])*.25,(a[2]+b[2]+c[2]+d[2])*.25];
@@ -713,6 +741,8 @@ function quadInfo(a,b,c,d){
 
 
 function prismGeo(pts,y0,y1){
+  const _k='prism|'+y0+'|'+y1+'|'+JSON.stringify(pts);
+  const _g=geoCache.get(_k);if(_g)return _g;
   const pos=[],norm=[],uvs=[],n=pts.length;
   let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=n;cz/=n;
   for(let i=0;i<n;i++){
@@ -728,7 +758,7 @@ function prismGeo(pts,y0,y1){
     const wn=V3.norm(V3.cross(V3.sub(B,A),V3.sub(C,A)));
     for(const v of[A,B,C,A,C,D]){pos.push(...v);norm.push(...wn);uvs.push((v[0]+v[2])*.28,v[1]*.3)}
   }
-  return uploadGeo(pos,norm,uvs);
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
 }
 
 
@@ -772,8 +802,11 @@ function wheel(p,x,y,z,r,ax){
   cyl(g,.042,.08,steel,0,0,0,'z');rod(g,[r,0,0],[r,0,z<0?-.14:.14],.02,leather);
   if(ax==='x')g.rot[1]=Math.PI/2;return g;
 }
-const tmpN=new Float32Array(9);
-function updateGraph(n,pw,pv=true,parentChanged=true){
+/* LOD: távoli nézetben a néhány centis részlet (csavarfej, fogantyú)
+   egy képpontnál is kisebb, ezért nem rajzoljuk ki. Zoomolva visszatér.
+   A küszöböt a render() állítja a kamera zoomja alapján, kártyaképnél 0. */
+let lodMinSize=0;
+function updateGraph(n,pw,pv=true,parentChanged=false){
   n.wVis=pv&&n.vis;
   const c=n._c;
   let localChanged;
@@ -787,8 +820,18 @@ function updateGraph(n,pw,pv=true,parentChanged=true){
       c.s[0]=n.scale[0];c.s[1]=n.scale[1];c.s[2]=n.scale[2];c.m=n.matOv}
   }
   if(localChanged){if(n.matOv)n.mat.set(n.matOv);else M4.compose(n.mat,n.pos,n.rot,n.scale)}
+  /* Csak a ténylegesen változott ág mátrixai számolódnak újra: az álló
+     aréna, tornyok és bemutató modellek nem kerülnek CPU-ba képkockánként. */
   const worldChanged=parentChanged||localChanged;
-  if(worldChanged){if(pw)M4.mul(n.world,pw,n.mat);else n.world.set(n.mat)}
+  if(worldChanged){
+    if(pw)M4.mul(n.world,pw,n.mat);else n.world.set(n.mat);
+    n._wv=(n._wv||0)+1;
+    if(n.geo){
+      const w=n.world;
+      const sx=Math.hypot(w[0],w[1],w[2]),sy=Math.hypot(w[4],w[5],w[6]),sz=Math.hypot(w[8],w[9],w[10]);
+      n._ws=n.geo.ext*Math.max(sx,sy,sz);
+    }
+  }
   for(const ch of n.ch)updateGraph(ch,n.world,n.wVis,worldChanged);
 }
 const lastBoundBuf={};
@@ -797,27 +840,61 @@ function bindBuf(loc,buf){if(loc<0||lastBoundBuf[loc]===buf)return;lastBoundBuf[
 function drawShadowList(list,lVP){
   gl.useProgram(shProg);gl.uniformMatrix4fv(shU.uLightVP,false,lVP);
   for(const n of list){
-    if(!n.wVis||!n.shadow||!n.geo)continue;
+    /* 9 cm-nél kisebb részlet árnyéka az árnyéktérkép egy texelénél is
+       kisebb, ezért kimarad az árnyékmenetből. */
+    if(!n.wVis||!n.shadow||!n.geo||n._ws<.09)continue;
     gl.uniformMatrix4fv(shU.uModel,false,n.world);
     bindBuf(shA,n.geo.p);gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
   }
 }
+/* Anyagállapot-cache érték alapján: két külön anyagobjektum azonos
+   értékekkel nem tölt fel újra uniformokat, és ha csak egy érték
+   változott (például füst alpha), csak az megy fel a GPU-ra. */
 let lastDrawMat=null;
 function drawNode(n){
-  if(!n.wVis||!n.geo)return;
+  if(!n.wVis||!n.geo||n._ws<lodMinSize)return;
   const m=n.material;
   gl.uniformMatrix4fv(mU.uModel,false,n.world);
-  M4.norm3(tmpN,n.world);gl.uniformMatrix3fv(mU.uNormMat,false,tmpN);
-  if(m!==lastDrawMat){lastDrawMat=m;
-  gl.uniform3fv(mU.uColor,m.color);
-  gl.uniform1f(mU.uMetal,m.metal);gl.uniform1f(mU.uRough,m.rough);
-  gl.uniform1f(mU.uAlpha,m.alpha);gl.uniform1f(mU.uUnlit,m.unlit);
-  gl.uniform1f(mU.uFogOn,m.fog);gl.uniform1f(mU.uAdditive,m.additive);
-  gl.uniform2fv(mU.uUvOff,m.uvOff);
-  if(m.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1i(mU.uTex,0);gl.uniform1f(mU.uHasTex,1)}
-  else gl.uniform1f(mU.uHasTex,0);
-  if(m.bump){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m.bump);gl.uniform1i(mU.uBump,1);gl.uniform1f(mU.uHasBump,1);gl.uniform1f(mU.uBumpScale,m.bumpScale)}
-  else gl.uniform1f(mU.uHasBump,0);
+  if(n._normWv!==n._wv){
+    if(!n._norm)n._norm=new Float32Array(9);
+    M4.norm3(n._norm,n.world);n._normWv=n._wv;
+  }
+  gl.uniformMatrix3fv(mU.uNormMat,false,n._norm);
+  const s=lastDrawMat;
+  if(!s){
+    gl.uniform3fv(mU.uColor,m.color);
+    gl.uniform1f(mU.uMetal,m.metal);gl.uniform1f(mU.uRough,m.rough);
+    gl.uniform1f(mU.uAlpha,m.alpha);gl.uniform1f(mU.uUnlit,m.unlit);
+    gl.uniform1f(mU.uFogOn,m.fog);gl.uniform1f(mU.uAdditive,m.additive);
+    gl.uniform2fv(mU.uUvOff,m.uvOff);
+    if(m.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1i(mU.uTex,0);gl.uniform1f(mU.uHasTex,1)}
+    else gl.uniform1f(mU.uHasTex,0);
+    if(m.bump){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m.bump);gl.uniform1i(mU.uBump,1);gl.uniform1f(mU.uHasBump,1);gl.uniform1f(mU.uBumpScale,m.bumpScale)}
+    else gl.uniform1f(mU.uHasBump,0);
+    lastDrawMat={color:[m.color[0],m.color[1],m.color[2]],metal:m.metal,rough:m.rough,
+      alpha:m.alpha,unlit:m.unlit,fog:m.fog,additive:m.additive,
+      uvOff:[m.uvOff[0],m.uvOff[1]],tex:m.tex,bump:m.bump,bumpScale:m.bumpScale};
+  }else{
+    if(s.color[0]!==m.color[0]||s.color[1]!==m.color[1]||s.color[2]!==m.color[2]){
+      gl.uniform3fv(mU.uColor,m.color);s.color[0]=m.color[0];s.color[1]=m.color[1];s.color[2]=m.color[2]}
+    if(s.metal!==m.metal){gl.uniform1f(mU.uMetal,m.metal);s.metal=m.metal}
+    if(s.rough!==m.rough){gl.uniform1f(mU.uRough,m.rough);s.rough=m.rough}
+    if(s.alpha!==m.alpha){gl.uniform1f(mU.uAlpha,m.alpha);s.alpha=m.alpha}
+    if(s.unlit!==m.unlit){gl.uniform1f(mU.uUnlit,m.unlit);s.unlit=m.unlit}
+    if(s.fog!==m.fog){gl.uniform1f(mU.uFogOn,m.fog);s.fog=m.fog}
+    if(s.additive!==m.additive){gl.uniform1f(mU.uAdditive,m.additive);s.additive=m.additive}
+    if(s.uvOff[0]!==m.uvOff[0]||s.uvOff[1]!==m.uvOff[1]){
+      gl.uniform2fv(mU.uUvOff,m.uvOff);s.uvOff[0]=m.uvOff[0];s.uvOff[1]=m.uvOff[1]}
+    if(s.tex!==m.tex){
+      s.tex=m.tex;
+      if(m.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1i(mU.uTex,0);gl.uniform1f(mU.uHasTex,1)}
+      else gl.uniform1f(mU.uHasTex,0);
+    }
+    if(s.bump!==m.bump||(m.bump&&s.bumpScale!==m.bumpScale)){
+      s.bump=m.bump;s.bumpScale=m.bumpScale;
+      if(m.bump){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m.bump);gl.uniform1i(mU.uBump,1);gl.uniform1f(mU.uHasBump,1);gl.uniform1f(mU.uBumpScale,m.bumpScale)}
+      else gl.uniform1f(mU.uHasBump,0);
+    }
   }
   bindBuf(mA.p,n.geo.p);bindBuf(mA.n,n.geo.n);bindBuf(mA.u,n.geo.u);
   gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
@@ -3038,7 +3115,9 @@ function playSound(kind){
 /* ================= Effektek ================= */
 const puffGeoShared=icoGeo(.18);puffGeoShared.shared=true;
 function spawnPuff(p,v,col,size,life,grow,op){
-  if(!S||S.puffs.length>300)return;
+  /* Füstplafon: tartós terhelésnél kevesebb áttetsző részecske,
+     a kép többi része változatlan marad. */
+  if(!S||S.puffs.length>=(renderScale<.95?190:300))return;
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
   let o;
   collectInto(store,()=>{o=add(null,puffGeoShared,Mat(col,0,1,null,{alpha:op}),p[0],p[1],p[2],puffList);o.shadow=false;o.scale=[size,size,size]});
@@ -3363,7 +3442,9 @@ function fireBarrel(shooter,target,barrelIdx){
     playSound('bigshoot');
   }
   const dist=dist2d(shooter,target);
-  const missP=clamp((shooter.shell==='HE'?.07:.035)+dist*.0018,0,.15);
+  /* Mellélövés minden lövedéknél 1-5% között: AP 1%-ról, HE 2%-ról indul,
+     és a távolsággal nő, de sosem megy 5% fölé. */
+  const missP=clamp(.01+(shooter.shell==='HE'?.01:0)+dist*(shooter.shell==='HE'?.0007:.00055),.01,.05);
   const miss=Math.random()<missP;
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
   let nodeRef;
@@ -4056,10 +4137,27 @@ function updatePuffs(dt){
 /* ================= Kamera és render ================= */
 let camEye=[0,43,58],camTarget=[0,0,-1],camFov=42,parallax=0,parallaxTarget=0;
 let camZoom=1.18,camPanX=0,camPanZ=0; /* alapból közelebb, két ujjal tovább zoomolható */
-let renderScale=1,frameEma=16,lastScaleChange=0;
+/* Finom dinamikus felbontás, képminőség elsőbbséggel: csak 85-100%
+   között mozog, egyszerre legfeljebb 5 százalékpontot, több másodperces
+   hiszterézissel. Egy-egy hosszabb képkocka (robbanás, értesítés,
+   lapváltás) sosem vált át, csak a tartósan lassú futás, és akkor sem
+   lesz pixeles low-res a kép, mint a régi 45%-os padlónál. */
+let renderScale=1,frameEma=16.7,lastScaleChange=0;
 function resize(){
-  const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?1:1.75)*renderScale;
-  cv.width=Math.max(2,Math.round(r.width*dpr));cv.height=Math.max(2,Math.round(r.height*dpr));
+  const r=cv.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?1:1.75)*renderScale;
+  const w=Math.max(2,Math.round(r.width*dpr)),h=Math.max(2,Math.round(r.height*dpr));
+  if(cv.width!==w)cv.width=w;
+  if(cv.height!==h)cv.height=h;
+}
+function adaptRenderScale(now,dtMs){
+  if(dtMs<4||dtMs>120)return; /* egyedi belassulás nem számít */
+  frameEma=frameEma*.95+dtMs*.05;
+  if(frameEma>27&&renderScale>.85&&now-lastScaleChange>3000){
+    renderScale=Math.max(.85,renderScale-.05);lastScaleChange=now;resize();
+  }else if(frameEma<17.2&&renderScale<1&&now-lastScaleChange>5000){
+    renderScale=Math.min(1,renderScale+.05);lastScaleChange=now;resize();
+  }
 }
 window.addEventListener('resize',resize);
 function cameraVP(){
@@ -4085,26 +4183,28 @@ const lightVP=M4.mul(new Float32Array(16),M4.ortho(-118,118,-78,78,1,280),M4.loo
 let shadowTick=0;
 function render(now){
   const VP=cameraVP();
+  lodMinSize=camZoom<1.35?.085:camZoom<2.2?.045:0;
   /* Gráf frissítés */
-  for(const n of arena.roots)updateGraph(n,null,true);
-  for(const st of structureViews)for(const n of st.roots)updateGraph(n,null,true);
+  for(const n of arena.roots)updateGraph(n,null);
+  for(const st of structureViews)for(const n of st.roots)updateGraph(n,null);
   const units=S?S.units:[];
   for(const u of units){
-    updateGraph(u.root,null,true);
+    updateGraph(u.root,null);
     u.muzzles=u.api.flashes.map(f=>M4.mulVec4(f.world,[0,0,0,1]));
     u.muzzle=u.muzzles[0];
   }
   const puffs=S?S.puffs:[];
-  for(const p of puffs)updateGraph(p.o,null,true);
+  for(const p of puffs)updateGraph(p.o,null);
   const projs=S?S.projectiles:[];
-  for(const p of projs)updateGraph(p.node,null,true);
+  for(const p of projs)updateGraph(p.node,null);
   const wrecks=S?S.wrecks:[];
-  for(const u of wrecks)updateGraph(u.root,null,true);
+  for(const u of wrecks)updateGraph(u.root,null);
   const rics=S?S.ricochets:[];
-  for(const r of rics)updateGraph(r.node,null,true);
-  for(const sc of showcase)updateGraph(sc.root,null,true);
-  /* Árnyék (minden második képkocka elég, lassan mozog minden) */
-  if((shadowTick++%(isSoftwareGL?4:2))===0){
+  for(const r of rics)updateGraph(r.node,null);
+  for(const sc of showcase)updateGraph(sc.root,null);
+  /* Árnyék: minden második képkocka elég, tartós terhelésnél
+     (csökkentett renderScale) minden harmadik. */
+  if((shadowTick++%(isSoftwareGL?4:renderScale<.95?3:2))===0){
     gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SH_SIZE,SH_SIZE);
     gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
@@ -4152,50 +4252,70 @@ function render(now){
   gl.depthMask(true);gl.disable(gl.BLEND);
   updateTags(VPsh);
 }
-function project(VP,x,y,z){
+function project(VP,x,y,z,rect){
   const m=VP,w=m[3]*x+m[7]*y+m[11]*z+m[15];
   if(w<=0)return null;
   const nx=(m[0]*x+m[4]*y+m[8]*z+m[12])/w,ny=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;
-  const r=cv.getBoundingClientRect();
-  return[(nx*.5+.5)*r.width,(1-(ny*.5+.5))*r.height];
+  return[(nx*.5+.5)*rect.width,(1-(ny*.5+.5))*rect.height];
+}
+/* Címke elhelyezése DOM-írás csak változáskor: a pozíció transformmal
+   megy (nincs layout), a csíkok és szövegek cache-elt értékkel. */
+function placeTag(ent,p,tagScale,hpPct,reloadPct,rTxt,rColor,hpTxt){
+  const st=ent._tagSt||(ent._tagSt={});
+  if(!p){
+    if(st.disp!=='none'){ent.tag.style.display='none';st.disp='none'}
+    return;
+  }
+  if(st.disp!=='block'){ent.tag.style.display='block';st.disp='block'}
+  const tx=Math.round(p[0]*2)/2,ty=Math.round(p[1]*2)/2;
+  if(st.x!==tx||st.y!==ty||st.sc!==tagScale){
+    st.x=tx;st.y=ty;st.sc=tagScale;
+    ent.tag.style.transform='translate3d('+tx+'px,'+ty+'px,0) translate(-50%,-100%) scale('+tagScale+')';
+  }
+  const hw=Math.round(hpPct*2)/2;
+  if(st.hpW!==hw){st.hpW=hw;ent.tagEls.hpFill.style.width=hw+'%'}
+  const rw=Math.round(reloadPct);
+  if(st.rW!==rw){st.rW=rw;ent.tagEls.rFill.style.width=rw+'%'}
+  if(st.rTxt!==rTxt){st.rTxt=rTxt;ent.tagEls.rSec.textContent=rTxt}
+  if(st.rCol!==rColor){st.rCol=rColor;ent.tagEls.rSec.style.color=rColor}
+  if(st.hpTxt!==hpTxt){st.hpTxt=hpTxt;ent.tagEls.hpText.textContent=hpTxt}
 }
 function updateTags(VP){
   if(!S)return;
   const tagScale=clamp(.72+camZoom*.22,.85,1.35),rect=cv.getBoundingClientRect();
   /* A címke mindig pontosan a fej fölött marad: nincs a képernyő szélére
-     szorítva. Ha az egység a képernyőn kívülre esik, a címkéje elrejtődik. */
+     szorítva. Ha az egység a képernyőn kívülre esik, a címkéje elrejtődik.
+     A vászon méretét képkockánként egyszer kérdezzük le, nem címkénként. */
   const onScreen=p=>!!p&&p[0]>=0&&p[0]<=rect.width&&p[1]>=0&&p[1]<=rect.height;
   for(const u of S.units){
-    const p=project(VP,u.x,GROUND_Y+u.height+.55,u.z);
-    if(!onScreen(p)){u.tag.style.display='none';continue}
-    u.tag.style.display='block';u.tag.style.left=p[0]+'px';u.tag.style.top=p[1]+'px';u.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
-    u.tagEls.hpFill.style.width=(u.hp/u.maxHp*100)+'%';
-    const rp=reloadProgress(u);
-    u.tagEls.rFill.style.width=rp+'%';
-    const rTxt=u.fireT>0?'Ég!':reloadSecText(u);
-    if(u.tagEls.rSec.textContent!==rTxt){u.tagEls.rSec.textContent=rTxt;
-      u.tagEls.rSec.style.color=u.fireT>0?'#fb923c':''}
+    const p=project(VP,u.x,GROUND_Y+u.height+.55,u.z,rect);
+    if(!onScreen(p)){placeTag(u,null);continue}
     const pips=u.barrels>1?' '+'●'.repeat(u.barrelsLoaded)+'○'.repeat(u.barrels-u.barrelsLoaded):'';
-    u.tagEls.hpText.textContent=Math.ceil(u.hp)+' HP'+pips;
+    placeTag(u,p,tagScale,u.hp/u.maxHp*100,reloadProgress(u),
+      u.fireT>0?'Ég!':reloadSecText(u),u.fireT>0?'#fb923c':'',
+      Math.ceil(u.hp)+' HP'+pips);
   }
   for(const s of S.structures){
-    if(s.dead){if(s.tag)s.tag.style.display='none';continue}
+    if(s.dead){if(s.tag)placeTag(s,null);continue}
     if(!s.tag)makeUnitTag(s,s.name,s.owner.color);
-    const p=project(VP,s.x,GROUND_Y+s.height+1.1,s.z);
-    if(!onScreen(p)){s.tag.style.display='none';continue}
-    s.tag.style.display='block';s.tag.style.left=p[0]+'px';s.tag.style.top=p[1]+'px';s.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
-    s.tagEls.hpFill.style.width=(s.hp/s.maxHp*100)+'%';
-    const srp=reloadProgress(s);
-    s.tagEls.rFill.style.width=srp+'%';
-    const srTxt=reloadSecText(s);
-    if(s.tagEls.rSec.textContent!==srTxt)s.tagEls.rSec.textContent=srTxt;
-    s.tagEls.hpText.textContent=Math.ceil(s.hp)+' HP '+'●'.repeat(s.barrelsLoaded)+'○'.repeat(s.barrels-s.barrelsLoaded);
+    const p=project(VP,s.x,GROUND_Y+s.height+1.1,s.z,rect);
+    if(!onScreen(p)){placeTag(s,null);continue}
+    placeTag(s,p,tagScale,s.hp/s.maxHp*100,reloadProgress(s),
+      reloadSecText(s),'',
+      Math.ceil(s.hp)+' HP '+'●'.repeat(s.barrelsLoaded)+'○'.repeat(s.barrels-s.barrelsLoaded));
   }
   for(const f of S.floaters){
-    const p=project(VP,f.x,f.y,f.z);
-    if(!onScreen(p)){f.el.style.display='none';continue}
-    f.el.style.display='block';f.el.style.left=p[0]+'px';f.el.style.top=p[1]+'px';
-    f.el.style.opacity=clamp(f.life/(f.maxLife||.95),0,1);
+    const p=project(VP,f.x,f.y,f.z,rect);
+    if(!onScreen(p)){
+      if(f._disp!=='none'){f.el.style.display='none';f._disp='none'}
+      continue;
+    }
+    if(f._disp!=='block'){f.el.style.display='block';f._disp='block'}
+    const tx=Math.round(p[0]*2)/2,ty=Math.round(p[1]*2)/2;
+    if(f._x!==tx){f._x=tx;f.el.style.left=tx+'px'}
+    if(f._y!==ty){f._y=ty;f.el.style.top=ty+'px'}
+    const op=Math.round(clamp(f.life/(f.maxLife||.95),0,1)*50)/50;
+    if(f._op!==op){f._op=op;f.el.style.opacity=op}
   }
 }
 
@@ -4238,9 +4358,10 @@ function captureThumb(sc){
   const savedW=cv.width,savedH=cv.height;
   cv.width=isSoftwareGL?480:640;cv.height=isSoftwareGL?300:400;
   const oldPos=[...sc.root.pos],oldRot=sc.root.rot[1];
+  lodMinSize=0; /* kártyaképen minden részlet látszik */
   sc.root.pos=[0,GROUND_Y+.09,0];sc.root.rot[1]=-.72;
   sc.api.tur.rot[1]=.25;sc.api.elev.rot[2]=.05;if(sc.api.linkEq)sc.api.linkEq();
-  updateGraph(sc.root,null,true);
+  updateGraph(sc.root,null,true,true);
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SH_SIZE,SH_SIZE);
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -4636,10 +4757,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dtMs=now-prevT;
   const dt=Math.min(.05,Math.max(0,dtMs/1000));prevT=now;
-  frameEma=frameEma*.92+Math.min(dtMs,500)*.08;
-  if(dtMs>250&&renderScale>.45){renderScale=Math.max(.45,renderScale*.6);lastScaleChange=now;resize()}
-  else if(frameEma>55&&renderScale>.45&&now-lastScaleChange>1500){renderScale=Math.max(.45,renderScale*.75);lastScaleChange=now;resize()}
-  else if(frameEma<22&&renderScale<1&&now-lastScaleChange>2000){renderScale=Math.min(1,renderScale*1.3);lastScaleChange=now;resize()}
+  adaptRenderScale(now,dtMs);
   try{
     parallax+=(parallaxTarget-parallax)*Math.min(1,dt*3);
     /* A rázkódás mindig lecseng, szünetben és meccs vége után is,
