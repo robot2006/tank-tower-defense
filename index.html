@@ -37,6 +37,7 @@
   .menu-open .arena-tools{display:none}
   body.names-off .unit-tag .nm{display:none}
   body.hp-off .unit-tag .bar:not(.rbar){display:none}
+  body.hpnum-off .unit-tag .hp{display:none}
   body.reload-off .unit-tag .rbar,body.reload-off .unit-tag .rsec{display:none}
   .gear-btn{display:flex;align-items:center;gap:.45rem}
   .gear-btn svg{flex:none}
@@ -82,6 +83,25 @@
   .unit-tag .rbar{height:.26rem;margin-top:.1rem}
   .unit-tag .hp{font-size:.64rem;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;line-height:1.1}
   .unit-tag .rsec{font-size:.64rem;font-weight:700;color:#fbbf24;text-shadow:0 1px 3px #000,0 0 6px #0009;line-height:1.15}
+  /* Csapatszín a néven és a HP számon: baráti zöld, ellenséges piros */
+  .unit-tag.friendly .nm,.unit-tag.friendly .hp{color:#4ade80;text-shadow:0 1px 3px #000,0 0 7px #000d}
+  .unit-tag.enemy .nm,.unit-tag.enemy .hp{color:#ff5a5a;text-shadow:0 1px 3px #000,0 0 7px #000d}
+  .basechip.friendly .who{color:#4ade80}
+  .basechip.enemy .who{color:#ff6b6b}
+  .basechip .who small{color:inherit;opacity:.92}
+  .clock small.kills{color:var(--gold);letter-spacing:.02em;font-size:.72rem}
+  .floater.ammo-icon{width:2.15rem;height:2.15rem;filter:drop-shadow(0 2px 5px #000a);animation:ammoPop .45s ease-out}
+  @keyframes ammoPop{0%{transform:translate(-50%,-50%) scale(.35)}55%{transform:translate(-50%,-50%) scale(1.22)}100%{transform:translate(-50%,-50%) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.floater.ammo-icon{animation:none}}
+  .tool-row{display:flex;gap:.35rem;flex-wrap:wrap}
+  .stats-panel{background:rgba(10,15,20,.94);border:1px solid #ffffff38;border-radius:.8rem;padding:.55rem .8rem .65rem;width:17.5rem;max-width:86vw;max-height:min(34rem,calc(62dvh - 4.5rem));overflow-y:auto;box-shadow:0 10px 28px #000a;color:#fff}
+  .stats-panel[hidden]{display:none}
+  .stats-title{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;color:var(--gold);padding:.1rem .1rem .35rem}
+  .stats-grid{display:grid;grid-template-columns:1fr auto auto;gap:.14rem .8rem;font-weight:700;font-size:.9rem;align-items:baseline}
+  .stats-grid .h{color:#cfdae3;font-size:.76rem;letter-spacing:.04em}
+  .stats-grid .mi{color:#4ade80;text-align:right;font-variant-numeric:tabular-nums}
+  .stats-grid .them{color:#ff6b6b;text-align:right;font-variant-numeric:tabular-nums}
+  .stats-grid .sep{grid-column:1/-1;border-top:1px solid #ffffff26;margin:.3rem 0 .15rem}
   .floater{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;white-space:nowrap}
   .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:10;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
   .dock-inner{max-width:1240px;margin:0 auto}
@@ -101,7 +121,7 @@
   .gcard.selected{border-color:var(--gold);box-shadow:0 0 0 2px #fbbf2455,0 8px 18px #0008;transform:translateY(-5px)}
   .gcard.cant{opacity:.55;filter:saturate(.45)}
   .gcard .cost{position:absolute;top:-.45rem;left:-.35rem;width:1.75rem;height:1.75rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea 65%,#6b21a8);border:2px solid #e9d5ff;color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.02rem;z-index:2}
-  .gcard .art{height:4.6rem;border-radius:.5rem;overflow:hidden;background:#87a5ba}
+  .gcard .art{height:4.15rem;border-radius:.5rem;overflow:hidden;background:#87a5ba}
   .gcard .art img{width:100%;height:100%;object-fit:cover;display:block}
   .gcard .nm{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.86rem;line-height:1.1}
   .gcard .stats{display:flex;flex-direction:column;gap:.05rem;font-size:.78rem;font-weight:700;color:#dbe4ec}
@@ -142,9 +162,11 @@
     .basechip .who small{font-size:.7rem}
     .clock{font-size:1.05rem;padding:.22rem .5rem}
     .status-chips{display:none}
+    .stats-panel{max-height:calc(46dvh - 4.5rem)}
+    .settings-panel{max-height:calc(46dvh - 4.5rem);overflow-y:auto}
     .hand{gap:.38rem}
     .gcard{padding:.3rem .28rem .38rem}
-    .gcard .art{height:3.1rem}
+    .gcard .art{height:2.75rem}
     .gcard .nm{font-size:.72rem}
     .gcard .stats{font-size:.63rem;letter-spacing:-.02em}
     .deck-row .s{font-size:.78rem}
@@ -173,12 +195,12 @@
   <div class="arena-wrap" id="arenaWrap">
     <canvas id="arena" aria-label="3D csatatér"></canvas>
     <div class="hud-top">
-      <div class="basechip">
+      <div class="basechip friendly">
         <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span> - <span id="playerBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-player"><i id="playerBaseHp"></i></div>
       </div>
-      <div class="clock"><span id="clock">6:00</span><small>hátralévő idő</small></div>
-      <div class="basechip right">
+      <div class="clock"><span id="clock">6:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small></div>
+      <div class="basechip right enemy">
         <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span> - <span id="enemyBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-enemy"><i id="enemyBaseHp"></i></div>
       </div>
@@ -190,13 +212,21 @@
     </div>
     <div class="toast" id="toast"></div>
     <div class="arena-tools">
+      <div class="stats-panel" id="statsPanel" hidden role="group" aria-label="Meccs statisztika">
+        <div class="stats-title">Statisztika</div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
       <div class="settings-panel" id="settingsPanel" hidden role="group" aria-label="Megjelenítési beállítások">
         <div class="settings-title">Beállítások</div>
         <button class="setting-row" id="setNames" type="button" role="switch" aria-checked="true"><span>Nevek</span><span class="switch" aria-hidden="true"><i></i></span></button>
         <button class="setting-row" id="setHp" type="button" role="switch" aria-checked="true"><span>HP csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
+        <button class="setting-row" id="setHpNum" type="button" role="switch" aria-checked="true"><span>HP szám</span><span class="switch" aria-hidden="true"><i></i></span></button>
         <button class="setting-row" id="setReload" type="button" role="switch" aria-checked="true"><span>Újratöltési csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
       </div>
+      <div class="tool-row">
+      <button class="tool-pill" id="btnStats" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="statsPanel">Statisztika</button>
       <button class="tool-pill gear-btn" id="btnSettings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>Beállítások</button>
+      </div>
     </div>
     <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="Kamera kicsinyítése">−</button><button id="zoomReset" type="button" aria-label="Kamera visszaállítása" style="font-size:.82rem">1×</button><button id="zoomIn" type="button" aria-label="Kamera nagyítása">+</button></div>
     <div class="errbar" id="errbar"></div>
@@ -260,13 +290,15 @@
         <li>A járművek maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
         <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez.</li>
-        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig ég. Ritkán a lőszerrekesz is felrobbanhat, ilyenkor a torony lerepül a testről. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
+        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Ritkán a lőszerrekesz is felrobbanhat, ilyenkor a torony lerepül a testről, és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
         <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
         <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp (mindkét cső), Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp.</li>
         <li>A Flakzwilling csövenként 490-et sebez. Előbb a bal cső lő, kb. 0,5 másodperccel később a jobb: tu-tu. Ha az első lövés megöli a célt, a második cső nem pazarlódik rá, hanem átfordul a következő ellenségre.</li>
         <li>A pályán három széles híd van, a tankok egymás mellett is elférnek rajtuk, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
-        <li>A bal alsó fogaskerék Beállítások gombbal bármikor ki- és bekapcsolhatod a tankok nevét, a HP csíkot és az újratöltési csíkot, ha a feliratok takarnak valamit (a neveket billentyűzettel az N gombbal is). Az újratöltési csík alatt az is látszik, hány másodperc van hátra az újratöltésből; ha az újratöltési csíkot kikapcsolod, a visszaszámláló sem látszik.</li>
+        <li>A bal alsó fogaskerék Beállítások gombbal bármikor ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot és az újratöltési csíkot, ha a feliratok takarnak valamit (a neveket billentyűzettel az N gombbal is). Az újratöltési csík alatt az is látszik, hány másodperc van hátra az újratöltésből; ha az újratöltési csíkot kikapcsolod, a visszaszámláló sem látszik.</li>
+        <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
+        <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
         <li>A festés lerakásonként változhat: páncélszürke, Dunkelgelb, olívazöld, téli fehér vagy álcázó minta, ahogy az eredeti modelleken is.</li>
       </ul>
     </details>
@@ -746,21 +778,37 @@ const fogCol=hex2rgb('#b3c8d6');
 /* ================= Kártyák: a 7 modell, WoT-mintájú értékekkel ================= */
 const CARDS=[
  {id:"maus",name:"Maus",full:"Pz.Kpfw. VIII Maus",kind:"tank",cost:9,hp:3000,dmg:490,pen:246,shell:"AP",caliber:128,armor:[200,185,160],turretArmor:[260,210,210],hullSlope:50,lowerFront:[200,35],trackArmor:50,reload:12,range:15,speed:1.9,radius:2.7,height:4.3,recoil:.68,traverse:.55,
-  role:"Szupernehéz tank",trait:"188 tonna, 3000 HP. Teste elöl 200 mm döntött páncél, tornya elöl 260 mm, oldalt is 185-210 mm. A 12,8 cm-es Kw.K. 44 átütése 246 mm, átlagsebzése 490 (plusz-mínusz 25 százalék), újratöltése 12 másodperc. Szemből szinte semmi nem üti át, oldalról és hátulról viszont sebezhető."},
+  role:"Szupernehéz tank",trait:"188 tonna, 3000 HP. Teste elöl 200 mm döntött páncél, tornya elöl 260 mm, oldalt is 185-210 mm. A 128 mm-es Kw.K. 44 átütése 246 mm, átlagsebzése 490 (plusz-mínusz 25 százalék), újratöltése 12 másodperc. Szemből szinte semmi nem üti át, oldalról és hátulról viszont sebezhető."},
  {id:"zwilling",name:"Flakzwilling 40",full:"12,8 cm Flakzwilling 40",kind:"flak",cost:8,hp:1150,dmg:490,barrels:2,pen:232,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:20,range:23,speed:1.45,radius:3.0,height:4.6,recoil:1.15,traverse:1.0,
-  role:"Iker légvédelmi ágyú",trait:"Két 12,8 cm-es cső, csövenként 490 átlagsebzés és 232 mm átütés. Előbb a bal, 0,5 másodperccel később a jobb cső lő, utána 20 másodperc az újratöltés. Ha az első lövés megöli a célt, a második cső a következő ellenségre fordul."},
+  role:"Iker légvédelmi ágyú",trait:"Két 128 mm-es cső, csövenként 490 átlagsebzés és 232 mm átütés. Előbb a bal, 0,5 másodperccel később a jobb cső lő, utána 20 másodperc az újratöltés. Ha az első lövés megöli a célt, a második cső a következő ellenségre fordul."},
  {id:"flak40",name:"Flak 40",full:"12,8 cm Flak 40",kind:"flak",cost:5,hp:950,dmg:490,pen:246,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:23,speed:1.55,radius:2.7,height:4.6,recoil:1.25,traverse:1.0,
-  role:"Nehéz légvédelmi ágyú",trait:"Egyetlen 12,8 cm-es cső, 490 átlagsebzés, 246 mm átütés, 9 másodperces újratöltés és nagy lőtáv. Tank mögül az egész sávot fedezi, de páncélja gyakorlatilag nincs, csak egy vékony lövegpajzs."},
+  role:"Nehéz légvédelmi ágyú",trait:"Egyetlen 128 mm-es cső, 490 átlagsebzés, 246 mm átütés, 9 másodperces újratöltés és nagy lőtáv. Tank mögül az egész sávot fedezi, de páncélja gyakorlatilag nincs, csak egy vékony lövegpajzs."},
  {id:"flak41",name:"Flak 41",full:"8,8 cm Flak 41",kind:"flak",cost:4,hp:800,dmg:240,pen:230,shell:"AP",caliber:88,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:21,speed:1.7,radius:2.5,height:4.2,recoil:.95,traverse:1.15,
-  role:"Légvédelmi ágyú",trait:"Olcsó 8,8 cm-es ágyú 240 átlagsebzéssel, 230 mm átütéssel és 9 másodperces újratöltéssel. A nagy kezdősebesség miatt messziről is átüti a legtöbb tankot oldalról, de kevés a HP-ja és páncélja gyakorlatilag nincs."},
+  role:"Légvédelmi ágyú",trait:"Olcsó 88 mm-es ágyú 240 átlagsebzéssel, 230 mm átütéssel és 9 másodperces újratöltéssel. A nagy kezdősebesség miatt messziről is átüti a legtöbb tankot oldalról, de kevés a HP-ja és páncélja gyakorlatilag nincs."},
  {id:"kv2",name:"KV-2",full:"KV-2 (152 mm M-10)",kind:"tank",cost:6,hp:1050,dmg:700,pen:86,shell:"HE",caliber:152,armor:[75,75,70],turretArmor:[75,75,70],hullSlope:0,lowerFront:[75,0],trackArmor:30,reload:17,range:14,speed:2.3,radius:2.5,height:4.8,splash:4.6,recoil:.66,traverse:.6,
   role:"Rohamlöveg",trait:"152 mm-es tarack HE lövedékkel: 700 átlagsebzés és területsérülés, de csak 86 mm átütés és 17 másodperces újratöltés. A Maus elejét nem üti át, ott csak kis repeszsebzést okoz. Vékony páncél ellen viszont pusztító."},
  {id:"tiger1",name:"Tiger I",full:"Pz.Kpfw. VI Tiger I",kind:"tank",cost:5,hp:1500,dmg:280,pen:203,shell:"AP",caliber:88,armor:[100,82,82],turretArmor:[100,82,82],hullSlope:0,lowerFront:[100,0],trackArmor:30,reload:5.9,range:16,speed:3.2,radius:2.4,height:3.8,recoil:.52,traverse:.9,
-  role:"Nehéztank",trait:"1500 HP, 8,8 cm-es ágyú 280 átlagsebzéssel, 203 mm átütéssel és 5,9 másodperces újratöltéssel. Teste és tornya elöl is 100 mm, oldalt 82 mm. Gyors és kiegyensúlyozott, de szemből is átüthető."},
- {id:"tiger2",name:"Tiger II",full:"Pz.Kpfw. VI Tiger II",kind:"tank",cost:7,hp:1850,dmg:360,pen:225,shell:"AP",caliber:105,armor:[160,80,80],turretArmor:[200,80,80],hullSlope:50,lowerFront:[100,50],trackArmor:40,reload:8,range:17,speed:2.9,radius:2.5,height:3.9,recoil:.55,traverse:.85,
-  role:"Nehéztank",trait:"1850 HP. Teste elöl 160 mm erősen döntött páncél, tornya elöl 200 mm, oldalt viszont csak 80 mm, az alsó lemeze is gyenge pont. A 10,5 cm-es ágyú átlag 360-at sebez, 225 mm-t üt át, 8 másodpercenként lő."}
+  role:"Nehéztank",trait:"1500 HP, 88 mm-es ágyú 280 átlagsebzéssel, 203 mm átütéssel és 5,9 másodperces újratöltéssel. Teste és tornya elöl is 100 mm, oldalt 82 mm. Gyors és kiegyensúlyozott, de szemből is átüthető."},
+ {id:"tiger2",name:"Tiger II",full:"Pz.Kpfw. VI Tiger II",kind:"tank",cost:7,hp:1850,dmg:360,pen:225,shell:"AP",caliber:88,armor:[160,80,80],turretArmor:[200,80,80],hullSlope:50,lowerFront:[100,50],trackArmor:40,reload:8,range:17,speed:2.9,radius:2.5,height:3.9,recoil:.55,traverse:.85,
+  role:"Nehéztank",trait:"1850 HP. Teste elöl 160 mm erősen döntött páncél, tornya elöl 200 mm, oldalt viszont csak 80 mm, az alsó lemeze is gyenge pont. A 88 mm-es ágyú átlag 360-at sebez, 225 mm-t üt át, 8 másodpercenként lő."}
 ];
 const CARD_BY_ID={};CARDS.forEach(c=>CARD_BY_ID[c.id]=c);
+/* ===== Visszafordítható változtatások kapcsolói =====
+   Ha valamelyik újítás nem tetszik, itt false-ra állítva az adott
+   változtatás visszaáll a korábbi viselkedésre, a többi marad. */
+const FEATURES={
+  teamTagColors:true,     /* baráti név és HP zöld, ellenséges piros */
+  ammoIcon:true,          /* lőszerrobbanásnál lőszer ikon a tank felett */
+  fireBlocksShooting:true,/* égő tank nem lő, csak mozogni tud */
+  bigFireSmoke:true,      /* nagyobb lángok és nagy fekete füst */
+  burningWrecks:true,     /* kilőtt tank égő roncs marad pár másodpercig */
+  liveStats:true,         /* élő statisztika panel és kill állás az óra alatt */
+  cardCaliber:true,       /* űrméret a kártya adatainak tetején, mm-ben */
+  yellowDamage:true       /* sebzésszámok WoT-sárgával */
+};
+/* Űrméret kiírása mindig mm-ben: Maus, Flakzwilling és Flak 40: 128 mm,
+   Flak 41, Tiger I és Tiger II: 88 mm, KV-2: 152 mm */
+const caliberText=c=>c.caliber+' mm';
 const LANES=[-17,0,17],GROUND_Y=.25,TOWER_X=46,DEPLOY_BACK=39,DEPLOY_FRONT=18; /* három sáv, sokkal szélesebb és kicsit hosszabb pálya */
 const MATCH_TIME=360;
 const DIFFS=[{mana:.82,think:[1.6,2.6]},{mana:1,think:[1.1,1.9]},{mana:1.18,think:[.75,1.3]}];
@@ -1074,7 +1122,8 @@ function newMatch(m){
       makeStructure(players[2],TOWER_X,LANES[0],0,towerHp),makeStructure(players[3],TOWER_X,LANES[2],2,towerHp)]
     :[makeStructure(players[0],-TOWER_X,LANES[1],1,towerHp),makeStructure(players[1],TOWER_X,LANES[1],1,towerHp)];
   S={running:false,paused:false,over:false,time:0,players,units:[],projectiles:[],puffs:[],floaters:[],ricochets:[],wrecks:[],
-    structures,bridges:LANES.map(()=>({owner:-1})),kills:[0,0]};
+    structures,bridges:LANES.map(()=>({owner:-1})),kills:[0,0],
+    stats:{destroyed:[{},{}],dmg:[0,0],towerDmg:[0,0],ammoKills:[0,0],fires:[0,0],deployed:[0,0]}};
   selected=-1;
   $('modeLabel').textContent=m==="2v2"?"2 vs 2 - Nova bot a csapattársad":"1 vs 1 - bot ellen";
   $('enemyNames').textContent=m==="2v2"?"Vörös Bot + Narancs Bot":"Vörös Bot";
@@ -1090,7 +1139,8 @@ function nearestLane(z){let best=0,bd=1e9;LANES.forEach((lz,i)=>{const d=Math.ab
 /* Egység- és toronycímke: név, HP csík, újratöltési csík, alatta a hátralévő
    másodperc, végül a HP szám. A láthatóságot a Beállítások kapcsolói adják. */
 function makeUnitTag(ent,name,color){
-  const tag=document.createElement('div');tag.className='unit-tag';
+  const tag=document.createElement('div');
+  tag.className='unit-tag'+(FEATURES.teamTagColors?(ent.team===0?' friendly':' enemy'):'');
   tag.innerHTML='<div class="nm">'+name+'</div><div class="bar"><i style="background:'+color+'"></i></div><div class="bar rbar"><i style="background:#fbbf24"></i></div><div class="rsec"></div><div class="hp"></div>';
   wrap.appendChild(tag);ent.tag=tag;
   ent.tagEls={hpFill:tag.querySelector('.bar>i'),rFill:tag.querySelector('.rbar>i'),
@@ -1123,7 +1173,7 @@ function spawnUnit(owner,cardId,x,z){
     ring.rot[0]=Math.PI/2;ring.shadow=false;
   });
   const heading=owner.team===0?0:Math.PI;
-  const u={card:c,owner,team:owner.team,color:owner.color,x,z,hp:c.hp,maxHp:c.hp,dmg:c.dmg, /* fix értékek, nincs szintlépéses skálázás */pen:c.pen,shell:c.shell,caliber:c.caliber,armor:c.armor,turretArmor:c.turretArmor,hullSlope:c.hullSlope,lowerFront:c.lowerFront,trackArmor:c.trackArmor,barrels:c.barrels||1,barrelsLoaded:c.barrels||1,fireT:0,fireTeam:-1,firePuff:0,trackT:0,wreck:false,turFly:null,
+  const u={card:c,owner,team:owner.team,color:owner.color,x,z,hp:c.hp,maxHp:c.hp,dmg:c.dmg, /* fix értékek, nincs szintlépéses skálázás */pen:c.pen,shell:c.shell,caliber:c.caliber,armor:c.armor,turretArmor:c.turretArmor,hullSlope:c.hullSlope,lowerFront:c.lowerFront,trackArmor:c.trackArmor,barrels:c.barrels||1,barrelsLoaded:c.barrels||1,fireT:0,fireTeam:-1,firePuff:0,trackT:0,wreck:false,wreckT:0,wreckLife:0,turFly:null,
     reload:c.reload,range:c.range,speed:c.speed,radius:c.radius,height:c.height,paintName,
     splash:c.splash||0,cooldown:1.0,burstTimer:0,lastTarget:null,heading,turretAng:heading,elev:.05,lane:nearestLane(z),laneOff:clamp(z-LANES[nearestLane(z)],-3,3),
     spawn:.45,shotT:9,shotTs:[9,9],dead:false,api,store,root,muzzle:[x,2,z],retarget:rand(0,.15),target:null,
@@ -1131,6 +1181,7 @@ function spawnUnit(owner,cardId,x,z){
   root.rot[1]=-heading;
   makeUnitTag(u,c.name,owner.color);
   S.units.push(u);
+  if(S.stats)S.stats.deployed[owner.team]++;
   for(let i=0;i<12;i++)spawnPuff([x+rand(-1.6,1.6),GROUND_Y+.4,z+rand(-1.6,1.6)],[rand(-.5,.5),rand(.8,1.8),rand(-.5,.5)],'#b7a888',rand(.5,.9),1.1,1.6,.4);
   playSound('deploy');
   addFloater(x,GROUND_Y+c.height+1.5,z,paintName+' festés','#dbe4ec',false);
@@ -1242,7 +1293,7 @@ function playSound(kind){
 /* ================= Effektek ================= */
 const puffGeoShared=icoGeo(.18);puffGeoShared.shared=true;
 function spawnPuff(p,v,col,size,life,grow,op){
-  if(!S||S.puffs.length>240)return;
+  if(!S||S.puffs.length>300)return;
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
   let o;
   collectInto(store,()=>{o=add(null,puffGeoShared,Mat(col,0,1,null,{alpha:op}),p[0],p[1],p[2],puffList);o.shadow=false;o.scale=[size,size,size]});
@@ -1256,7 +1307,15 @@ function addFloater(x,y,z,text,color,big){
   if(S.floaters.length>36)return;
   const el=document.createElement('div');el.className='floater';el.textContent=text;
   el.style.color=color;el.style.fontSize=big?'1.15rem':'.92rem';wrap.appendChild(el);
-  S.floaters.push({x,y,z,el,life:.95});
+  S.floaters.push({x,y,z,el,life:.95,maxLife:.95,rise:1.7});
+}
+/* Lőszer ikon a tank felett lőszerrobbanáskor, WoT mintára */
+const AMMO_ICON_SVG='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1.6"/><path d="M12 3.1c1.7 2 2.6 4 2.6 6.3v6H9.4v-6c0-2.3.9-4.3 2.6-6.3z" fill="#fbbf24"/><rect x="9.4" y="15.4" width="5.2" height="1.7" fill="#b45309"/><rect x="8.9" y="17.5" width="6.2" height="2.1" rx=".6" fill="#92400e"/></svg>';
+function showAmmoIcon(ent){
+  if(!FEATURES.ammoIcon||S.floaters.length>36)return;
+  const el=document.createElement('div');el.className='floater ammo-icon';el.innerHTML=AMMO_ICON_SVG;
+  wrap.appendChild(el);
+  S.floaters.push({x:ent.x,y:GROUND_Y+(ent.height||3)+2.4,z:ent.z,el,life:1.7,maxLife:1.7,rise:.55});
 }
 /* ================= Harc ================= */
 const dist2d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -1282,12 +1341,29 @@ function objectiveFor(u){
   if(towers.length===1)return towers[0];
   return towers.sort((a,b)=>dist2d(u,a)-dist2d(u,b))[0];
 }
+/* Roncs elszenesítése: minden anyag sötét, égett színű lesz */
+function charWreck(u){
+  const cache=new Map();
+  for(const list of[u.store.opaque,u.store.decal])for(const n of list){
+    const m=n.material;if(!m)continue;
+    if(!cache.has(m)){
+      const c=Object.assign({},m);
+      c.color=m.color.map(v=>v*.16+.015);c.metal=.08;c.rough=.96;
+      cache.set(m,c);
+    }
+    n.material=cache.get(m);
+  }
+}
 function damage(ent,amount,attackerTeam,label,color,opts){
   if(ent.dead||amount<=0)return;
-  ent.hp-=amount;
   const isStruct=ent.kind==='flakturm';
+  if(S.stats&&(attackerTeam===0||attackerTeam===1)){
+    const applied=Math.min(amount,Math.max(0,ent.hp));
+    if(isStruct)S.stats.towerDmg[attackerTeam]+=applied;else S.stats.dmg[attackerTeam]+=applied;
+  }
+  ent.hp-=amount;
   addFloater(ent.x,(ent.height||3)+GROUND_Y+.7,ent.z,label||('-'+Math.round(amount)),
-    color||(isStruct?'#fbbf24':'#ffffff'),isStruct||!!(opts&&opts.big));
+    color||(FEATURES.yellowDamage?'#ffd23f':(isStruct?'#fbbf24':'#ffffff')),isStruct||!!(opts&&opts.big));
   if(ent.hp<=0){
     ent.hp=0;ent.dead=true;
     if(opts&&opts.ammo&&ent.card&&ent.card.kind==='tank'){
@@ -1312,7 +1388,21 @@ function damage(ent,amount,attackerTeam,label,color,opts){
       showToast(ent.name+' elesett'+(left?' - még '+left+' áll':''));
       updateHud(true);
       if(left===0)endMatch(1-ent.team,'Az ellenség összes Flakturmja lerombolva.');
-    }else S.kills[attackerTeam]++;
+    }else{
+      S.kills[attackerTeam]++;
+      ent.fireT=0;
+      if(S.stats&&ent.card&&(attackerTeam===0||attackerTeam===1)){
+        const d=S.stats.destroyed[attackerTeam];
+        d[ent.card.id]=(d[ent.card.id]||0)+1;
+        if(opts&&opts.ammo)S.stats.ammoKills[attackerTeam]++;
+      }
+      if(FEATURES.burningWrecks){
+        /* Nem tűnik el azonnal: elszenesedett, égő roncs marad,
+           pár másodperc múlva elsüllyed és eltűnik */
+        ent.wreck=true;ent.wreckT=0;ent.wreckLife=(opts&&opts.ammo)?8.5:6.5;ent.firePuff=0;
+        charWreck(ent);
+      }
+    }
   }
 }
 /* Páncél és átütés WoT mintára:
@@ -1421,6 +1511,7 @@ function moduleDamage(target,proj,hit){
   /* Lőszerrekesz: főleg oldalról és a torony oldaláról/hátuljáról érhető el */
   const ammoZone=(hit.zone==='turret'&&hit.side!==0)||(hit.zone==='hull'&&hit.side===1);
   if(ammoZone&&Math.random()<(hit.zone==='turret'&&hit.side===2?.07:.05)){
+    showAmmoIcon(target);
     addFloater(target.x,(target.height||3)+GROUND_Y+1.6,target.z,'Lőszerrobbanás!','#f87171',true);
     damage(target,target.hp+9999,proj.team,'Lőszerrobbanás!', '#f87171',{ammo:true,big:true});
     return;
@@ -1429,6 +1520,7 @@ function moduleDamage(target,proj,hit){
   const fireP=hit.zone==='hull'&&hit.side===2?.18:hit.zone==='hull'&&hit.side===1?.08:.03;
   if(target.fireT<=0&&Math.random()<fireP){
     target.fireT=4;target.fireTeam=proj.team;target.firePuff=0;
+    if(S.stats&&(proj.team===0||proj.team===1))S.stats.fires[proj.team]++;
     addFloater(target.x,(target.height||3)+GROUND_Y+1.4,target.z,'Kigyulladt!','#fb923c',true);
     playSound('fire');
   }
@@ -1526,6 +1618,7 @@ function secondBarrelTarget(shooter,range){
   return cands.sort((a,b)=>dist2d(shooter,a)-dist2d(shooter,b))[0];
 }
 function tryFire(shooter,target,aimAng){
+  if(FEATURES.fireBlocksShooting&&shooter.fireT>0)return false; /* égve nem lő, mozogni tud */
   if(!target||shooter.barrelsLoaded<=0)return false;
   if(shooter.barrelsLoaded===shooter.barrels&&shooter.cooldown>0)return false;
   if(shooter.barrels===2&&shooter.barrelsLoaded===1&&shooter.burstTimer>0)return false;
@@ -1740,9 +1833,24 @@ function endMatch(winner,reason){
   if(S.over)return;
   S.over=true;S.running=false;deployZone.vis=false;
   $('resultTitle').textContent=winner===0?'Győzelem':winner===1?'Vereség':'Döntetlen';
-  $('resultText').textContent=reason+' Kilövések: a csapatod '+S.kills[0]+', az ellenfél '+S.kills[1]+'.';
+  const killed=S.stats?CARDS.filter(c=>S.stats.destroyed[0][c.id]).map(c=>c.name+' ×'+S.stats.destroyed[0][c.id]).join(', '):'';
+  $('resultText').textContent=reason+' Kilövések: a csapatod '+S.kills[0]+', az ellenfél '+S.kills[1]+'.'+(killed?' Kilőttél: '+killed+'.':'');
   $('resultOverlay').hidden=false;
   playSound(winner===0?'deploy':'boom');
+}
+/* Tűz effekt: nagyobb lángok és sűrű, nagy fekete füstoszlop.
+   Élő égő tanknál és roncsnál is ez fut. */
+function spawnFireFx(u,intensity){
+  const big=FEATURES.bigFireSmoke;
+  const flames=big?2:1;
+  for(let i=0;i<flames;i++)
+    spawnPuff([u.x+rand(-1.3,1.3),GROUND_Y+u.height*rand(.35,.62),u.z+rand(-1.3,1.3)],
+      [rand(-.5,.5),rand(2.6,4.6)*intensity,rand(-.5,.5)],
+      ['#f97316','#fbbf24','#ef4444'][(i+((Math.random()*3)|0))%3],
+      big?rand(.95,1.6):rand(.55,1),rand(.55,1),big?2.3:1.7,big?.72:.62);
+  spawnPuff([u.x+rand(-.7,.7),GROUND_Y+u.height*.85,u.z+rand(-.7,.7)],
+    [rand(-.35,.35),rand(2.2,3.4)*intensity,rand(-.35,.35)],
+    big?'#151619':'#3f4448',big?rand(1.25,1.9):rand(.7,1.1),rand(1.6,2.6),big?2.9:2,big?.55:.45);
 }
 function update(dt){
   if(!S||!S.running||S.paused||S.over)return;
@@ -1768,11 +1876,7 @@ function update(dt){
     u.fireT-=dt;
     u.hp-=Math.max(16,u.maxHp*.015)*dt;
     u.firePuff-=dt;
-    if(u.firePuff<=0){u.firePuff=.07;
-      spawnPuff([u.x+rand(-1,1),GROUND_Y+u.height*.55,u.z+rand(-1,1)],
-        [rand(-.4,.4),rand(2,3.6),rand(-.4,.4)],Math.random()<.6?'#f97316':'#fbbf24',rand(.55,1),rand(.5,.9),1.7,.62);
-      if(Math.random()<.35)spawnPuff([u.x,GROUND_Y+u.height*.8,u.z],[0,rand(1.6,2.6),0],'#3f4448',rand(.7,1.1),rand(1,1.8),2,.45);
-    }
+    if(u.firePuff<=0){u.firePuff=.09;spawnFireFx(u,1)}
     if(u.hp<=0){u.fireT=0;damage(u,1,u.fireTeam>=0?u.fireTeam:1-u.team,'Leégett!','#fb923c',{big:true})}
   }
   for(const u of S.units)if(!u.dead)updateUnit(u,dt);
@@ -1788,6 +1892,16 @@ function update(dt){
   for(let i=S.units.length-1;i>=0;i--)if(S.units[i].dead){
     const u=S.units[i];S.units.splice(i,1);
     if(u.wreck){if(u.tag)u.tag.remove();S.wrecks.push(u)}else removeUnitView(u);
+  }
+  if(FEATURES.burningWrecks)for(let i=S.wrecks.length-1;i>=0;i--){
+    const u=S.wrecks[i];u.wreckT=(u.wreckT||0)+dt;
+    const life=u.wreckLife||7;
+    u.firePuff-=dt;
+    if(u.firePuff<=0){u.firePuff=.1;spawnFireFx(u,u.wreckT<life*.55?1:.45)}
+    const sinkT=clamp((u.wreckT-(life-1.2))/1.2,0,1);
+    u.root.pos[1]=GROUND_Y-sinkT*sinkT*2.6;
+    const sc=1-.45*sinkT;u.root.scale=[sc,sc,sc];
+    if(u.wreckT>=life){S.wrecks.splice(i,1);removeUnitView(u)}
   }
   for(const s of S.structures)updateStructure(s,dt);
   for(const p of S.projectiles){
@@ -1823,7 +1937,7 @@ function updateEffects(dt){
   if(!S)return;
   updatePuffs(dt);
   for(let i=S.floaters.length-1;i>=0;i--){
-    const f=S.floaters[i];f.y+=dt*1.7;f.life-=dt;
+    const f=S.floaters[i];f.y+=dt*(f.rise||1.7);f.life-=dt;
     if(f.life<=0){f.el.remove();S.floaters.splice(i,1)}
   }
   for(let i=S.ricochets.length-1;i>=0;i--){
@@ -1974,8 +2088,9 @@ function updateTags(VP){
     u.tagEls.hpFill.style.width=(u.hp/u.maxHp*100)+'%';
     const rp=u.barrelsLoaded>0?100:clamp((1-u.cooldown/u.reload)*100,0,100);
     u.tagEls.rFill.style.width=rp+'%';
-    const rTxt=reloadSecText(u);
-    if(u.tagEls.rSec.textContent!==rTxt)u.tagEls.rSec.textContent=rTxt;
+    const rTxt=u.fireT>0?'Ég!':reloadSecText(u);
+    if(u.tagEls.rSec.textContent!==rTxt){u.tagEls.rSec.textContent=rTxt;
+      u.tagEls.rSec.style.color=u.fireT>0?'#fb923c':''}
     const pips=u.barrels===2?(u.barrelsLoaded===2?' ●●':u.barrelsLoaded===1?' ●○':' ○○'):'';
     u.tagEls.hpText.textContent=Math.ceil(u.hp)+' HP'+pips;
   }
@@ -1996,7 +2111,7 @@ function updateTags(VP){
     const p=project(VP,f.x,f.y,f.z);
     if(!p){f.el.style.display='none';continue}
     f.el.style.display='block';f.el.style.left=clamp(p[0],54,cv.getBoundingClientRect().width-54)+'px';f.el.style.top=p[1]+'px';
-    f.el.style.opacity=clamp(f.life/.95,0,1);
+    f.el.style.opacity=clamp(f.life/(f.maxLife||.95),0,1);
   }
 }
 
@@ -2081,7 +2196,7 @@ function renderHand(){
     b.innerHTML='<span class="cost">'+c.cost+'</span>'
       +'<span class="art">'+(thumbs[id]?'<img alt="" src="'+thumbs[id]+'">':'')+'</span>'
       +'<span class="nm">'+c.name+'</span>'
-      +'<span class="stats"><span><i>HP</i><b>'+c.hp+'</b></span><span><i>Átl.sebz.</i><b>'+(c.barrels?'2×'+c.dmg:c.dmg)+'</b></span>'
+      +'<span class="stats">'+(FEATURES.cardCaliber?'<span><i>Ágyú</i><b>'+caliberText(c)+'</b></span>':'')+'<span><i>HP</i><b>'+c.hp+'</b></span><span><i>Átl.sebz.</i><b>'+(c.barrels?'2×'+c.dmg:c.dmg)+'</b></span>'
       +'<span><i>Átüt.</i><b>'+c.pen+' mm</b></span><span><i>Pánc.</i><b>'+(c.kind==='flak'?'nincs':c.armor[0]+'/'+c.turretArmor[0])+'</b></span>'
       +'<span><i>Töltés</i><b>'+c.reload.toFixed(1).replace('.',',')+' mp</b></span>'
       +'<span><i>Lőtáv</i><b>'+c.range+' m</b></span></span>'
@@ -2108,6 +2223,7 @@ function renderDetail(){
     +'<p class="trait">'+c.trait+'</p>'
     +'<p class="trait">Festés: lerakásonként változhat, néha álcázó mintával.</p>'
     +'<div class="detail-grid">'
+    +(FEATURES.cardCaliber?'<div class="d"><small>Ágyú űrméret</small>'+caliberText(c)+'</div>':'')
     +'<div class="d"><small>Mana költség</small>'+c.cost+'</div>'
     +'<div class="d"><small>HP</small>'+c.hp+'</div>'
     +'<div class="d"><small>Átlagsebzés</small>'+(c.barrels?'2×'+c.dmg+' (csövenként)':c.dmg)+(c.splash?' (területre)':'')+'<br><small style="text-transform:none;letter-spacing:0">plusz-mínusz 25%: '+Math.round(c.dmg*.75)+'-'+Math.round(c.dmg*1.25)+'</small></div>'
@@ -2157,7 +2273,28 @@ function updateHud(force){
   const t0=S.structures.filter(s=>s.team===0&&!s.dead).length;
   const t1=S.structures.filter(s=>s.team===1&&!s.dead).length;
   $('towerStatus').textContent=t0+' - '+t1;
+  renderStats();
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
+}
+/* Élő statisztika: kill állás az óra alatt, részletek a panelben */
+function renderStats(){
+  const ks=$('killScore');
+  if(ks){ks.style.display=FEATURES.liveStats?'':'none';
+    const t='Kilövés '+S.kills[0]+' - '+S.kills[1];
+    if(ks.textContent!==t)ks.textContent=t}
+  const grid=$('statsGrid');
+  if(!grid||!S.stats||$('statsPanel').hidden)return;
+  const st=S.stats,row=(label,a,b)=>'<span>'+label+'</span><b class="mi">'+a+'</b><b class="them">'+b+'</b>';
+  let h='<span class="h"></span><span class="h mi">Mi</span><span class="h them">Ők</span>'
+    +row('Kilövés',S.kills[0],S.kills[1])
+    +row('Sebzés egységekre',Math.round(st.dmg[0]),Math.round(st.dmg[1]))
+    +row('Toronysebzés',Math.round(st.towerDmg[0]),Math.round(st.towerDmg[1]))
+    +row('Lerakott egység',st.deployed[0],st.deployed[1])
+    +row('Lőszerrobbanás',st.ammoKills[0],st.ammoKills[1])
+    +row('Kigyújtás',st.fires[0],st.fires[1])
+    +'<span class="sep"></span><span class="h">Kilőtt típusok</span><span class="h mi">Mi</span><span class="h them">Ők</span>';
+  for(const c of CARDS)h+=row(c.name,st.destroyed[0][c.id]||0,st.destroyed[1][c.id]||0);
+  grid.innerHTML=h;
 }
 /* Lerakás koppintásra: sugár a talaj síkjára.
    Kamera: két ujjal pinch zoom, egy ujjal / egérrel húzva pásztázás,
@@ -2256,7 +2393,7 @@ $('zoomOut').addEventListener('click',()=>{ensureAudio();setZoom(camZoom/1.35)})
 $('zoomReset').addEventListener('click',()=>{ensureAudio();setZoom(1.18);camPanX=0;camPanZ=0});
 function startMatch(m){
   ensureAudio();
-  setSettingsOpen(false);
+  setSettingsOpen(false);setStatsOpen(false);
   clearShowcase();
   $('menuOverlay').hidden=true;$('resultOverlay').hidden=true;document.body.classList.remove('menu-open');
   $('errbar').style.display='none';camPanX=0;camPanZ=0;setZoom(camZoom);
@@ -2282,32 +2419,49 @@ $('btnPause').addEventListener('click',()=>{
 });
 /* Fogaskerék Beállítások: nevek, HP csík és újratöltési csík ki-be.
    Az újratöltési visszaszámláló a csíkhoz tartozik, azzal együtt tűnik el. */
-const settings={names:true,hp:true,reload:true};
+const settings={names:true,hp:true,hpNum:true,reload:true};
 function applySettings(){
   document.body.classList.toggle('names-off',!settings.names);
   document.body.classList.toggle('hp-off',!settings.hp);
+  document.body.classList.toggle('hpnum-off',!settings.hpNum);
   document.body.classList.toggle('reload-off',!settings.reload);
   $('setNames').setAttribute('aria-checked',settings.names?'true':'false');
   $('setHp').setAttribute('aria-checked',settings.hp?'true':'false');
+  $('setHpNum').setAttribute('aria-checked',settings.hpNum?'true':'false');
   $('setReload').setAttribute('aria-checked',settings.reload?'true':'false');
 }
 function toggleSetting(key){settings[key]=!settings[key];applySettings()}
 function setSettingsOpen(open){
+  if(open)setStatsOpen(false);
   $('settingsPanel').hidden=!open;
   $('btnSettings').setAttribute('aria-expanded',open?'true':'false');
 }
 $('btnSettings').addEventListener('click',()=>{
   ensureAudio();setSettingsOpen($('settingsPanel').hidden);
 });
+function setStatsOpen(open){
+  if(open)setSettingsOpen(false);
+  $('statsPanel').hidden=!open;
+  $('btnStats').setAttribute('aria-expanded',open?'true':'false');
+  if(open)renderStats();
+}
+if(!FEATURES.liveStats)$('btnStats').style.display='none';
+$('btnStats').addEventListener('click',()=>{
+  ensureAudio();setStatsOpen($('statsPanel').hidden);
+});
 $('setNames').addEventListener('click',()=>{ensureAudio();toggleSetting('names')});
 $('setHp').addEventListener('click',()=>{ensureAudio();toggleSetting('hp')});
+$('setHpNum').addEventListener('click',()=>{ensureAudio();toggleSetting('hpNum')});
 $('setReload').addEventListener('click',()=>{ensureAudio();toggleSetting('reload')});
 document.addEventListener('click',e=>{
-  if(!$('settingsPanel').hidden&&!e.target.closest('.arena-tools'))setSettingsOpen(false);
+  if(!e.target.closest('.arena-tools')){
+    if(!$('settingsPanel').hidden)setSettingsOpen(false);
+    if(!$('statsPanel').hidden)setStatsOpen(false);
+  }
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='n'||e.key==='N')&&!e.repeat)toggleSetting('names');
-  if(e.key==='Escape')setSettingsOpen(false);
+  if(e.key==='Escape'){setSettingsOpen(false);setStatsOpen(false)}
 });
 applySettings();
 /* Pályát csak meccs előtt, a menüben lehet váltani, meccs közben nem. */
