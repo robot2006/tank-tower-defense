@@ -289,7 +289,7 @@
       <ul>
         <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. A zóna messze van az ellenségétől, így lerakáskor senki nem tud azonnal lőni senkit: előbb közelebb kell menni, a lőtávon belülre.</li>
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 6 percen belül.</li>
-        <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra, ezért érdemes őket a lerakási zóna elejére tenni, hogy a lőtávjuk elérje a hidat.</li>
+        <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A lőtávjuk jóval nagyobb a tankokénál (Flakzwilling 40: 34 m, Flak 40: 33 m, Flak 41: 31 m), ezért a lerakási zóna elejéről a hídon túl is fedezik a sávot, hátrébb téve pedig biztonságosabban lőhetnek.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
         <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez.</li>
         <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Ritkán a lőszerrekesz is felrobbanhat, ilyenkor a torony lerepül a testről, és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
@@ -781,12 +781,12 @@ const fogCol=hex2rgb('#b3c8d6');
 const CARDS=[
  {id:"maus",name:"Maus",full:"Pz.Kpfw. VIII Maus",kind:"tank",cost:9,hp:3000,dmg:490,pen:246,shell:"AP",caliber:128,armor:[200,185,160],turretArmor:[260,210,210],hullSlope:50,lowerFront:[200,35],trackArmor:50,reload:12,range:15,speed:1.9,radius:2.7,height:4.3,recoil:.68,traverse:.55,
   role:"Szupernehéz tank",trait:"188 tonna, 3000 HP. Teste elöl 200 mm döntött páncél, tornya elöl 260 mm, oldalt is 185-210 mm. A 128 mm-es Kw.K. 44 átütése 246 mm, átlagsebzése 490 (plusz-mínusz 25 százalék), újratöltése 12 másodperc. Szemből szinte semmi nem üti át, oldalról és hátulról viszont sebezhető."},
- {id:"zwilling",name:"Flakzwilling 40",full:"12,8 cm Flakzwilling 40",kind:"flak",cost:8,hp:1150,dmg:490,barrels:2,pen:232,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:20,range:23,speed:0,radius:3.0,height:4.6,recoil:1.15,traverse:1.0,
-  role:"Iker légvédelmi ágyú",trait:"Két 128 mm-es cső, csövenként 490 átlagsebzés és 232 mm átütés. Előbb a bal, 0,5 másodperccel később a jobb cső lő, utána 20 másodperc az újratöltés. Ha az első lövés megöli a célt, a második cső a következő ellenségre fordul. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
- {id:"flak40",name:"Flak 40",full:"12,8 cm Flak 40",kind:"flak",cost:5,hp:950,dmg:490,pen:246,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:23,speed:0,radius:2.7,height:4.6,recoil:1.25,traverse:1.0,
-  role:"Nehéz légvédelmi ágyú",trait:"Egyetlen 128 mm-es cső, 490 átlagsebzés, 246 mm átütés, 9 másodperces újratöltés és nagy lőtáv. Tank mögül az egész sávot fedezi, de páncélja gyakorlatilag nincs, csak egy vékony lövegpajzs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
- {id:"flak41",name:"Flak 41",full:"8,8 cm Flak 41",kind:"flak",cost:4,hp:800,dmg:240,pen:230,shell:"AP",caliber:88,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:21,speed:0,radius:2.5,height:4.2,recoil:.95,traverse:1.15,
-  role:"Légvédelmi ágyú",trait:"Olcsó 88 mm-es ágyú 240 átlagsebzéssel, 230 mm átütéssel és 9 másodperces újratöltéssel. A nagy kezdősebesség miatt messziről is átüti a legtöbb tankot oldalról, de kevés a HP-ja és páncélja gyakorlatilag nincs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
+ {id:"zwilling",name:"Flakzwilling 40",full:"12,8 cm Flakzwilling 40",kind:"flak",cost:8,hp:1150,dmg:490,barrels:2,pen:232,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:20,range:34,speed:0,radius:3.0,height:4.6,recoil:1.15,traverse:1.0,
+  role:"Iker légvédelmi ágyú",trait:"Két 128 mm-es cső, csövenként 490 átlagsebzés, 232 mm átütés és 34 m-es lőtáv. Előbb a bal, 0,5 másodperccel később a jobb cső lő, utána 20 másodperc az újratöltés. Ha az első lövés megöli a célt, a második cső a következő ellenségre fordul. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
+ {id:"flak40",name:"Flak 40",full:"12,8 cm Flak 40",kind:"flak",cost:5,hp:950,dmg:490,pen:246,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:33,speed:0,radius:2.7,height:4.6,recoil:1.25,traverse:1.0,
+  role:"Nehéz légvédelmi ágyú",trait:"Egyetlen 128 mm-es cső, 490 átlagsebzés, 246 mm átütés, 9 másodperces újratöltés és 33 m-es nagy lőtáv. Tank mögül az egész sávot fedezi, de páncélja gyakorlatilag nincs, csak egy vékony lövegpajzs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
+ {id:"flak41",name:"Flak 41",full:"8,8 cm Flak 41",kind:"flak",cost:4,hp:800,dmg:240,pen:230,shell:"AP",caliber:88,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:31,speed:0,radius:2.5,height:4.2,recoil:.95,traverse:1.15,
+  role:"Légvédelmi ágyú",trait:"Olcsó 88 mm-es ágyú 240 átlagsebzéssel, 230 mm átütéssel, 31 m-es lőtávval és 9 másodperces újratöltéssel. A nagy kezdősebesség miatt messziről is átüti a legtöbb tankot oldalról, de kevés a HP-ja és páncélja gyakorlatilag nincs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
  {id:"kv2",name:"KV-2",full:"KV-2 (152 mm M-10)",kind:"tank",cost:6,hp:1050,dmg:700,pen:86,shell:"HE",caliber:152,armor:[75,75,70],turretArmor:[75,75,70],hullSlope:0,lowerFront:[75,0],trackArmor:30,reload:17,range:14,speed:2.3,radius:2.5,height:4.8,splash:4.6,recoil:.66,traverse:.6,
   role:"Rohamlöveg",trait:"152 mm-es tarack HE lövedékkel: 700 átlagsebzés és területsérülés, de csak 86 mm átütés és 17 másodperces újratöltés. A Maus elejét nem üti át, ott csak kis repeszsebzést okoz. Vékony páncél ellen viszont pusztító."},
  {id:"tiger1",name:"Tiger I",full:"Pz.Kpfw. VI Tiger I",kind:"tank",cost:5,hp:1500,dmg:280,pen:203,shell:"AP",caliber:88,armor:[100,82,82],turretArmor:[100,82,82],hullSlope:0,lowerFront:[100,0],trackArmor:30,reload:5.9,range:16,speed:3.2,radius:2.4,height:3.8,recoil:.52,traverse:.9,
@@ -2093,11 +2093,14 @@ function project(VP,x,y,z){
 }
 function updateTags(VP){
   if(!S)return;
-  const tagScale=clamp(.72+camZoom*.22,.85,1.35),tagHalf=54*tagScale,wrapW=cv.getBoundingClientRect().width;
+  const tagScale=clamp(.72+camZoom*.22,.85,1.35),rect=cv.getBoundingClientRect();
+  /* A címke mindig pontosan a fej fölött marad: nincs a képernyő szélére
+     szorítva. Ha az egység a képernyőn kívülre esik, a címkéje elrejtődik. */
+  const onScreen=p=>!!p&&p[0]>=0&&p[0]<=rect.width&&p[1]>=0&&p[1]<=rect.height;
   for(const u of S.units){
     const p=project(VP,u.x,GROUND_Y+u.height+.55,u.z);
-    if(!p){u.tag.style.display='none';continue}
-    u.tag.style.display='block';u.tag.style.left=clamp(p[0],tagHalf,wrapW-tagHalf)+'px';u.tag.style.top=p[1]+'px';u.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
+    if(!onScreen(p)){u.tag.style.display='none';continue}
+    u.tag.style.display='block';u.tag.style.left=p[0]+'px';u.tag.style.top=p[1]+'px';u.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
     u.tagEls.hpFill.style.width=(u.hp/u.maxHp*100)+'%';
     const rp=u.barrelsLoaded>0?100:clamp((1-u.cooldown/u.reload)*100,0,100);
     u.tagEls.rFill.style.width=rp+'%';
@@ -2111,8 +2114,8 @@ function updateTags(VP){
     if(s.dead){if(s.tag)s.tag.style.display='none';continue}
     if(!s.tag)makeUnitTag(s,s.name,s.owner.color);
     const p=project(VP,s.x,GROUND_Y+s.height+1.1,s.z);
-    if(!p){s.tag.style.display='none';continue}
-    s.tag.style.display='block';s.tag.style.left=clamp(p[0],tagHalf,wrapW-tagHalf)+'px';s.tag.style.top=p[1]+'px';s.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
+    if(!onScreen(p)){s.tag.style.display='none';continue}
+    s.tag.style.display='block';s.tag.style.left=p[0]+'px';s.tag.style.top=p[1]+'px';s.tag.style.transform='translate(-50%,-100%) scale('+tagScale+')';
     s.tagEls.hpFill.style.width=(s.hp/s.maxHp*100)+'%';
     const srp=s.barrelsLoaded>0?100:clamp((1-s.cooldown/s.reload)*100,0,100);
     s.tagEls.rFill.style.width=srp+'%';
@@ -2122,8 +2125,8 @@ function updateTags(VP){
   }
   for(const f of S.floaters){
     const p=project(VP,f.x,f.y,f.z);
-    if(!p){f.el.style.display='none';continue}
-    f.el.style.display='block';f.el.style.left=clamp(p[0],54,cv.getBoundingClientRect().width-54)+'px';f.el.style.top=p[1]+'px';
+    if(!onScreen(p)){f.el.style.display='none';continue}
+    f.el.style.display='block';f.el.style.left=p[0]+'px';f.el.style.top=p[1]+'px';
     f.el.style.opacity=clamp(f.life/(f.maxLife||.95),0,1);
   }
 }
