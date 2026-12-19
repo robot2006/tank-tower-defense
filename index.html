@@ -98,6 +98,19 @@
   .basechip.enemy .who{color:#ff6b6b}
   .basechip .who small{color:inherit;opacity:.92}
   .clock small.kills{color:var(--gold);letter-spacing:.02em;font-size:.72rem}
+  .clock small.match-info{color:#dbe4ec;letter-spacing:.02em;font-size:.72rem;white-space:nowrap}
+  /* Eredményképernyő: a statisztika görgethető része zsugorodik,
+     a cím és a két gomb mindig teljesen látható marad, a gombokat
+     sem a statisztika, sem a bal/jobb alsó eszközgombok, sem a
+     ragadós kártyasáv nem takarhatja ki telefonon sem. */
+  #resultOverlay{justify-content:flex-start;overflow:hidden;z-index:8;
+    padding:.7rem .7rem calc(.7rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #resultOverlay h1,#resultOverlay p{flex:none}
+  #resultOverlay .result-stats{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain}
+  #resultOverlay .row{flex:none;width:min(24rem,92vw)}
+  #resultOverlay .row .big-btn{flex:1 1 0;white-space:nowrap}
+  body.result-open .arena-tools,body.result-open .zoom-controls{display:none}
+  body.result-open .dock{position:static}
   .floater.ammo-icon{width:2.15rem;height:2.15rem;filter:drop-shadow(0 2px 5px #000a);animation:ammoPop .45s ease-out}
   @keyframes ammoPop{0%{transform:translate(-50%,-50%) scale(.35)}55%{transform:translate(-50%,-50%) scale(1.22)}100%{transform:translate(-50%,-50%) scale(1)}}
   @media (prefers-reduced-motion:reduce){.floater.ammo-icon{animation:none}}
@@ -173,6 +186,7 @@
     .basechip .who{font-size:.8rem}
     .basechip .who small{font-size:.7rem}
     .clock{font-size:1.05rem;padding:.22rem .5rem}
+    .clock small.match-info{font-size:.64rem}
     .status-chips{display:none}
     .stats-panel{max-height:calc(46dvh - 4.5rem)}
     .settings-panel{max-height:calc(46dvh - 4.5rem);overflow-y:auto}
@@ -212,7 +226,7 @@
         <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span> - <span id="playerBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-player"><i id="playerBaseHp"></i></div>
       </div>
-      <div class="clock"><span id="clock">30:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small></div>
+      <div class="clock"><span id="clock">30:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="match-info" id="matchInfo">1v1 · Mező · Normál</small></div>
       <div class="basechip right enemy">
         <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span> - <span id="enemyBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-enemy"><i id="enemyBaseHp"></i></div>
@@ -309,7 +323,7 @@
         <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről (a kazamatás Jagdpanzer E 100-nál a kazamata a testen marad), és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
         <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán akár 10x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
         <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp, Object 279 (e) 11 mp, Jagdpanzer E 100 25,7 mp.</li>
-        <li>A Flakzwilling csövenként 490-et sebez, és a két cső egymás után töltődik újra: a 20 másodperces teljes újratöltésből 10 másodperc után az egyik cső már lövésre kész, újabb 10 másodperc után a másik is. Egy töltött csővel is lehet lőni, nem kell megvárni a másikat. Ha mindkét cső töltve van, és van 700 HP fölötti ellenség lőtávon belül, arra azonnal dupla sortűz megy mindkét csővel egyszerre, két jól látható lövedékkel, tu-tu várakozás nélkül, akár egy 3000 HP-s Mausra is. A 700 HP fölötti cél elsőbbséget kap a közelebbi, kisebb célokkal szemben is. Egyébként 490 HP fölötti célra is dupla sortűzzel lő, mert egy lövés kevés lenne hozzá. Ha egy lövés megöli a célt, a másik cső nem pazarlódik rá, hanem a következő ellenségre fordul.</li>
+        <li>A Flakzwilling csövenként 490-et sebez, és a két cső egymás után töltődik újra: a 20 másodperces teljes újratöltésből 10 másodperc után az egyik cső már lövésre kész, újabb 10 másodperc után a másik is. Egy töltött csővel is lehet lőni, nem kell megvárni a másikat. Ha mindkét cső töltve van, és van 700 HP fölötti ellenség lőtávon belül, arra azonnal dupla sortűz megy mindkét csővel egyszerre, két jól látható lövedékkel, tu-tu várakozás nélkül, akár egy 3000 HP-s Mausra is. A 700 HP fölötti cél elsőbbséget kap a közelebbi, kisebb célokkal szemben is. Egyébként 490 HP fölötti célra is dupla sortűzzel lő, mert egy lövés kevés lenne hozzá. Ha egy lövés megöli a célt, a másik cső nem pazarlódik rá, hanem a következő ellenségre fordul. Dupla sortűznél, ha mindkét lövedék betalál és átüt, a két sebzés összeadva, egyetlen számként jelenik meg a cél felett; ha az egyik mellé megy, lepattan vagy nem üti át a páncélt, az külön kiíródik, a másik sebzése pedig önmagában látszik.</li>
         <li>A pálya 200 hosszú és 87 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Sok tanknál sem forgolódnak és rezegnek egy helyben: a kormányzás csillapított, a kerülési oldal rögzül, az előttük haladó csapattárs mögött pedig inkább lassítanak és sorban haladnak, nem rángatják a kormányt ide-oda. A mana alapból lassan, 0,45 mana/másodperc ütemben töltődik (a teljes 10 mana kb. 22 másodperc), így a lerakást érdemes időzíteni, nem lehet spammelni, amíg a tankok újratöltenek. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
@@ -2669,6 +2683,8 @@ const MATCH_TIME=1800; /* 30 perces időkorlát */
 const MAX_FLAK_PER_PLAYER=4; /* védelmi lövegből (kind:'flak') játékosonként legfeljebb ennyi lehet egyszerre lent, botnál is */
 const MANA_RATE=.45; /* mana/mp alapból: a korábbi .60 helyett 25 százalékkal lassabb, így nem lehet spammelni, amíg a tankok újratöltenek */
 const DIFFS=[{mana:.82,think:[1.6,2.6]},{mana:1,think:[1.1,1.9]},{mana:1.18,think:[.75,1.3]}];
+const DIFF_NAMES=['Könnyű','Normál','Nehéz'];
+const MAP_NAMES={mezo:'Mező',havas:'Havas',sivatag:'Sivatag',vulkani:'Vulkáni'};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -3444,8 +3460,9 @@ function damage(ent,amount,attackerTeam,label,color,opts){
     if(isStruct)S.stats.towerDmg[attackerTeam]+=applied;else S.stats.dmg[attackerTeam]+=applied;
   }
   ent.hp-=amount;
-  addFloater(ent.x,(ent.height||3)+GROUND_Y+.7,ent.z,label||('-'+Math.round(amount)),
-    color||(FEATURES.yellowDamage?'#ffd23f':(isStruct?'#fbbf24':'#ffffff')),isStruct||!!(opts&&opts.big));
+  if(!(opts&&opts.noFloater))
+    addFloater(ent.x,(ent.height||3)+GROUND_Y+.7,ent.z,label||('-'+Math.round(amount)),
+      color||(FEATURES.yellowDamage?'#ffd23f':(isStruct?'#fbbf24':'#ffffff')),isStruct||!!(opts&&opts.big));
   if(ent.hp<=0){
     ent.hp=0;ent.dead=true;
     if(opts&&opts.ammo&&ent.card&&ent.card.kind==='tank'&&!ent.card.casemate){
@@ -3486,6 +3503,35 @@ function damage(ent,amount,attackerTeam,label,color,opts){
       }
     }
   }
+}
+/* Flakzwilling dupla sortűz sebzéskiírása: ha mindkét lövedék betalál
+   és átüt, a két sebzés összeadva, egy számként jelenik meg. A sebzés
+   azonnal érvényesül, csak a szám kiírása várja meg a másik lövedék
+   eredményét (a két lövedék szinte egyszerre ér célba). Ha az egyik
+   mellé megy, lepattan, nem üt át, lánctalpat talál HP-sebzés nélkül,
+   vagy lőszerrobbanást okoz, az külön kiíródik, a másik átütő sebzése
+   pedig önmagában, kissé oldalra tolva jelenik meg, hogy a két felirat
+   ne fedje egymást. Ha az első lövés megöli a célt, a második lövedék
+   eldobódik, és az első sebzése önmagában íródik ki. */
+function flushSalvo(s){
+  if(!s.pens.length)return;
+  const target=s.pens[s.pens.length-1].target;
+  const sum=s.pens.reduce((a,p)=>a+p.amount,0);
+  const isStruct=target.kind==='flakturm';
+  addFloater(target.x+(s.otherShown?2.2:0),(target.height||3)+GROUND_Y+.7,target.z,'-'+sum,
+    FEATURES.yellowDamage?'#ffd23f':(isStruct?'#fbbf24':'#ffffff'),isStruct||s.pens.length>1);
+}
+function salvoPen(proj,target,amount){
+  const s=proj.salvo;if(!s||proj.salvoCounted)return;
+  proj.salvoCounted=true;
+  s.pens.push({target,amount});
+  if(--s.pending<=0)flushSalvo(s);
+}
+function salvoOther(proj,shown){
+  const s=proj&&proj.salvo;if(!s||proj.salvoCounted)return;
+  proj.salvoCounted=true;
+  if(shown)s.otherShown=true;
+  if(--s.pending<=0)flushSalvo(s);
 }
 /* Páncél és átütés WoT mintára:
    - a találat helye dönt: torony / test / alsó lemez / lánctalp,
@@ -3636,18 +3682,24 @@ function resolveHit(target,proj,splashFactor,hitPos){
       addFloater(target.x,fy,target.z,'Lánctalp sérült!','#fcd34d',true);
     }
     spawnSparks(pos,hit,true);playSound('nonpen');
-    if(hit.pen>=hit.hullSideEff&&!ammoRackRoll(target,proj,hit)){
-      const amount=Math.round(dmgRoll);
-      damage(target,amount,proj.team,'-'+amount,null);
-      moduleDamage(target,proj,hit);
-    }
+    if(hit.pen>=hit.hullSideEff){
+      if(ammoRackRoll(target,proj,hit))salvoOther(proj,true);
+      else{
+        const amount=Math.round(dmgRoll);
+        damage(target,amount,proj.team,'-'+amount,null,proj.salvo?{noFloater:true}:null);
+        salvoPen(proj,target,amount);
+        moduleDamage(target,proj,hit);
+      }
+    }else salvoOther(proj,true); /* csak lánctalp sérült, HP-sebzés nincs */
     return;
   }
   if(!hit.autoRicochet&&hit.pen>=hit.eff){
     spawnSparks(pos,hit,false);playSound('pen');
-    if(!ammoRackRoll(target,proj,hit)){
+    if(ammoRackRoll(target,proj,hit))salvoOther(proj,true);
+    else{
       const amount=Math.round(dmgRoll);
-      damage(target,amount,proj.team,'-'+amount,null);
+      damage(target,amount,proj.team,'-'+amount,null,proj.salvo?{noFloater:true}:null);
+      salvoPen(proj,target,amount);
       moduleDamage(target,proj,hit);
     }
   }else if(proj.shell==='HE'){
@@ -3658,16 +3710,19 @@ function resolveHit(target,proj,splashFactor,hitPos){
     const chip=Math.max(0,Math.round(.5*dmgRoll-1.1*hit.eff));
     if(chip>0){damage(target,chip,proj.team,'HE repesz: -'+chip,'#fcd34d');playSound('nonpen')}
     else{addFloater(target.x,fy,target.z,'Nem ütötte át! ('+hit.zoneName+')','#93c5fd',true);playSound('nonpen')}
+    salvoOther(proj,true);
   }else if(hit.autoRicochet||hit.impact>.62||hit.pen<hit.eff*.72){
     /* Lepattanás: látható tükröződés, szikra, fémes ping */
     spawnRicochet(pos,proj,hit);
     addFloater(target.x,fy,target.z,'Lepattant! ('+hit.zoneName+')','#93c5fd',true);
     playSound('ricochet');
+    salvoOther(proj,true);
   }else{
     /* Nem ütötte át: a lövedék szétfröccsen a páncélon */
     spawnSparks(pos,hit,true);
     addFloater(target.x,fy,target.z,'Nem ütötte át! ('+hit.zoneName+')','#93c5fd',true);
     playSound('nonpen');
+    salvoOther(proj,true);
   }
 }
 const tracerGeo=boxGeo(2.4,.15,.15);tracerGeo.shared=true;
@@ -3677,7 +3732,7 @@ function orientTracer(nodeRef,from,to){
   const rt=V3.norm(V3.cross(ref,dir)),fw=V3.cross(dir,rt);
   nodeRef.matOv=new Float32Array([dir[0],dir[1],dir[2],0,rt[0],rt[1],rt[2],0,fw[0],fw[1],fw[2],0,from[0],from[1],from[2],1]);
 }
-function fireBarrel(shooter,target,barrelIdx){
+function fireBarrel(shooter,target,barrelIdx,salvo){
   shooter.shotT=0;shooter.shotTs[barrelIdx]=0;shooter.lastTarget=target;
   const isUnit=!!shooter.card;
   let from;
@@ -3711,7 +3766,7 @@ function fireBarrel(shooter,target,barrelIdx){
   const proj={x:from[0],y:from[1],z:from[2],target,team:shooter.team,dmg:shooter.dmg,
     pen:shooter.pen,shell:shooter.shell,caliber:shooter.caliber||88,fromX:shooter.x,fromZ:shooter.z,miss,
     missOff:miss?rand(2.2,4.2)*(Math.random()<.5?-1:1):0,
-    splash:shooter.splash||0,speed,node:nodeRef,store,done:false,trailT:0};
+    splash:shooter.splash||0,speed,node:nodeRef,store,done:false,trailT:0,salvo:salvo||null,salvoCounted:false};
   orientTracer(nodeRef,from,[target.x,GROUND_Y+(target.height||2.5)*.42,target.z]);
   S.projectiles.push(proj);
 }
@@ -3750,11 +3805,11 @@ function secondBarrelTarget(shooter,range){
   if(killable.length)return killable[0];
   return cands.sort((a,b)=>dist2d(shooter,a)-dist2d(shooter,b))[0];
 }
-function shootOneBarrel(shooter,target){
+function shootOneBarrel(shooter,target,salvo){
   const idx=shooter.readyBarrels.shift();
   shooter.reloadingBarrels.push(idx);
   shooter.barrelsLoaded=shooter.readyBarrels.length;
-  fireBarrel(shooter,target,idx);
+  fireBarrel(shooter,target,idx,salvo);
   if(shooter.splitReload){
     /* Az újratöltés azonnal indul, csövenként sorban */
     if(shooter.reloadingBarrels.length===1)shooter.cooldown=barrelSegment(shooter);
@@ -3773,8 +3828,11 @@ function tryFire(shooter,target,aimAng){
      ha a cél HP-ja jóval 980 fölött van. */
   if(shooter.splitReload&&shooter.readyBarrels.length>=2&&
      target.hp>shooter.dmg){
-    shootOneBarrel(shooter,target);
-    shootOneBarrel(shooter,target);
+    /* A két lövedék közös sortűz-csoportot kap: mindkettő átütésekor
+       a sebzésszámok összeadva, egyben jelennek meg (salvoPen). */
+    const salvo={pending:2,pens:[],otherShown:false};
+    shootOneBarrel(shooter,target,salvo);
+    shootOneBarrel(shooter,target,salvo);
     shooter.burstTimer=0;
     addFloater(shooter.x,(shooter.height||3)+GROUND_Y+1.2,shooter.z,'Dupla sortűz!','#fbbf24',true);
     shake=Math.max(shake,.16);
@@ -4271,6 +4329,7 @@ function endMatch(winner,reason){
     for(const c of CARDS)row(c.name,st.destroyed[1][c.id]||0);
   }
   $('resultOverlay').hidden=false;
+  document.body.classList.add('result-open'); /* eszközgombok és ragadós kártyasáv nem takarhatja a gombokat */
   playSound(winner===0?'deploy':'boom');
 }
 /* Tűz effekt: nagyobb lángok és sűrű, nagy fekete füstoszlop.
@@ -4343,8 +4402,8 @@ function update(dt){
   }
   if(!S.over)for(const s of S.structures)updateStructure(s,dt);
   for(const p of S.projectiles){
-    if(S.over){p.done=true;continue} /* meccs vége után lövedék sem sebezhet tovább */
-    if(p.target.dead&&!p.miss){p.done=true;continue}
+    if(S.over){p.done=true;salvoOther(p,false);continue} /* meccs vége után lövedék sem sebezhet tovább */
+    if(p.target.dead&&!p.miss){p.done=true;salvoOther(p,false);continue} /* első lövés megölte: a másik sebzése önmagában kiíródik */
     const tx=p.target.x,ty=GROUND_Y+(p.target.height||2.5)*.42,tz=p.target.z+p.missOff;
     const dx=tx-p.x,dy=ty-p.y,dz=tz-p.z,d=Math.hypot(dx,dy,dz),step=p.speed*dt;
     if(d<=step+p.target.radius*.45){
@@ -4353,6 +4412,7 @@ function update(dt){
         for(let i=0;i<7;i++)spawnPuff([tx+rand(-.5,.5),ty+rand(-.3,.5),tz+rand(-.5,.5)],
           [rand(-1.4,1.4),rand(.6,2.2),rand(-1.4,1.4)],i%2?'#e8a04c':'#8a7a5c',rand(.45,.85),rand(.6,1.1),1.8,.5);
         addFloater(tx,ty+1.2,tz,'Mellé!','#cbd5e1',false);
+        salvoOther(p,true);
       }else if(p.splash>0){
         resolveHit(p.target,p,1,[tx,ty,tz]);
         for(const e of enemiesOf(p.team))
@@ -4788,6 +4848,10 @@ function updateHud(force){
   const t1=S.structures.filter(s=>s.team===1&&!s.dead).length;
   $('towerStatus').textContent=t0+' - '+t1;
   const fs=$('flakStatus');if(fs)fs.textContent=flakCount(h)+' / '+MAX_FLAK_PER_PLAYER;
+  /* Felső HUD az óra alatt: mód (1v1/2v2), pálya és nehézség meccs közben is látszik */
+  const mi=$('matchInfo');
+  if(mi){const t=(mode==='2v2'?'2v2':'1v1')+' · '+(MAP_NAMES[mapTheme]||mapTheme)+' · '+DIFF_NAMES[difficulty];
+    if(mi.textContent!==t)mi.textContent=t}
   renderStats();
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
 }
@@ -4934,7 +4998,7 @@ function startMatch(m){
   ensureAudio();
   setSettingsOpen(false);setStatsOpen(false);
   clearShowcase();
-  $('menuOverlay').hidden=true;$('resultOverlay').hidden=true;document.body.classList.remove('menu-open');
+  $('menuOverlay').hidden=true;$('resultOverlay').hidden=true;document.body.classList.remove('menu-open');document.body.classList.remove('result-open');
   $('errbar').style.display='none';camPanX=0;camPanZ=0;setZoom(camZoom);shake=0;
   newMatch(m);
   S.running=true;setHintDefault();renderHand();
@@ -4946,7 +5010,7 @@ $('btn1v1').addEventListener('click',()=>startMatch('1v1'));
 $('btn2v2').addEventListener('click',()=>startMatch('2v2'));
 $('againBtn').addEventListener('click',()=>startMatch(mode));
 $('menuBtn').addEventListener('click',()=>{
-  $('resultOverlay').hidden=true;$('menuOverlay').hidden=false;document.body.classList.add('menu-open');
+  $('resultOverlay').hidden=true;$('menuOverlay').hidden=false;document.body.classList.add('menu-open');document.body.classList.remove('result-open');
   newMatch(mode);buildShowcase();
 });
 $('btnRestart').addEventListener('click',()=>startMatch(mode));
