@@ -178,6 +178,13 @@
   .deck-row .n{font-weight:700;line-height:1.15}
   .deck-row .n small{display:block;color:var(--muted);font-weight:600}
   .deck-row .s{font-weight:700;color:#dbe4ec;text-align:right;font-size:.88rem;line-height:1.25}
+  .collection-total{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.15rem 0 .55rem;border-bottom:1px solid var(--line);font-weight:700;color:#dbe4ec}
+  .collection-total b{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.55rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+  .collection-group{padding-top:.55rem}
+  .collection-group h3{margin:0 0 .3rem;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:.86rem;letter-spacing:.05em;color:var(--muted)}
+  .collection-row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.22rem 0;border-bottom:1px solid #ffffff12;font-weight:700;color:#dbe4ec}
+  .collection-row:last-child{border-bottom:0}
+  .collection-row b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
   details.card-box summary{cursor:pointer;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;min-height:2rem;display:flex;align-items:center}
   details.card-box ul{margin:.4rem 0 0;padding-left:1.15rem;font-weight:600;color:#dbe4ec}
   details.card-box li{margin:.25rem 0}
@@ -312,6 +319,10 @@
   </div>
 
   <section class="below">
+    <div class="card-box collection-info" aria-labelledby="collectionInfoTitle">
+      <h2 id="collectionInfoTitle">Gyűjtemény infó</h2>
+      <div id="collectionInfo"></div>
+    </div>
     <div class="card-box detail" id="detail"></div>
     <div class="card-box">
       <h2 id="deckTitle">Kártyák</h2>
@@ -4398,41 +4409,96 @@ registerModel('t95',build_t95);
    fokban, alapból -3,4/+17,2), speedKmh (WoT végsebesség kiírása),
    gunTraverse (felső felépítményes löveg oldalirány-határa fokban, azon túl a
    test fordul a cél felé), casemate (felső felépítmény a torony helyett),
-   role, trait. */
+   role, trait, category (például 'light', 'medium', 'heavy',
+   'tankDestroyer', 'artillery', 'flak') és nation (például 'german',
+   'soviet', 'american', 'british'). A Gyűjtemény infó ezekből számolja
+   az összes, kategóriánkénti és nemzetenkénti darabszámot; a nulla
+   darabszámú kategóriák és nemzetek nem jelennek meg. */
 const CARD_DEFS=[
- {id:"maus",paint:"german",ammoRack:.8,name:"Maus",full:"Pz.Kpfw. VIII Maus",kind:"tank",cost:9,hp:3000,dmg:490,pen:246,shell:"AP",caliber:128,armor:[200,185,160],turretArmor:[260,210,210],hullSlope:50,lowerFront:[200,35],trackArmor:50,reload:12,range:24,speed:1.9,radius:2.7,height:4.3,recoil:.68,traverse:.55,
+ {id:"maus",paint:"german",category:"heavy",nation:"german",ammoRack:.8,name:"Maus",full:"Pz.Kpfw. VIII Maus",kind:"tank",cost:9,hp:3000,dmg:490,pen:246,shell:"AP",caliber:128,armor:[200,185,160],turretArmor:[260,210,210],hullSlope:50,lowerFront:[200,35],trackArmor:50,reload:12,range:24,speed:1.9,radius:2.7,height:4.3,recoil:.68,traverse:.55,
   role:"Szupernehéz tank",trait:"188 tonna, 3000 HP. Teste elöl 200 mm döntött páncél, tornya elöl 260 mm, oldalt is 185-210 mm. A 128 mm-es Kw.K. 44 átütése 246 mm, átlagsebzése 490 (plusz-mínusz 25 százalék), újratöltése 12 másodperc. Szemből szinte semmi nem üti át, oldalról és hátulról viszont sebezhető."},
- {id:"zwilling",paint:"flak",splitReload:true,name:"Flakzwilling 40",full:"12,8 cm Flakzwilling 40",kind:"flak",cost:8,hp:1150,dmg:490,barrels:2,pen:232,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:20,range:60,speed:0,radius:3.0,height:4.6,recoil:1.15,traverse:1.0,
+ {id:"zwilling",paint:"flak",category:"flak",nation:"german",splitReload:true,name:"Flakzwilling 40",full:"12,8 cm Flakzwilling 40",kind:"flak",cost:8,hp:1150,dmg:490,barrels:2,pen:232,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:20,range:60,speed:0,radius:3.0,height:4.6,recoil:1.15,traverse:1.0,
   role:"Iker légvédelmi ágyú",trait:"Két 128 mm-es cső, csövenként 490 átlagsebzés, 232 mm átütés és 60 m-es lőtáv. A két cső egymás után töltődik újra: 10 másodperc után az egyik, újabb 10 után a másik kész, egy csővel is lehet lőni. Ha mindkét cső töltve van és van 700 HP fölötti ellenség lőtávon belül, arra azonnal dupla sortűzzel lő mindkét csővel, tu-tu nélkül, és 490 HP fölötti célra is dupla sortűz megy. Ha egy lövés megöli a célt, a másik cső a következő ellenségre fordul. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
- {id:"flak40",paint:"flak",name:"Flak 40",full:"12,8 cm Flak 40",kind:"flak",cost:5,hp:950,dmg:490,pen:246,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:60,speed:0,radius:2.7,height:4.6,recoil:1.25,traverse:1.0,
+ {id:"flak40",paint:"flak",category:"flak",nation:"german",name:"Flak 40",full:"12,8 cm Flak 40",kind:"flak",cost:5,hp:950,dmg:490,pen:246,shell:"AP",caliber:128,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:60,speed:0,radius:2.7,height:4.6,recoil:1.25,traverse:1.0,
   role:"Nehéz légvédelmi ágyú",trait:"Egyetlen 128 mm-es cső, 490 átlagsebzés, 246 mm átütés, 9 másodperces újratöltés és 60 m-es nagy lőtáv, ugyanakkora, mint a Flakzwillingé. Tank mögül az egész sávot fedezi, de páncélja gyakorlatilag nincs, csak egy vékony lövegpajzs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
- {id:"flak41",paint:"flak",name:"Flak 41",full:"8,8 cm Flak 41",kind:"flak",cost:4,hp:800,dmg:240,pen:230,shell:"AP",caliber:88,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:45,speed:0,radius:2.5,height:4.2,recoil:.95,traverse:1.15,
+ {id:"flak41",paint:"flak",category:"flak",nation:"german",name:"Flak 41",full:"8,8 cm Flak 41",kind:"flak",cost:4,hp:800,dmg:240,pen:230,shell:"AP",caliber:88,armor:[6,4,4],turretArmor:[6,4,4],hullSlope:0,lowerFront:[6,0],trackArmor:0,reload:9,range:45,speed:0,radius:2.5,height:4.2,recoil:.95,traverse:1.15,
   role:"Légvédelmi ágyú",trait:"Olcsó 88 mm-es ágyú 240 átlagsebzéssel, 230 mm átütéssel, 45 m-es lőtávval és 9 másodperces újratöltéssel. A nagy kezdősebesség miatt messziről is átüti a legtöbb tankot oldalról, de kevés a HP-ja és páncélja gyakorlatilag nincs. Mozgásképtelen: ahova lerakod, ott marad, csak a lövege fordul."},
- {id:"kv2",paint:"soviet",ammoRack:1.2,name:"KV-2",full:"KV-2 (152 mm M-10)",kind:"tank",cost:6,hp:1050,dmg:700,pen:86,shell:"HE",caliber:152,armor:[75,75,70],turretArmor:[75,75,70],hullSlope:0,lowerFront:[75,0],trackArmor:30,reload:17,range:22.4,speed:2.3,radius:2.5,height:4.8,splash:4.6,recoil:.66,traverse:.6,
+ {id:"kv2",paint:"soviet",category:"heavy",nation:"soviet",ammoRack:1.2,name:"KV-2",full:"KV-2 (152 mm M-10)",kind:"tank",cost:6,hp:1050,dmg:700,pen:86,shell:"HE",caliber:152,armor:[75,75,70],turretArmor:[75,75,70],hullSlope:0,lowerFront:[75,0],trackArmor:30,reload:17,range:22.4,speed:2.3,radius:2.5,height:4.8,splash:4.6,recoil:.66,traverse:.6,
   role:"Rohamlöveg",trait:"152 mm-es tarack HE lövedékkel: 700 átlagsebzés és területsérülés, de csak 86 mm átütés és 17 másodperces újratöltés. A Maus elejét nem üti át, ott csak kis repeszsebzést okoz. Vékony páncél ellen viszont pusztító."},
- {id:"tiger1",paint:"german",ammoRack:1.1,name:"Tiger I",full:"Pz.Kpfw. VI Tiger I",kind:"tank",cost:5,hp:1500,dmg:280,pen:203,shell:"AP",caliber:88,armor:[100,82,82],turretArmor:[100,82,82],hullSlope:0,lowerFront:[100,0],trackArmor:30,reload:5.9,range:25.6,speed:3.2,radius:2.4,height:3.8,recoil:.52,traverse:.9,
+ {id:"tiger1",paint:"german",category:"heavy",nation:"german",ammoRack:1.1,name:"Tiger I",full:"Pz.Kpfw. VI Tiger I",kind:"tank",cost:5,hp:1500,dmg:280,pen:203,shell:"AP",caliber:88,armor:[100,82,82],turretArmor:[100,82,82],hullSlope:0,lowerFront:[100,0],trackArmor:30,reload:5.9,range:25.6,speed:3.2,radius:2.4,height:3.8,recoil:.52,traverse:.9,
   role:"Nehéztank",trait:"1500 HP, 88 mm-es ágyú 280 átlagsebzéssel, 203 mm átütéssel és 5,9 másodperces újratöltéssel. Teste és tornya elöl is 100 mm, oldalt 82 mm. Gyors és kiegyensúlyozott, de szemből is átüthető."},
- {id:"tiger2",paint:"german",ammoRack:1.1,name:"Tiger II",full:"Pz.Kpfw. VI Tiger II",kind:"tank",cost:7,hp:1850,dmg:360,pen:225,shell:"AP",caliber:88,armor:[160,80,80],turretArmor:[200,80,80],hullSlope:50,lowerFront:[100,50],trackArmor:40,reload:8,range:27.2,speed:2.9,radius:2.5,height:3.9,recoil:.55,traverse:.85,
+ {id:"tiger2",paint:"german",category:"heavy",nation:"german",ammoRack:1.1,name:"Tiger II",full:"Pz.Kpfw. VI Tiger II",kind:"tank",cost:7,hp:1850,dmg:360,pen:225,shell:"AP",caliber:88,armor:[160,80,80],turretArmor:[200,80,80],hullSlope:50,lowerFront:[100,50],trackArmor:40,reload:8,range:27.2,speed:2.9,radius:2.5,height:3.9,recoil:.55,traverse:.85,
   role:"Nehéztank",trait:"1850 HP. Teste elöl 160 mm erősen döntött páncél, tornya elöl 200 mm, oldalt viszont csak 80 mm, az alsó lemeze is gyenge pont. A 88 mm-es ágyú átlag 360-at sebez, 225 mm-t üt át, 8 másodpercenként lő."},
- {id:"object279",paint:"soviet",ammoRack:.95,name:"Object 279 (e)",full:"Object 279 (e) - 122 mm M62-T2A",kind:"tank",cost:8,hp:2300,dmg:440,pen:258,shell:"AP",caliber:122,armor:[240,182,100],turretArmor:[305,217,97],hullSlope:40,lowerFront:[200,30],trackArmor:40,reload:11,range:25.6,speed:2.55,speedKmh:35,gunDep:-5,gunElev:15,radius:2.55,height:3.1,recoil:.62,traverse:.6,
+ {id:"object279",paint:"soviet",category:"heavy",nation:"soviet",ammoRack:.95,name:"Object 279 (e)",full:"Object 279 (e) - 122 mm M62-T2A",kind:"tank",cost:8,hp:2300,dmg:440,pen:258,shell:"AP",caliber:122,armor:[240,182,100],turretArmor:[305,217,97],hullSlope:40,lowerFront:[200,30],trackArmor:40,reload:11,range:25.6,speed:2.55,speedKmh:35,gunDep:-5,gunElev:15,radius:2.55,height:3.1,recoil:.62,traverse:.6,
   role:"Szupernehéz tank",trait:"2300 HP, elliptikus teknőtest és négy lánctalp. Teste elöl 240 mm döntött páncél, oldalt 182 mm, hátul 100 mm; tornya elöl 305 mm, oldalt 217 mm, hátul 97 mm. A 122 mm-es M62-T2A átlagsebzése 440 (plusz-mínusz 25 százalék, vagyis 330-550), átütése 258 mm, újratöltése 11 másodperc, ágyúkitérítése -5/+15 fok, WoT végsebessége 35 km/h. Szemből rendkívül kemény, de az alsó lemeze gyengébb pont, oldalról és hátulról pedig sebezhető."},
- {id:"jagdpanzer",paint:"german",ammoRack:.9,casemate:true,gunTraverse:8,name:"Jagdpanzer E 100",full:"Jagdpanzer E 100 - 17 cm Pak (170 mm)",kind:"tank",cost:8,hp:2200,dmg:1050,pen:299,shell:"AP",caliber:170,armor:[200,120,150],turretArmor:[250,120,150],hullSlope:30,lowerFront:[200,15],trackArmor:50,reload:25.7,range:28.8,speed:2.3,speedKmh:30,gunDep:-6,gunElev:17,radius:2.8,height:3.4,recoil:.8,traverse:.5,
+ {id:"jagdpanzer",paint:"german",category:"tankDestroyer",nation:"german",ammoRack:.9,casemate:true,gunTraverse:8,name:"Jagdpanzer E 100",full:"Jagdpanzer E 100 - 17 cm Pak (170 mm)",kind:"tank",cost:8,hp:2200,dmg:1050,pen:299,shell:"AP",caliber:170,armor:[200,120,150],turretArmor:[250,120,150],hullSlope:30,lowerFront:[200,15],trackArmor:50,reload:25.7,range:28.8,speed:2.3,speedKmh:30,gunDep:-6,gunElev:17,radius:2.8,height:3.4,recoil:.8,traverse:.5,
   role:"Páncélvadász",trait:"2200 HP, hátsó felső felépítmény, tornya nincs. Felső felépítménye elöl 250 mm, oldalt 120 mm, hátul 150 mm; teste elöl 200 mm döntött, oldalt 120 mm, hátul 150 mm. A 170 mm-es 17 cm Pak átlagsebzése 1050 (plusz-mínusz 25 százalék, vagyis 788-1313), átütése 299 mm, újratöltése 25,7 másodperc, ágyúkitérítése -6/+17 fok, WoT végsebessége 30 km/h. A löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, szemből viszont szinte mindent átüt."},
- {id:"is7",paint:"soviet",ammoRack:.95,name:"IS-7",full:"IS-7 - 130 mm S-70",kind:"tank",cost:7,hp:1920,dmg:490,pen:250,shell:"AP",caliber:130,armor:[150,150,100],turretArmor:[240,185,94],hullSlope:60,lowerFront:[150,45],trackArmor:40,reload:13.7,range:25.6,speed:3.35,speedKmh:59.6,gunDep:-6,gunElev:18,radius:2.55,height:2.9,recoil:.62,traverse:.65,
+ {id:"is7",paint:"soviet",category:"heavy",nation:"soviet",ammoRack:.95,name:"IS-7",full:"IS-7 - 130 mm S-70",kind:"tank",cost:7,hp:1920,dmg:490,pen:250,shell:"AP",caliber:130,armor:[150,150,100],turretArmor:[240,185,94],hullSlope:60,lowerFront:[150,45],trackArmor:40,reload:13.7,range:25.6,speed:3.35,speedKmh:59.6,gunDep:-6,gunElev:18,radius:2.55,height:2.9,recoil:.62,traverse:.65,
   role:"Nehéztank",trait:"1920 HP, csukaorrú test és hatalmas, lapos öntött torony. Teste elöl 150 mm erősen döntött V alakú páncél, oldalt 150 mm, hátul 100 mm; tornya elöl 240 mm, oldalt 185 mm, hátul 94 mm. A 130 mm-es S-70 átlagsebzése 490 (plusz-mínusz 25 százalék, vagyis 368-613), átütése 250 mm, újratöltése 13,7 másodperc, ágyúkitérítése -6/+18 fok, WoT végsebessége 59,6 km/h, ezért a nehéztankok között gyors. Szemből a csukaorr és a torony is kemény, az alsó lemeze gyengébb pont, hátulról pedig sebezhető."},
- {id:"isu152",paint:"soviet",ammoRack:1.05,casemate:true,gunTraverse:8,name:"ISU-152",full:"ISU-152 - 152 mm BL-10",kind:"tank",cost:7,hp:1250,dmg:750,pen:260,shell:"AP",caliber:152,armor:[90,90,60],turretArmor:[90,75,60],hullSlope:25,lowerFront:[90,35],trackArmor:30,reload:16.87,range:25.6,speed:2.8,speedKmh:43,gunDep:-6,gunElev:18,radius:2.55,height:2.7,recoil:.72,traverse:.55,
+ {id:"isu152",paint:"soviet",category:"tankDestroyer",nation:"soviet",ammoRack:1.05,casemate:true,gunTraverse:8,name:"ISU-152",full:"ISU-152 - 152 mm BL-10",kind:"tank",cost:7,hp:1250,dmg:750,pen:260,shell:"AP",caliber:152,armor:[90,90,60],turretArmor:[90,75,60],hullSlope:25,lowerFront:[90,35],trackArmor:30,reload:16.87,range:25.6,speed:2.8,speedKmh:43,gunDep:-6,gunElev:18,radius:2.55,height:2.7,recoil:.72,traverse:.55,
   role:"Páncélvadász",trait:"1250 HP, alacsony és hosszú felső felépítmény, tornya nincs. Felső felépítménye elöl 90 mm, oldalt 75 mm, hátul 60 mm; teste elöl 90 mm, oldalt 90 mm, hátul 60 mm. A 152 mm-es BL-10 átlagsebzése 750 (plusz-mínusz 25 százalék, vagyis 563-938), átütése 260 mm, újratöltése 16,87 másodperc, ágyúkitérítése -6/+18 fok, WoT végsebessége 43 km/h. A löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, a nagy űrméret viszont oldalról és hátulról pusztító, és a lőszerrekeszt is könnyebben berobbantja."},
- {id:"jagdtiger",paint:"german",ammoRack:.95,casemate:true,gunTraverse:10,name:"Jagdtiger",full:"Jagdtiger - 128 mm Pak 44",kind:"tank",cost:8,hp:2000,dmg:560,pen:276,shell:"AP",caliber:128,armor:[250,80,80],turretArmor:[250,80,80],trackArmor:40,reload:10.93,range:27.2,speed:2.65,speedKmh:38,gunDep:-7.5,gunElev:15,radius:2.7,height:3.4,recoil:.62,traverse:.55,
+ {id:"jagdtiger",paint:"german",category:"tankDestroyer",nation:"german",ammoRack:.95,casemate:true,gunTraverse:10,name:"Jagdtiger",full:"Jagdtiger - 128 mm Pak 44",kind:"tank",cost:8,hp:2000,dmg:560,pen:276,shell:"AP",caliber:128,armor:[250,80,80],turretArmor:[250,80,80],trackArmor:40,reload:10.93,range:27.2,speed:2.65,speedKmh:38,gunDep:-7.5,gunElev:15,radius:2.7,height:3.4,recoil:.62,traverse:.55,
   role:"Páncélvadász",trait:"2000 HP, magas, befelé dőlő oldalú felső felépítmény, tornya nincs. Felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm; teste elöl 250 mm, oldalt 80 mm, hátul 80 mm. A 128 mm-es Pak 44 átlagsebzése 560 (plusz-mínusz 25 százalék, vagyis 420-700), átütése 276 mm, újratöltése 10,93 másodperc, ágyúkitérítése -7,5/+15 fok, WoT végsebessége 38 km/h. A löveg csak plusz-mínusz 10 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, szemből viszont rendkívül kemény, oldalról és hátulról pedig sebezhető."},
- {id:"t95",paint:"american",ammoRack:.95,casemate:true,gunTraverse:[-10,11],name:"T95",full:"T95 - 155 mm AT Gun T7",kind:"tank",cost:8,hp:1800,dmg:750,pen:276,shell:"AP",caliber:155,armor:[305,152,51],turretArmor:[305,152,51],trackArmor:40,reload:19,range:24,speed:1.95,speedKmh:20,gunDep:-5,gunElev:20,radius:2.8,height:2.9,recoil:.75,traverse:.45,groundClearance:.09,
+ {id:"t95",paint:"american",category:"tankDestroyer",nation:"american",ammoRack:.95,casemate:true,gunTraverse:[-10,11],name:"T95",full:"T95 - 155 mm AT Gun T7",kind:"tank",cost:8,hp:1800,dmg:750,pen:276,shell:"AP",caliber:155,armor:[305,152,51],turretArmor:[305,152,51],trackArmor:40,reload:19,range:24,speed:1.95,speedKmh:20,gunDep:-5,gunElev:20,radius:2.8,height:2.9,recoil:.75,traverse:.45,groundClearance:.09,
   role:"Szupernehéz páncélvadász",trait:"1800 HP, széles, lapos felső felépítmény és oldalanként dupla lánctalp, tornya nincs. Felső felépítménye és teste elöl 305 mm, oldalt 152 mm, hátul 51 mm, ezért szemből szinte semmi nem üti át, hátulról viszont nagyon sebezhető. A 155 mm-es AT Gun T7 átlagsebzése 750 (plusz-mínusz 25 százalék, vagyis 563-938), átütése 276 mm, újratöltése 19 másodperc, ágyúkitérítése -5/+20 fok, WoT végsebessége csak 20 km/h, ezért lassú, védekező egység. A löveg oldalra csak -10/+11 fokot fordul, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál."}
 ];
+/* Gyűjtemény-besorolás: az új kártya category és nation mezője alapján
+   automatikusan bekerül az infóba. Ha ezek hiányoznak, a kind, role és
+   paint mezőkből következtetünk, így például egy brit önjáró löveg
+   category:'artillery', nation:'british' mezőkkel azonnal megjelenik. */
+const CATEGORY_LABELS={
+  light:'Könnyűtank',medium:'Közepes tank',heavy:'Nehéztank',
+  superHeavy:'Szupernehéz tank',tankDestroyer:'Páncélvadász',
+  artillery:'Önjáró löveg',flak:'Légvédelmi ágyú'
+};
+const CATEGORY_ORDER=['light','medium','heavy','superHeavy','tankDestroyer','artillery','flak'];
+const CATEGORY_ALIASES={
+  lighttank:'light',mediumtank:'medium',heavytank:'heavy',
+  superheavytank:'superHeavy',td:'tankDestroyer',tankdestroyer:'tankDestroyer',
+  arty:'artillery',spg:'artillery',selfpropelledgun:'artillery',
+  antiaircraft:'flak',aa:'flak'
+};
+const NATION_LABELS={
+  german:'Német',soviet:'Szovjet',american:'Amerikai',british:'Brit',
+  french:'Francia',japanese:'Japán',chinese:'Kínai',
+  czechoslovak:'Csehszlovák',polish:'Lengyel',swedish:'Svéd',italian:'Olasz'
+};
+const NATION_ORDER=['german','soviet','american','british','french','japanese','chinese','czechoslovak','polish','swedish','italian'];
+const NATION_ALIASES={
+  germany:'german',ussr:'soviet',usa:'american',us:'american',
+  uk:'british',britain:'british',france:'french',japan:'japanese',
+  china:'chinese',czechoslovakia:'czechoslovak',poland:'polish',
+  sweden:'swedish',italy:'italian'
+};
+function canonicalCategory(card){
+  const raw=String(card.category||'').trim();
+  if(raw)return CATEGORY_ALIASES[raw.toLowerCase()]||raw;
+  if(card.kind==='flak')return'flak';
+  if(card.kind==='artillery'||card.kind==='arty'||card.kind==='spg')return'artillery';
+  const role=String(card.role||'').toLowerCase();
+  if(role.includes('önjáró löveg')||role.includes('tüzér'))return'artillery';
+  if(role.includes('páncélvadász'))return'tankDestroyer';
+  if(role.includes('légvédelmi'))return'flak';
+  if(role.includes('könnyű'))return'light';
+  if(role.includes('közepes'))return'medium';
+  return'heavy';
+}
+function canonicalNation(card){
+  const raw=String(card.nation||'').trim();
+  if(raw)return NATION_ALIASES[raw.toLowerCase()]||raw;
+  const paint=String(card.paint||'').trim().toLowerCase();
+  if(NATION_LABELS[paint])return paint;
+  if(NATION_ALIASES[paint])return NATION_ALIASES[paint];
+  return card.kind==='flak'?'german':'german';
+}
 /* Kártyák normalizálása alapértékekkel és ellenőrzéssel: hiányzó modell
    vagy ismétlődő id esetén a hibás kártya kimarad, a játék a többivel fut. */
 function normalizeCard(def){
   const c=Object.assign({model:def.id,barrels:1,shell:'AP',splash:0,hullSlope:0,
     lowerFront:def.armor?[def.armor[0],0]:[0,0],trackArmor:0,ammoRack:1,
     paint:def.kind==='flak'?'flak':'german',role:'',trait:''},def);
+  c.category=canonicalCategory(c);
+  c.nation=canonicalNation(c);
   c.immobile=c.kind==='flak';
   c.groundClearance=def.groundClearance!==undefined?def.groundClearance:(c.kind==='tank'?.055:.02);
   return c;
@@ -6665,6 +6731,65 @@ function renderDeckList(){
     box.appendChild(b);
   }
 }
+/* Gyűjtemény infó: minden darabszám a ténylegesen regisztrált CARDS
+   listából számolódik. Csak a legalább egy egységet tartalmazó
+   kategóriák és nemzetek kerülnek ki, nulla darabszám sosem jelenik meg. */
+function collectionLabel(key,labels){
+  if(labels[key])return labels[key];
+  const text=String(key).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').trim();
+  return text?text.charAt(0).toUpperCase()+text.slice(1):'Egyéb';
+}
+function countedCollectionGroups(field,labels,order){
+  const counts=new Map();
+  for(const c of CARDS){
+    const key=c[field]||'other';
+    counts.set(key,(counts.get(key)||0)+1);
+  }
+  return Array.from(counts.entries())
+    .filter(([,count])=>count>0)
+    .map(([key,count])=>({key,count,label:collectionLabel(key,labels)}))
+    .sort((a,b)=>{
+      const ai=order.indexOf(a.key),bi=order.indexOf(b.key);
+      if(ai!==-1||bi!==-1)return(ai===-1?order.length:ai)-(bi===-1?order.length:bi);
+      return a.label.localeCompare(b.label,'hu');
+    });
+}
+function renderCollectionInfo(){
+  const box=$('collectionInfo');
+  if(!box)return;
+  box.innerHTML='';
+  const total=document.createElement('div');
+  total.className='collection-total';
+  const totalLabel=document.createElement('span');
+  totalLabel.textContent='Összesen';
+  const totalValue=document.createElement('b');
+  totalValue.textContent=CARDS.length+' egység';
+  total.append(totalLabel,totalValue);
+  box.appendChild(total);
+  const groups=[
+    ['Kategóriák',countedCollectionGroups('category',CATEGORY_LABELS,CATEGORY_ORDER)],
+    ['Nemzetek',countedCollectionGroups('nation',NATION_LABELS,NATION_ORDER)]
+  ];
+  for(const [title,entries] of groups){
+    if(!entries.length)continue;
+    const group=document.createElement('div');
+    group.className='collection-group';
+    const heading=document.createElement('h3');
+    heading.textContent=title;
+    group.appendChild(heading);
+    for(const entry of entries){
+      const row=document.createElement('div');
+      row.className='collection-row';
+      const label=document.createElement('span');
+      label.textContent=entry.label;
+      const value=document.createElement('b');
+      value.textContent=entry.count+' db';
+      row.append(label,value);
+      group.appendChild(row);
+    }
+    box.appendChild(group);
+  }
+}
 function setHintDefault(){
   $('hint').textContent=S&&S.running
     ?'Válassz egy kártyát, majd koppints a lerakási zónádra vagy azon kívülre: kívülre kattintva a kattintással egy vonalban, a zóna legközelebbi pontjára kerül az egység. Két ujjal zoomolhatsz, húzással mozgathatod a kamerát.'
@@ -6938,7 +7063,7 @@ applyMapTheme(mapTheme);
 resize();
 newMatch('1v1');
 buildShowcase();
-renderDetail();renderDeckList();renderHand();
+renderCollectionInfo();renderDetail();renderDeckList();renderHand();
 let prevT=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
