@@ -371,7 +371,7 @@
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
-        <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát.</li>
+        <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém.</li>
       </ul>
     </details>
   </section>
@@ -460,18 +460,22 @@ const shProg=link(
 const mainProg=link(
   `attribute vec3 aPos,aNorm;attribute vec2 aUv;
    uniform mat4 uVP,uModel;uniform mat3 uNormMat;
-   varying vec3 vWPos,vNorm;varying vec2 vUv;
+   varying vec3 vWPos,vNorm,vLocal;varying vec2 vUv;
    void main(){
      vec4 wp=uModel*vec4(aPos,1.0);
      vWPos=wp.xyz;vNorm=normalize(uNormMat*aNorm);vUv=aUv;
+     /* Helyi koordináta méterben: a skálázott egységdoboznál is valós
+        méretet ad, így az öntött fém szemcséje minden alkatrészen
+        ugyanakkora, és az egységgel együtt mozog, nem úszik rajta. */
+     vLocal=aPos*vec3(length(uModel[0].xyz),length(uModel[1].xyz),length(uModel[2].xyz));
      gl_Position=uVP*wp;
    }`,
   `${extDeriv?'#extension GL_OES_standard_derivatives : enable\n':''}
    precision highp float;
-   varying vec3 vWPos,vNorm;varying vec2 vUv;
+   varying vec3 vWPos,vNorm,vLocal;varying vec2 vUv;
    uniform mat4 uLightVP;
    uniform vec3 uColor,uEye,uFlashPos,uFogCol;
-   uniform float uMetal,uRough,uAlpha,uUnlit,uHasTex,uHasBump,uBumpScale,uFlashInt,uFogOn,uAdditive;
+   uniform float uMetal,uRough,uAlpha,uUnlit,uHasTex,uHasBump,uBumpScale,uFlashInt,uFogOn,uAdditive,uSurface;
    uniform vec2 uUvOff;
    uniform sampler2D uTex,uBump,uShadow;
 
@@ -524,6 +528,35 @@ const mainProg=link(
      vec3 g=sign(det)*(bx*r1+by*r2);
      return normalize(abs(det)*n-g);
    }`:''}
+   /* Öntött fém szemcséje: 3D értékzaj a helyi méter-koordinátából,
+      két oktávban. UV-től független, ezért a skálázott dobozokon és a
+      hengereken sem nyúlik meg, varrat sincs rajta. */
+   float hash31(vec3 p){
+     p=fract(p*0.3183099+vec3(0.1,0.17,0.13));
+     p*=17.0;
+     return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+   }
+   float valueNoise(vec3 p){
+     vec3 i=floor(p),f=fract(p);
+     f=f*f*(3.0-2.0*f);
+     return mix(
+       mix(mix(hash31(i),hash31(i+vec3(1.0,0.0,0.0)),f.x),
+           mix(hash31(i+vec3(0.0,1.0,0.0)),hash31(i+vec3(1.0,1.0,0.0)),f.x),f.y),
+       mix(mix(hash31(i+vec3(0.0,0.0,1.0)),hash31(i+vec3(1.0,0.0,1.0)),f.x),
+           mix(hash31(i+vec3(0.0,1.0,1.0)),hash31(i+vec3(1.0,1.0,1.0)),f.x),f.y),f.z);
+   }
+   float castGrain(vec3 p){
+     return valueNoise(p*26.0)*0.62+valueNoise(p*74.0)*0.38;
+   }
+   ${extDeriv?`
+   vec3 perturbHeight(vec3 wp,vec3 n,float h){
+     float bx=dFdx(h),by=dFdy(h);
+     vec3 sx=dFdx(wp),sy=dFdy(wp),r1=cross(sy,n),r2=cross(n,sx);
+     float det=dot(sx,r1);
+     if(abs(det)<1e-6)return n;
+     vec3 g=sign(det)*(bx*r1+by*r2);
+     return normalize(abs(det)*n-g);
+   }`:''}
    vec3 evalGGX(vec3 N,vec3 V,vec3 L,vec3 F0,float rough){
      vec3 H=normalize(L+V);
      float ndl=max(dot(N,L),0.0),ndv=max(dot(N,V),0.001),ndh=max(dot(N,H),0.0),vdh=max(dot(V,H),0.0);
@@ -547,6 +580,17 @@ const mainProg=link(
      }else{
        vec3 N=normalize(vNorm);
        ${extDeriv?'if(uHasBump>0.5)N=perturb(vWPos,N,uv*3.5);':''}
+       if(uSurface>0.5){
+         /* Öntött fém: szemcsés színfolt és érdes normális. Távolról a
+            szemcse egy képpont alá esik, ezért a képpont méretével
+            elhalványítjuk, különben kamera mozgáskor szikrázna. */
+         float grain=castGrain(vLocal);
+         ${extDeriv?`float fp=max(length(dFdx(vWPos)),length(dFdy(vWPos)));
+         float fade=clamp(0.30/max(fp*52.0,0.001),0.0,1.0);
+         alb*=mix(1.0,0.88+0.24*grain,fade);
+         N=perturbHeight(vWPos,N,(grain-0.5)*0.0038*fade);`
+         :`alb*=0.90+0.20*grain;`}
+       }
        vec3 V=normalize(uEye-vWPos);
        vec3 L1=normalize(vec3(9.0,14.0,7.0)),L2=normalize(vec3(-7.0,4.5,-8.0));
        float sh=getShadow(normalize(vNorm));
@@ -585,7 +629,7 @@ const mainProg=link(
 
 function getLocs(p,names){const o={};for(const n of names)o[n]=gl.getUniformLocation(p,n);return o}
 const shU=getLocs(shProg,['uLightVP','uModel']),shA=gl.getAttribLocation(shProg,'aPos');
-const mU=getLocs(mainProg,['uVP','uModel','uNormMat','uLightVP','uEye','uColor','uTex','uHasTex','uUvOff','uBump','uHasBump','uBumpScale','uShadow','uMetal','uRough','uAlpha','uUnlit','uFlashPos','uFlashInt','uFogCol','uFogOn','uAdditive']);
+const mU=getLocs(mainProg,['uVP','uModel','uNormMat','uLightVP','uEye','uColor','uTex','uHasTex','uUvOff','uBump','uHasBump','uBumpScale','uShadow','uMetal','uRough','uAlpha','uUnlit','uFlashPos','uFlashInt','uFogCol','uFogOn','uAdditive','uSurface']);
 const mA={p:gl.getAttribLocation(mainProg,'aPos'),n:gl.getAttribLocation(mainProg,'aNorm'),u:gl.getAttribLocation(mainProg,'aUv')};
 
 const SH_SIZE=isSoftwareGL?1024:2048,shFB=gl.createFramebuffer(),shTex=gl.createTexture(),shRB=gl.createRenderbuffer();
@@ -655,7 +699,9 @@ function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=25
 
 const wear=noiseTex('#ececec',3200,.05),camo=camoTex(),zim=zimTex(),lawn=lawnTex(),conc=concreteTex(),groundTex=noiseTex('#5b7232',9000,.14);
 let matSeq=0;
-const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,bump:null,bumpScale:0,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],po:0,_mid:matSeq++,...ext});
+const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,bump:null,bumpScale:0,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],po:0,surface:0,_mid:matSeq++,...ext});
+/* surface: 0 = sima, 1 = öntött fém. Lerakáskor az applyPaint sorsolja
+   ki egységenként, a festéstől függetlenül. */
 /* po: polygonOffset units-eltolás (factor nélkül, lásd drawNode).
    A talajrétegek (platform teteje, hó/fű, sáv, lerakási zóna, folyó)
    csak pár cm-re vannak egymástól, ezért mélységben rétegenként
@@ -941,6 +987,7 @@ function drawNode(n){
   if(!s){
     gl.uniform3fv(mU.uColor,m.color);
     gl.uniform1f(mU.uMetal,m.metal);gl.uniform1f(mU.uRough,m.rough);
+    gl.uniform1f(mU.uSurface,m.surface||0);
     gl.uniform1f(mU.uAlpha,m.alpha);gl.uniform1f(mU.uUnlit,m.unlit);
     gl.uniform1f(mU.uFogOn,m.fog);gl.uniform1f(mU.uAdditive,m.additive);
     gl.uniform2fv(mU.uUvOff,m.uvOff);
@@ -948,7 +995,7 @@ function drawNode(n){
     else gl.uniform1f(mU.uHasTex,0);
     if(m.bump){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m.bump);gl.uniform1i(mU.uBump,1);gl.uniform1f(mU.uHasBump,1);gl.uniform1f(mU.uBumpScale,m.bumpScale)}
     else gl.uniform1f(mU.uHasBump,0);
-    lastDrawMat={color:[m.color[0],m.color[1],m.color[2]],metal:m.metal,rough:m.rough,
+    lastDrawMat={color:[m.color[0],m.color[1],m.color[2]],metal:m.metal,rough:m.rough,surface:m.surface||0,
       alpha:m.alpha,unlit:m.unlit,fog:m.fog,additive:m.additive,
       uvOff:[m.uvOff[0],m.uvOff[1]],tex:m.tex,bump:m.bump,bumpScale:m.bumpScale};
   }else{
@@ -956,6 +1003,7 @@ function drawNode(n){
       gl.uniform3fv(mU.uColor,m.color);s.color[0]=m.color[0];s.color[1]=m.color[1];s.color[2]=m.color[2]}
     if(s.metal!==m.metal){gl.uniform1f(mU.uMetal,m.metal);s.metal=m.metal}
     if(s.rough!==m.rough){gl.uniform1f(mU.uRough,m.rough);s.rough=m.rough}
+    if(s.surface!==(m.surface||0)){gl.uniform1f(mU.uSurface,m.surface||0);s.surface=m.surface||0}
     if(s.alpha!==m.alpha){gl.uniform1f(mU.uAlpha,m.alpha);s.alpha=m.alpha}
     if(s.unlit!==m.unlit){gl.uniform1f(mU.uUnlit,m.unlit);s.unlit=m.unlit}
     if(s.fog!==m.fog){gl.uniform1f(mU.uFogOn,m.fog);s.fog=m.fog}
@@ -6531,7 +6579,7 @@ const MAP_PAINT_SCHEMES={
 };
 const PAINT_HEXES=new Set(['#3f4648','#41464a','#474b31','#4b4e38','#4f5b3c','#53595b','#5c5b41','#2e4a3e']);
 function rgbToHex(c){return '#'+c.map(v=>('0'+Math.round(v*255).toString(16)).slice(-2)).join('')}
-function applyPaint(store,cardId){
+function applyPaint(store,cardId,randomSurface=false){
   const card=CARD_BY_ID[cardId];
   const mapList=MAP_PAINT_SCHEMES[mapTheme]||MAP_PAINT_SCHEMES.mezo;
   const otherList=(PAINT_SCHEMES[card.paint]||PAINT_SCHEMES.german)
@@ -6540,6 +6588,11 @@ function applyPaint(store,cardId){
   let total=0;for(const sc of list)total+=sc.w;
   let r=Math.random()*total,scheme=list[0];
   for(const sc of list){r-=sc.w;if(r<=0){scheme=sc;break}}
+  /* Felület: lerakáskor minden egységnél külön sorsoljuk, játékosnál és
+     botnál egyaránt, a festéstől függetlenül. Sima = fényesebb, szemcse
+     nélküli; öntött fém = matt, szemcsés (a shader rajzolja a szemcsét).
+     A bemutató modellek nem sorsolnak, azok az eredeti anyagot kapják. */
+  const cast=randomSurface&&Math.random()<.5;
   const cache=new Map();
   for(const n of store.opaque){
     const m=n.material;
@@ -6548,11 +6601,16 @@ function applyPaint(store,cardId){
       const clone=Object.assign({},m);
       clone.color=hex2rgb(scheme.color);
       clone.tex=scheme.tex?scheme.tex():wear;
+      if(randomSurface){
+        clone.surface=cast?1:0;
+        clone.rough=cast?.82:.36;
+        clone.metal=cast?.07:.20;
+      }
       cache.set(m,clone);
     }
     n.material=cache.get(m);
   }
-  return scheme.name;
+  return{name:scheme.name,surfaceName:cast?'Öntött fém':'Sima',cast};
 }
 function makePlayer(name,short,team,color,isHuman){
   const deck=shuffle(CARDS.map(c=>c.id));
@@ -6674,7 +6732,8 @@ function spawnUnit(owner,cardId,x,z){
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
   let api;
   collectInto(store,()=>{api=builderFor(c)()});
-  const paintName=applyPaint(store,cardId);
+  const paint=applyPaint(store,cardId,true); /* festés és felület is lerakáskor sorsolódik, botnál is */
+  const paintName=paint.name,surfaceName=paint.surfaceName;
   sortOpaque(store);
   const root=node(null); /* játékbeli burkoló, nem a modell része */
   const spawnHeading=owner.team===0?0:Math.PI;
@@ -6689,7 +6748,7 @@ function spawnUnit(owner,cardId,x,z){
   });
   const heading=spawnHeading;
   const u={card:c,owner,team:owner.team,color:owner.color,x,z,hp:c.hp,maxHp:c.hp,dmg:c.dmg, /* fix értékek, nincs szintlépéses skálázás */pen:c.pen,shell:c.shell,caliber:c.caliber,armor:c.armor,turretArmor:c.turretArmor,hullSlope:c.hullSlope,lowerFront:c.lowerFront,trackArmor:c.trackArmor,barrels:c.barrels,barrelsLoaded:c.barrels,readyBarrels:Array.from({length:c.barrels},(_,i)=>i),reloadingBarrels:[],splitReload:!!c.splitReload,magLeft:c.magazine||0,groundY:pose.y,groundPitch:pose.pitch,groundRoll:pose.roll,fireT:0,fireTeam:-1,firePuff:0,trackT:0,wreck:false,wreckT:0,wreckLife:0,turFly:null,
-    reload:c.reload,range:c.range,speed:c.speed,immobile:c.immobile,radius:c.radius,height:c.height,paintName,
+    reload:c.reload,range:c.range,speed:c.speed,immobile:c.immobile,radius:c.radius,height:c.height,paintName,surfaceName,
     splash:c.splash||0,cooldown:1.0,burstTimer:0,lastTarget:null,heading,turretAng:heading,elev:.05,lane:nearestLane(z),laneOff:clamp(z-LANES[nearestLane(z)]+Math.sin(Math.random()*6.283)*1.3,-2.8,2.8),
     spawn:.45,homeX:x,homeZ:z,artyT:0,reposition:null,velX:0,velZ:0,frontGap:1,avoidSide:Math.random()<.5?-1:1,avoidHoldT:0,avoidObj:null,crossLane:null,bridgeAlign:false,detourT:0,detourX:0,detourZ:0,stuckT:0,stuckX:x,stuckZ:z,shotT:9,shotTs:Array.from({length:Math.max(2,c.barrels)},()=>9),dead:false,api,store,root,muzzle:[x,2,z],retarget:rand(0,.15),target:null,
     name:c.name,tag:null,flashInt:0,sepSeed:Math.random()*6.283};
@@ -6699,7 +6758,7 @@ function spawnUnit(owner,cardId,x,z){
   if(S.stats)S.stats.deployed[owner.team]++;
   for(let i=0;i<12;i++)spawnPuff([x+rand(-1.6,1.6),GROUND_Y+.4,z+rand(-1.6,1.6)],[rand(-.5,.5),rand(.8,1.8),rand(-.5,.5)],'#b7a888',rand(.5,.9),1.1,1.6,.4);
   playSound('deploy');
-  addFloater(x,GROUND_Y+c.height+1.5,z,paintName+' festés','#dbe4ec',false);
+  addFloater(x,GROUND_Y+c.height+1.5,z,paintName+' festés · '+surfaceName.toLowerCase()+' felület','#dbe4ec',false);
   return u;
 }
 function removeUnitView(u){
