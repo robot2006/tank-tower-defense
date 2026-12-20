@@ -2889,6 +2889,32 @@ function starTex(){const c=document.createElement('canvas');c.width=c.height=256
   g.closePath();g.lineWidth=14;g.strokeStyle='#f0ece0';g.stroke();g.fillStyle='#b3261e';g.fill();
   return makeTex(c,false);
 }
+/* Az IS-7 jóváhagyott modelljének tükörszimmetrikus loft-háromszögelése:
+   a gyűrű második felén a másik átló fut, így a hátsó lemez fazettái
+   bal és jobb oldalon pontosan tükröződnek. Csak erre a modellre hat. */
+function loftGeo(R,flat){
+  const _k='loftMirror|'+(flat?1:0)+'|'+JSON.stringify(R);
+  const _g=geoCache.get(_k);if(_g)return _g;
+  const m=R.length,n=R[0].length,pos=[],norm=[],uvs=[];
+  let c=[0,0,0],k=0;for(const r of R)for(const p of r){c=V3.add(c,p);k++}c=V3.scale(c,1/k);
+  const vn=R.map((r,i)=>r.map((p,j)=>{
+    const a=r[(j+1)%n],b=r[(j+n-1)%n],u=R[Math.min(m-1,i+1)][j],d=R[Math.max(0,i-1)][j];
+    let q=V3.cross(V3.sub(u,d),V3.sub(a,b));if(Math.hypot(...q)<1e-9)q=V3.sub(p,c);
+    q=V3.norm(q);return V3.dot(q,V3.sub(p,c))<0?V3.scale(q,-1):q}));
+  const tri=(a,b,cc,na,nb,nc)=>{
+    const fn=V3.cross(V3.sub(b,a),V3.sub(cc,a)),l=Math.hypot(...fn);if(l<1e-9)return;
+    const ctr=V3.scale(V3.add(V3.add(a,b),cc),1/3),sg=V3.dot(fn,V3.sub(ctr,c))<0?-1:1;
+    const P=sg>0?[a,b,cc]:[a,cc,b],N=sg>0?[na,nb,nc]:[na,nc,nb],f=V3.scale(fn,sg/l),ax=f.map(Math.abs),up=ax[1]>=ax[0]&&ax[1]>=ax[2];
+    for(let t=0;t<3;t++){const p=P[t];pos.push(...p);norm.push(...(flat?f:N[t]));
+      if(up)uvs.push(p[0]*.25,p[2]*.25);else if(ax[2]>=ax[0])uvs.push(p[0]*.25,p[1]*.25);else uvs.push(p[2]*.25,p[1]*.25)}
+  };
+  for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){
+    const j2=(j+1)%n,A=R[i][j],B=R[i+1][j],C=R[i+1][j2],D=R[i][j2];
+    if(j*2<n){tri(A,B,C,vn[i][j],vn[i+1][j],vn[i+1][j2]);tri(A,C,D,vn[i][j],vn[i+1][j2],vn[i][j2])}
+    else{tri(B,C,D,vn[i+1][j],vn[i+1][j2],vn[i][j2]);tri(B,D,A,vn[i+1][j],vn[i+1][j2],vn[i][j])}
+  }
+  return cacheGeo(_k,uploadGeo(pos,norm,uvs));
+}
 // ==== IS-7 (WoT) - csukaorrú test, hatalmas öntött torony, 130 mm S-70 ====
 // Arányok fotók és rajzok alapján: test 7,38 m, szélesség 3,40 m,
 // magasság 2,48 m, oldalanként 7 nagy futógörgő, támasztógörgő nélkül.
@@ -2906,43 +2932,73 @@ const rustM=Mat('#5d4030',.3,.8);
   // valódi csukaorr, nem egyszerűen keskenyedő wedge.
   const ring=(dc,ds,bu,lo,bo,bc)=>[dc,ds,bu,lo,bo,bc,
     [bo[0],bo[1],-bo[2]],[lo[0],lo[1],-lo[2]],[bu[0],bu[1],-bu[2]],[ds[0],ds[1],-ds[2]]];
-  add(hull,loftGeo([
-    sec(-3.69,1.30,.98,1.02,1.24,.68,1.06,.58,.92),
-    sec(-3.50,1.45,1.20,1.10,1.38,.60,1.20,.42,1.00),
-    sec(-2.60,1.48,1.25,1.10,1.41,.58,1.22,.40,1.01),
-    sec( 0.60,1.50,1.27,1.11,1.42,.58,1.22,.40,1.01),
-    sec( 2.05,1.52,1.27,1.12,1.42,.58,1.22,.40,1.01),
+  // Alacsonyabb test: a fedélzet kb. 7 cm-rel lejjebb ül, a torony is
+  // vele együtt. Hátul csak a felső rész döntött: a felső hátsó lemez
+  // tisztán 60 fokban dől (vízszinteshez mérve) a fedélzettől
+  // lefelé-hátrafelé, alatta függőleges az alsó hátsó lemez, így a
+  // kettő törésvonala hátulnézetben is egyértelmű. A hátsó sarkoknál
+  // mindkét oldalon bevágott,
+  // átlósan levágott lapok vannak, mint a WoT IS-7 hátulnézetén: a
+  // fedélzet hátsó széle oldalanként előrébb és beljebb ugrik, a
+  // döntött lemez oldaléle külön lapként fut le a testoldalra.
+  const hullRings=[
+    // Alsó hátsó lemez alsó éle (szinte függőleges szakasz vége)
+    ring([-3.62,.58,0],[-3.60,.57,1.00],[-3.60,.54,1.24],[-3.58,.46,1.12],[-3.54,.38,.94],[-3.58,.36,0]),
+    // A 60 fokban döntött felső hátsó lemez alsó éle (törésvonal):
+    // középen és oldalt is dx=0,32, dy=0,56 a fedélzeti élig, azaz
+    // atan2(0,56; 0,32) = 60,3 fok; alatta az alsó lemez függőleges.
+    ring([-3.62,.86,0],[-3.50,.85,1.04],[-3.54,.84,1.30],[-3.54,.56,1.16],[-3.50,.40,.97],[-3.54,.38,0]),
+    // Fedélzet hátsó széle: középen hátrébb, oldalt bevágva előrébb/beljebb
+    ring([-3.30,1.42,0],[-3.18,1.41,1.10],[-3.30,1.05,1.35],[-3.28,.58,1.19],[-3.22,.40,.99],[-3.28,.38,0]),
+    sec(-2.60,1.41,1.25,1.04,1.41,.56,1.22,.38,1.01),
+    sec( 0.60,1.43,1.27,1.05,1.42,.56,1.22,.38,1.01),
+    sec( 2.05,1.45,1.27,1.06,1.42,.56,1.22,.38,1.01),
     // Fedélzeti V csúcsa előreugrik, az oldalak hátrébb maradnak
-    ring([2.95,1.50,0],[2.05,1.50,1.26],[2.50,1.12,1.42],[2.40,.58,1.22],[2.30,.40,1.00],[2.60,.38,0]),
+    ring([2.95,1.43,0],[2.05,1.43,1.26],[2.50,1.06,1.42],[2.40,.56,1.22],[2.30,.38,1.00],[2.60,.36,0]),
     // Orr-él: középen messze előre és magasan, oldalakon hátrébb és lejjebb
-    ring([3.85,1.02,0],[2.98,.97,1.34],[2.96,.92,1.38],[2.92,.60,1.16],[2.78,.44,.94],[3.02,.42,0]),
+    ring([3.85,.98,0],[2.98,.93,1.34],[2.96,.88,1.38],[2.92,.58,1.16],[2.78,.42,.94],[3.02,.40,0]),
     // Alsó homloklemez visszafelé dől (alávágás), szintén V alakban
-    ring([3.08,.48,0],[2.82,.48,1.06],[2.82,.46,1.10],[2.80,.42,1.02],[2.74,.38,.92],[2.95,.36,0]),
-    ring([2.92,.44,0],[2.90,.43,.07],[2.90,.42,.08],[2.89,.41,.07],[2.88,.40,.05],[2.90,.40,0])
-  ],true),paint);
-  const rear=box(hull,.09,.88,2.00,paint,-3.68,.96,0);rear.rot[2]=.18;   // hátsó lemez
-  // Éles élek, hogy a V forma fényben is olvasható legyen
-  rod(hull,[2.95,1.53,0],[3.85,1.05,0],.034,paintSmooth);                // csukaorr közepél
+    ring([3.08,.46,0],[2.82,.46,1.06],[2.82,.44,1.10],[2.80,.40,1.02],[2.74,.36,.92],[2.95,.34,0]),
+    ring([2.92,.42,0],[2.90,.41,.07],[2.90,.40,.08],[2.89,.39,.07],[2.88,.38,.05],[2.90,.38,0])
+  ];
+  add(hull,loftGeo(hullRings,true),paint);
+  // A hátsó nyílást a keresztmetszettel azonos alakú sapka zárja
+  const rearCap=hullRings[0].map(p=>[-3.66,.47+(p[1]-.47)*.03,p[2]*.03]);
+  add(hull,loftGeo([rearCap,hullRings[0]],true),paint);
   for(const s of[-1,1]){
-    rod(hull,[2.05,1.53,s*1.26],[2.95,1.53,0],.028,paintSmooth);         // fedélzeti V el
-    rod(hull,[3.85,1.05,0],[2.98,1.00,s*1.34],.028,paintSmooth);          // orr-él oldal felé
-    box(hull,6.30,.05,.68,paintSmooth,-.35,1.16,s*1.40);                 // sárvédő a lánctalp fölött
-    const mf=box(hull,.45,.05,.64,paint,2.95,1.06,s*1.40);mf.rot[2]=-.50; // elülső sárfogó lemez
-    const mr=box(hull,.55,.05,.64,paintSmooth,-3.66,1.02,s*1.40);mr.rot[2]=.55;
-    for(const sx of[2.6,.9,-.9,-2.6]){const st=box(hull,.07,.34,.07,dark,sx,.98,s*1.60);st.rot[0]=s*.5}
+    // A hátsó bevágás élei, hogy a levágott lapok fényben is olvashatók legyenek
+    rod(hull,[-2.60,1.44,s*1.25],[-3.18,1.44,s*1.10],.026,paintSmooth);
+    rod(hull,[-3.18,1.44,s*1.10],[-3.50,.88,s*1.04],.026,paintSmooth);
+    rod(hull,[-3.50,.88,s*1.04],[-3.54,.86,s*1.30],.024,paintSmooth);
+    // A 60 fokos felső lemez és a függőleges alsó lemez törésvonala
+    // középtől oldalig, mindkét oldalon pontosan tükrözve
+    rod(hull,[-3.64,.86,0],[-3.52,.85,s*1.04],.022,paintSmooth);
+    const rhook=add(hull,torusGeo(.09,.03,16,8),dark,-3.64,.64,s*.55);   // hátsó vonószem
+    rhook.rot[1]=Math.PI/2;
+  }
+  box(hull,.10,.16,.22,dark,-3.64,.62,0);                                // hátsó vonóhorog
+  // Éles élek, hogy a V forma fényben is olvasható legyen
+  rod(hull,[2.95,1.46,0],[3.85,1.01,0],.034,paintSmooth);                // csukaorr közepél
+  for(const s of[-1,1]){
+    rod(hull,[2.05,1.46,s*1.26],[2.95,1.46,0],.028,paintSmooth);         // fedélzeti V el
+    rod(hull,[3.85,1.01,0],[2.98,.96,s*1.34],.028,paintSmooth);          // orr-él oldal felé
+    box(hull,6.10,.05,.68,paintSmooth,-.25,1.10,s*1.40);                 // sárvédő a lánctalp fölött
+    const mf=box(hull,.45,.05,.64,paint,2.95,1.00,s*1.40);mf.rot[2]=-.50; // elülső sárfogó lemez
+    const mr=box(hull,.55,.05,.64,paintSmooth,-3.52,.96,s*1.40);mr.rot[2]=.60;
+    for(const sx of[2.6,.9,-.9,-2.6]){const st=box(hull,.07,.34,.07,dark,sx,.94,s*1.60);st.rot[0]=s*.5}
     // hosszú, tagolt külső üzemanyagtartályok a hátsó sárvédőkon
     for(const fx of[-2.62,-1.66,-.70]){
-      cyl(hull,.155,.92,paintSmooth,fx,1.32,s*1.47,'x',.155,18);
-      const cap=add(hull,sphereGeo(.155,16,12),paintSmooth,fx+.46,1.32,s*1.47);cap.scale=[.45,1,1];
-      const strap=add(hull,torusGeo(.16,.02,20,8),dark,fx,1.32,s*1.47);strap.rot[1]=Math.PI/2;
+      cyl(hull,.155,.92,paintSmooth,fx,1.25,s*1.47,'x',.155,18);
+      const cap=add(hull,sphereGeo(.155,16,12),paintSmooth,fx+.46,1.25,s*1.47);cap.scale=[.45,1,1];
+      const strap=add(hull,torusGeo(.16,.02,20,8),dark,fx,1.25,s*1.47);strap.rot[1]=Math.PI/2;
     }
-    cyl(hull,.20,.58,paintSmooth,-3.42,1.34,s*1.40,'x',.20,18);          // hátsó uzemanyagoshordo
-    const strap2=add(hull,torusGeo(.205,.02,20,8),dark,-3.42,1.34,s*1.40);strap2.rot[1]=Math.PI/2;
-    box(hull,.85,.20,.42,paintSmooth,1.95,1.27,s*1.44);                  // szerszámosláda elöl
-    const mg=add(hull,sphereGeo(.11,16,12),paintSmooth,2.68,1.27,s*1.48);mg.scale=[1.2,1,1];
-    rod(hull,[2.76,1.29,s*1.48],[3.20,1.31,s*1.48],.024,dark);           // sárvédő geppuska
+    cyl(hull,.20,.58,paintSmooth,-3.42,1.30,s*1.40,'x',.20,18);          // hátsó uzemanyagoshordo
+    const strap2=add(hull,torusGeo(.205,.02,20,8),dark,-3.42,1.30,s*1.40);strap2.rot[1]=Math.PI/2;
+    box(hull,.85,.20,.42,paintSmooth,1.95,1.20,s*1.44);                  // szerszámosláda elöl
+    const mg=add(hull,sphereGeo(.11,16,12),paintSmooth,2.68,1.20,s*1.48);mg.scale=[1.2,1,1];
+    rod(hull,[2.76,1.22,s*1.48],[3.20,1.24,s*1.48],.024,dark);           // sárvédő geppuska
     // fényszóró védőráccsal, a homloklemez síkjara ultetve
-    const lamp=node(hull);lamp.pos=[2.80,1.30,s*.78];lamp.rot=[0,-s*.35,-.48];
+    const lamp=node(hull);lamp.pos=[2.80,1.23,s*.78];lamp.rot=[0,-s*.35,-.48];
     cyl(lamp,.105,.16,dark,0,0,0,'x',.09,16);
     cyl(lamp,.075,.03,lampMat,.085,0,0,'x',.075,16);
     for(const off of[-.07,0,.07]){
@@ -2950,24 +3006,23 @@ const rustM=Mat('#5d4030',.3,.8);
     }
     const hook=add(hull,torusGeo(.10,.032,16,8),dark,3.48,.74,s*.58);    // vonószem
     hook.rot[1]=Math.PI/2;hook.rot[2]=-.6;
-    const gh=cyl(hull,.19,.05,paintSmooth,2.55,1.46,s*.62);              // búvónyílás a homloklemezen
+    const gh=cyl(hull,.19,.05,paintSmooth,2.55,1.39,s*.62);              // búvónyílás a homloklemezen
     gh.rot[2]=-.50;gh.rot[0]=s*.34;
-    cyl(hull,.11,.06,paintSmooth,-2.35,1.52,s*1.02);                     // üzemanyag-betöltő
-    box(hull,1.35,.045,.82,dark,-2.78,1.50,s*.56);                       // motorrács
-    for(let i=0;i<6;i++)box(hull,1.27,.03,.07,paintSmooth,-2.78,1.53,s*.56-.32+i*.13);
-    cyl(hull,.075,1.15,rustM,-3.05,1.42,s*1.02,'x');                     // kipufogó
-    cyl(hull,.085,.12,steel,-3.66,1.42,s*1.02,'x');
+    cyl(hull,.11,.06,paintSmooth,-2.35,1.45,s*1.02);                     // üzemanyag-betöltő
+    box(hull,1.15,.045,.82,dark,-2.62,1.43,s*.56);                       // motorrács
+    for(let i=0;i<6;i++)box(hull,1.07,.03,.07,paintSmooth,-2.62,1.46,s*(.24+i*.13));
+    cyl(hull,.075,.85,rustM,-2.85,1.34,s*1.02,'x');                     // kipufogó
+    cyl(hull,.085,.12,steel,-3.30,1.34,s*1.02,'x');
   }
   // vonokabel széles hurokban, a két homloklemez felületet követve
-  const cable=[[2.30,1.49,1.02],[2.90,1.23,.85],[3.38,1.16,.38],[3.70,1.13,0],
-               [3.38,1.16,-.38],[2.90,1.23,-.85],[2.30,1.49,-1.02]];
+  const cable=[[2.30,1.42,1.02],[2.90,1.16,.85],[3.38,1.10,.38],[3.70,1.07,0],
+               [3.38,1.10,-.38],[2.90,1.16,-.85],[2.30,1.42,-1.02]];
   for(let i=0;i<cable.length-1;i++)rod(hull,cable[i],cable[i+1],.033,dark);
-  const shackle=add(hull,torusGeo(.11,.035,18,8),steel,3.68,1.09,0);shackle.rot[1]=Math.PI/2;
-  box(hull,.50,.07,.52,paintSmooth,2.42,1.545,0);                        // vezeto búvónyílása
-  cyl(hull,.09,.06,dark,2.42,1.60,0);
-  for(const z of[-.17,.17]){const p=box(hull,.15,.08,.13,dark,2.70,1.52,z);p.rot[2]=-.30}
-  box(hull,.85,.06,.62,paintSmooth,-2.05,1.52,0);                        // motorfedél
-  const rp=box(hull,.55,.16,.90,paintSmooth,-3.58,1.18,0);rp.rot[2]=.35;
+  const shackle=add(hull,torusGeo(.11,.035,18,8),steel,3.68,1.03,0);shackle.rot[1]=Math.PI/2;
+  box(hull,.50,.07,.52,paintSmooth,2.42,1.475,0);                        // vezeto búvónyílása
+  cyl(hull,.09,.06,dark,2.42,1.53,0);
+  for(const z of[-.17,.17]){const p=box(hull,.15,.08,.13,dark,2.70,1.45,z);p.rot[2]=-.30}
+  box(hull,.85,.06,.62,paintSmooth,-1.95,1.45,0);                        // motorfedél
 }
 
 // 2. Futómű: oldalanként 7 nagy, mélyített futógörgő, a lánc felső ága
@@ -3040,26 +3095,31 @@ tracks();
 // 3. Torony: hatalmas, lapos, széles öntött torony hosszú ovális
 // alaprajzzal - alacsony kupola, szinte sík tetővel, meredek vállal.
 // A torony mereven a testen ül (együtt mozog vele), csak forgatni lehet.
-const tur=node(tank);tur.pos=[.05,1.46,0];
+const tur=node(tank);tur.pos=[.05,1.39,0];
 const spow=(v,e)=>(v<0?-1:1)*Math.pow(Math.abs(v),e);
 {
+  // Keresztmetszet félprofilja [z-arány, y-arány] a tető közepétől a
+  // torony aljának közepéig, a WoT IS-7 torony szemből nézve: keskeny,
+  // szinte sík tető, utána hosszú, erősen csapott (letört) felső váll,
+  // a legszélesebb pont alacsonyan az oldalon, alatta egyenes, szögletes
+  // alsó lap, amely lefelé haladva befelé lép a test felé.
+  const prof=[[0,1],[.30,.995],[.52,.96],[.72,.855],[.88,.67],[.975,.45],[1,.29],[.945,.12],[.885,.015],[.68,0],[0,0]];
+  // A szakaszokat felosztjuk, hogy az öntött felület sima maradjon,
+  // de a váll és az alsó lap éle olvasható legyen.
+  const half=[];
+  for(let i=0;i<prof.length-1;i++)for(let k=0;k<3;k++){
+    const f=k/3;half.push([prof[i][0]+(prof[i+1][0]-prof[i][0])*f,prof[i][1]+(prof[i+1][1]-prof[i][1])*f]);
+  }
+  half.push(prof[prof.length-1]);
   // [x, fél-szélesség, magasság] - 4,3 m hosszú, 2,9 m széles, középen
-  // 0,82 m magas: enyhén csúcsos kupola, elöl-hátul lejtő tetővel
-  const secs=[[-2.28,.42,.30],[-2.18,.86,.50],[-1.92,1.18,.63],[-1.45,1.36,.74],
+  // 0,82 m magas, elöl-hátul lejtő tetővel
+  const secs=[[-2.30,.40,.30],[-2.20,.84,.50],[-1.94,1.17,.63],[-1.46,1.36,.74],
               [-.70,1.44,.80],[.10,1.45,.82],[.80,1.40,.79],[1.30,1.28,.72],
-              [1.68,1.08,.63],[1.92,.80,.54],[2.02,.44,.44]];
-  const N=40,rings=secs.map(([x,w,h])=>{
+              [1.68,1.07,.63],[1.93,.79,.54],[2.03,.43,.44]];
+  const rings=secs.map(([x,w,h])=>{
     const ring=[];
-    for(let k=0;k<N;k++){
-      const a=k/N*6.283185,sn=Math.sin(a),cs=Math.cos(a);
-      // Csak a tető és a váll lekerekített. Alul az oldal szinte
-      // függőlegesen, teljes szélességben fut le a test fedélzetéig,
-      // enyhe befelé szűküléssel - nem kerekedik alá a toronynak.
-      let y,z;
-      if(sn>=0){y=h/2+h/2*spow(sn,.85);z=w*spow(cs,.72)}
-      else{y=h/2+h/2*spow(sn,.55);z=w*spow(cs,.20)*(1+.05*sn)}
-      ring.push([x,Math.max(y,0),z]);
-    }
+    for(const p of half)ring.push([x,p[1]*h,p[0]*w]);
+    for(let j=half.length-2;j>=1;j--)ring.push([x,half[j][1]*h,-half[j][0]*w]);
     return ring;
   });
   add(tur,loftGeo(rings,false),paint);
@@ -3069,9 +3129,21 @@ const spow=(v,e)=>(v<0?-1:1)*Math.pow(Math.abs(v),e);
   add(tur,loftGeo([rings[rings.length-1],
     capRing(rings[rings.length-1],.07,secs[secs.length-1][2]/2)],false),paint);
   add(tur,loftGeo([capRing(rings[0],-.07,secs[0][2]/2),rings[0]],false),paint);
-  const ring=cyl(tur,1.38,.15,paintSmooth,-.08,.02,0,'y',1.42,44);ring.scale=[1.48,1,1];
+  // Szögletes alsó szoknya: lapokra tört sáv, amely kifelé ugrik, majd
+  // lépcsősen lefelé szűkülve illeszkedik a test fedélzetére - a torony
+  // alja így nem kerek gyűrűként, hanem döntött lemezekként ül a testen.
+  const skirtLevels=[[-.10,1.96,1.27],[.05,2.13,1.44],[.20,2.07,1.41],[.34,1.93,1.30]];
+  const skirtRings=skirtLevels.map(([y,lx,lz])=>{
+    const ring=[],M=28;
+    for(let k=0;k<M;k++){
+      const a=k/M*6.283185;
+      ring.push([-.10+lx*spow(Math.cos(a),.78),y,lz*spow(Math.sin(a),.78)]);
+    }
+    return ring;
+  });
+  add(tur,loftGeo(skirtRings,true),paintSmooth);
   for(const s of[-1,1]){
-    cyl(tur,.39,.08,s>0?paint:paintSmooth,-.12,.79,s*.50,'y',.375,28);   // két nagy tetőbúvónyílás
+    cyl(tur,.39,.08,paintSmooth,-.12,.79,s*.50,'y',.375,28);   // két nagy tetőbúvónyílás
     const lid=add(tur,sphereGeo(.35,24,14),paintSmooth,-.12,.81,s*.50);lid.scale=[1,.20,1];
     rod(tur,[-.30,.87,s*.50],[-.12,.93,s*.50],.022,steel);
     rod(tur,[-.12,.93,s*.50],[.06,.87,s*.50],.022,steel);
@@ -3079,15 +3151,15 @@ const spow=(v,e)=>(v<0?-1:1)*Math.pow(Math.abs(v),e);
       box(tur,.11,.07,.13,dark,-.12+Math.cos(a)*.33,.80,s*.50+Math.sin(a)*.33)}
     const pg=box(tur,.34,.13,.24,paintSmooth,1.02,.70,s*.46);pg.rot[2]=-.14; // periszkópvédő
     box(tur,.05,.08,.17,lampMat,1.18,.71,s*.46);
-    rod(tur,[-.75,.33,s*1.43],[-.75,.46,s*1.47],.024,steel);             // kapaszkodó a torony oldalán
-    rod(tur,[-.75,.46,s*1.47],[.55,.46,s*1.47],.024,steel);
-    rod(tur,[.55,.46,s*1.47],[.55,.33,s*1.42],.024,steel);
-    for(const[ex,ey,ez]of[[1.25,.62,.78],[-1.60,.62,.80]]){
+    rod(tur,[-.75,.30,s*1.40],[-.75,.44,s*1.45],.024,steel);             // kapaszkodó a torony oldalán
+    rod(tur,[-.75,.44,s*1.45],[.55,.44,s*1.45],.024,steel);
+    rod(tur,[.55,.44,s*1.45],[.55,.30,s*1.40],.024,steel);
+    for(const[ex,ey,ez]of[[1.25,.60,.80],[-1.60,.60,.82]]){
       const eye=add(tur,torusGeo(.075,.026,16,8),dark,ex,ey,s*ez);eye.rot[1]=Math.PI/2;
     }
     const star=add(tur,planeGeo(.46,.46),Mat('#ffffff',0,.6,starTex()),0,0,0,decalList);
     star.shadow=false;
-    orientFace(star,[-1.08,.36,s*1.425],[0,.38,s]);
+    orientFace(star,[-1.08,.34,s*1.405],[0,.38,s]);
   }
   const vent=add(tur,sphereGeo(.20,20,14),paintSmooth,-.82,.78,-.60);vent.scale=[1,.55,1];
   const bulge=add(tur,sphereGeo(.28,20,14),paint,-2.02,.29,0);bulge.scale=[.9,.80,1.10];
@@ -3122,23 +3194,25 @@ for(let i=0;i<8;i++){const a=i/8*6.2832;                                 // pajz
   cyl(elev,.024,.06,steel,.30,Math.cos(a)*.235,Math.sin(a)*.235,'x',.024,8)}
 const bar=node(elev);
 {
-  const pr=[[0,-.40],[.180,-.40],[.170,.30],[.150,.70],[.122,2.90],[.104,3.85],
-            [.158,3.98],[.166,4.60],[.064,4.60],[.064,3.98],[0,3.98]];
+  // Meghosszabbított cső: a csőszájfék vége 5,48 m-nél van a pajzs
+  // közepétől (korábban 4,60 m), a cső arányosan nyúlik, nem vastagszik.
+  const pr=[[0,-.40],[.180,-.40],[.170,.35],[.148,.85],[.120,3.70],[.102,4.70],
+            [.158,4.84],[.166,5.48],[.064,5.48],[.064,4.84],[0,4.84]];
   add(bar,latheGeo(pr,40),paintSmooth).rot[2]=-Math.PI/2;
   const holeRimM=Mat('#333435',.55,.6,null),holeM=Mat('#000000',0,1,null,{unlit:1});
-  for(let row=0;row<4;row++){const hx=4.08+row*.145;
+  for(let row=0;row<4;row++){const hx=4.94+row*.145;
     for(let k=0;k<10;k++){const a=k/10*6.2832+(row%2)*.31,cy=Math.cos(a),sz=Math.sin(a);
       const hd=add(bar,sphereGeo(.031,16,10),holeM);hd.shadow=false;
       orientFace(hd,[hx,cy*.162,sz*.162],[0,cy,sz]);
       hd.matOv[8]*=.3;hd.matOv[9]*=.3;hd.matOv[10]*=.3;
       const rimH=add(bar,torusGeo(.032,.007,16,8),holeRimM);
       rimH.shadow=false;orientFace(rimH,[hx,cy*.164,sz*.164],[0,cy,sz])}}
-  const rim=add(bar,torusGeo(.110,.052,32,10),paintSmooth,4.60,0,0);     // csőtorkolat pereme
+  const rim=add(bar,torusGeo(.110,.052,32,10),paintSmooth,5.48,0,0);     // csőtorkolat pereme
   rim.rot[1]=Math.PI/2;rim.scale=[1,1,.45];
   const coax=add(bar,sphereGeo(.095,16,12),paintSmooth,-.02,.04,.31);coax.scale=[1.25,1,1];
   rod(bar,[.02,.04,.31],[.80,.04,.31],.032,dark);                          // párhuzamosított géppuska
 }
-const flash=node(bar);flash.pos=[4.66,0,0];flash.vis=false;
+const flash=node(bar);flash.pos=[5.54,0,0];flash.vis=false;
 const flMat=Mat('#ffc55a',0,1,null,{unlit:1,alpha:.94,additive:1,fog:0});
 add(flash,cylGeo(.65,0,3.2,16,true),flMat,1.7,0,0,addList).rot[2]=-Math.PI/2;
 add(flash,sphereGeo(.42,16,12),flMat,.5,0,0,addList);
