@@ -125,10 +125,11 @@
   .stats-grid .sep{grid-column:1/-1;border-top:1px solid #ffffff26;margin:.3rem 0 .15rem}
   .floater{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;white-space:nowrap}
   /* A ragadós kártyasáv z-indexe a bal alsó Statisztika/Beállítások
-     gombok és a jobb alsó zoomgombok (z-index:6) alatt marad, így
-     telefonon félúton felgörgetve sem takarhatja ki őket: a gombok
-     mindig láthatók és kattinthatók maradnak a kártyák felett. */
-  .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:4;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
+     gombok és a jobb alsó zoomgombok (z-index:6) felett van, így
+     telefonon görgetéskor a sáv fedi a gombokat, nem a gombok a
+     "Kártyáid" és "Következő" szöveget. A gombok az aréna alján
+     maradnak, a sáv teteje tisztán elválik tőlük. */
+  .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:7;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
   .dock-inner{max-width:1240px;margin:0 auto}
   .hand-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
   .hand-head h2{margin:0;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1rem;letter-spacing:.05em}
@@ -138,8 +139,8 @@
   .mana-head{display:flex;justify-content:space-between;font-weight:700;line-height:1.1}
   .mana-head .val{color:var(--mana);font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif}
   .mana-bar{height:.95rem;background:#0c0f13;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
-  .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7e22ce,#c084fc);width:50%}
-  .mana-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0c0f13 calc(10% - 2px) 10%)}
+  .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7e22ce,#c084fc);width:25%}
+  .mana-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#0c0f13 calc(5% - 2px) 5%)}
   .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;max-width:860px;margin:0 auto}
   .gcard{position:relative;min-width:0;text-align:left;background:linear-gradient(180deg,#2b3541,#1a212a);border:2px solid #4b5866;border-radius:.7rem;padding:.35rem .4rem .45rem;color:var(--text);display:flex;flex-direction:column;gap:.18rem;transition:transform .12s,border-color .12s,box-shadow .12s}
   .gcard:hover{transform:translateY(-3px)}
@@ -302,7 +303,7 @@
         <span class="next-chip">Következő: <b id="nextCard">-</b></span>
       </div>
       <div class="mana-wrap">
-        <div class="mana-head"><span>Mana</span><span class="val" id="manaVal">5 / 10</span></div>
+        <div class="mana-head"><span>Mana</span><span class="val" id="manaVal">5 / 20</span></div>
         <div class="mana-bar"><i id="manaFill"></i><div class="mana-ticks"></div></div>
       </div>
       <div class="hand" id="hand"></div>
@@ -322,13 +323,13 @@
         <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Ha a zónán kívülre kattintasz, az egység akkor is lerakódik: a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül, tehát például a híd felé túl messzire kattintva a zóna elejére, ugyanabba a sávba, oldalra kikattintva pedig a zóna oldalélére. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le.</li>
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 30 percen belül.</li>
         <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A lőtávjuk nagyobb a tankokénál (Flakzwilling 40: 60 m, Flak 40: 60 m, Flak 41: 45 m; a tankok lőtávja 22,4 és 28,8 m között van). A két 128 mm-es Flak (a Zwilling és a Flak 40) a lerakási zóna elejéről a hídon túl, a túlpart nagy részét is fedezi, a Flak 41 hátrébb téve biztonságosabban lőhet.</li>
-        <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. Az Object 279 (e) teste elöl 240 mm döntött, tornya elöl 305 mm, ezért szemből szinte semmi nem üti át, az alsó lemeze viszont gyengébb pont, oldalról (test 182 mm, torony 217 mm) és hátulról (100, illetve 97 mm) pedig sebezhető. A Jagdpanzer E 100-nak nincs tornya: felső felépítménye elöl 250 mm, oldalt 120 mm, hátul 150 mm, teste elöl 200 mm döntött, oldalt 120 mm, hátul 150 mm. A 170 mm-es lövege 299 mm-t üt át és átlag 1050-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia, ezért oldalról meglepve lassan reagál. Az IS-7 teste elöl 150 mm erősen döntött V alakú csukaorr, oldalt 150 mm, hátul 100 mm; tornya elöl 240 mm, oldalt 185 mm, hátul 94 mm, az alsó lemeze gyengébb pont. A 130 mm-es S-70 250 mm-t üt át és átlag 490-et sebez, a tank pedig gyors. Az ISU-152-nek sincs tornya: felső felépítménye elöl 90 mm, oldalt 75 mm, hátul 60 mm, teste elöl 90 mm, oldalt 90 mm, hátul 60 mm, ezért oldalról és hátulról könnyen átüthető. A 152 mm-es BL-10 260 mm-t üt át és átlag 750-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A Jagdtigernek sincs tornya: felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm, teste elöl 250 mm, oldalt 80 mm, hátul 80 mm, ezért szemből rendkívül kemény, oldalról és hátulról viszont sebezhető. A 128 mm-es Pak 44 276 mm-t üt át és átlag 560-at sebez, a löveg plusz-mínusz 10 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
+        <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. Az Object 279 (e) teste elöl 240 mm döntött, tornya elöl 305 mm, ezért szemből szinte semmi nem üti át, az alsó lemeze viszont gyengébb pont, oldalról (test 182 mm, torony 217 mm) és hátulról (100, illetve 97 mm) pedig sebezhető. A Jagdpanzer E 100-nak nincs tornya: felső felépítménye elöl 250 mm, oldalt 120 mm, hátul 150 mm, teste elöl 200 mm döntött, oldalt 120 mm, hátul 150 mm. A 170 mm-es lövege 299 mm-t üt át és átlag 1050-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia, ezért oldalról meglepve lassan reagál. Az IS-7 teste elöl 150 mm erősen döntött V alakú csukaorr, oldalt 150 mm, hátul 100 mm; tornya elöl 240 mm, oldalt 185 mm, hátul 94 mm, az alsó lemeze gyengébb pont. A 130 mm-es S-70 250 mm-t üt át és átlag 490-et sebez, a tank pedig gyors. Az ISU-152-nek sincs tornya: felső felépítménye elöl 90 mm, oldalt 75 mm, hátul 60 mm, teste elöl 90 mm, oldalt 90 mm, hátul 60 mm, ezért oldalról és hátulról könnyen átüthető. A 152 mm-es BL-10 260 mm-t üt át és átlag 750-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A Jagdtigernek sincs tornya: felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm, teste elöl 250 mm, oldalt 80 mm, hátul 80 mm, ezért szemből rendkívül kemény, oldalról és hátulról viszont sebezhető. A 128 mm-es Pak 44 276 mm-t üt át és átlag 560-at sebez, a löveg plusz-mínusz 10 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A T95-nek sincs tornya: felső felépítménye és teste elöl 305 mm, oldalt 152 mm, hátul viszont csak 51 mm, ezért szemből szinte semmi nem üti át, hátulról nagyon sebezhető. A 155 mm-es AT Gun T7 276 mm-t üt át és átlag 750-et sebez, de a löveg oldalra csak -10/+11 fokot fordul, azon túl az egész testnek kell a cél felé fordulnia, és a tank lassú is. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
         <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez. Mellélövés minden lövedéknél 1-5 százalék között van: közelről 1 százalék körüli, távolsággal nő, de 5 százalék fölé sosem megy.</li>
-        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről (a felső felépítményes Jagdpanzer E 100-nál, ISU-152-nél és Jagdtigernél a felső felépítmény a testen marad), és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
-        <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán akár 10x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
-        <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp, Object 279 (e) 11 mp, Jagdpanzer E 100 25,7 mp, IS-7 13,7 mp, ISU-152 16,87 mp, Jagdtiger 10,93 mp.</li>
+        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről (a felső felépítményes Jagdpanzer E 100-nál, ISU-152-nél, Jagdtigernél és T95-nél a felső felépítmény a testen marad), és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
+        <li>A Flakturm ikerágyúja kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Két ujjal nagyíthatsz a kamerán akár 15x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
+        <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp, Object 279 (e) 11 mp, Jagdpanzer E 100 25,7 mp, IS-7 13,7 mp, ISU-152 16,87 mp, Jagdtiger 10,93 mp, T95 19 mp.</li>
         <li>A Flakzwilling csövenként 490-et sebez, és a két cső egymás után töltődik újra: a 20 másodperces teljes újratöltésből 10 másodperc után az egyik cső már lövésre kész, újabb 10 másodperc után a másik is. Egy töltött csővel is lehet lőni, nem kell megvárni a másikat. Ha mindkét cső töltve van, és van 700 HP fölötti ellenség lőtávon belül, arra azonnal dupla sortűz megy mindkét csővel egyszerre, két jól látható lövedékkel, tu-tu várakozás nélkül, akár egy 3000 HP-s Mausra is. A 700 HP fölötti cél elsőbbséget kap a közelebbi, kisebb célokkal szemben is. Egyébként 490 HP fölötti célra is dupla sortűzzel lő, mert egy lövés kevés lenne hozzá. Ha egy lövés megöli a célt, a másik cső nem pazarlódik rá, hanem a következő ellenségre fordul. Dupla sortűznél, ha mindkét lövedék betalál és átüt, a két sebzés összeadva, egyetlen számként jelenik meg a cél felett; ha az egyik mellé megy, lepattan vagy nem üti át a páncélt, az külön kiíródik, a másik sebzése pedig önmagában látszik.</li>
-        <li>A pálya 200 hosszú és 87 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Sok tanknál sem forgolódnak és rezegnek egy helyben: a kormányzás csillapított, a kerülési oldal rögzül, az előttük haladó csapattárs mögött pedig inkább lassítanak és sorban haladnak, nem rángatják a kormányt ide-oda. A mana alapból lassan, 0,45 mana/másodperc ütemben töltődik (a teljes 10 mana kb. 22 másodperc), így a lerakást érdemes időzíteni, nem lehet spammelni, amíg a tankok újratöltenek. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
+        <li>A pálya 300 hosszú és 130,5 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Sok tanknál sem forgolódnak és rezegnek egy helyben: a kormányzás csillapított, a kerülési oldal rögzül, az előttük haladó csapattárs mögött pedig inkább lassítanak és sorban haladnak, nem rángatják a kormányt ide-oda. A mana alapból lassan, 0,36 mana/másodperc ütemben töltődik, legfeljebb 20-ig (a teljes 20 mana kb. 56 másodperc), a kártyák ára változatlan, így a lerakást érdemes időzíteni, nem lehet spammelni, amíg a tankok újratöltenek. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható.</li>
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
@@ -538,7 +539,7 @@ const mainProg=link(
        col=linToSRGB(clamp(col,0.0,1.0));
      }
      if(uFogOn>0.5){
-       float fd=smoothstep(175.0,360.0,length(uEye-vWPos));
+       float fd=smoothstep(262.0,540.0,length(uEye-vWPos));
        col=mix(col,uFogCol,fd);
      }
      gl_FragColor=vec4(clamp(col,0.0,1.0),alpha);
@@ -3808,6 +3809,557 @@ flash.ch.forEach(c=>c.shadow=false);
 return {roots:[tank],tur,elev,bars:[bar],flashes:[flash],rolls,track:{advance:d=>{toff-=d;tracks()}}};
 }
 
+/* ===== T95: a jóváhagyott t95 modell eredeti építőkódja,
+   a játék modellregiszteréhez igazítva. A festés alapja az amerikai
+   olívzöld (#474b31), így az applyPaint 80 százalékban pályához
+   illő álcát ad neki, mint a többi egységnek. A felső felépítmény a test része,
+   a tur csomópont csak a löveg oldalirány-pivotja (-10/+11 fok),
+   az elev az ágyúemelésé (-5/+20 fok). Az optimalizálás a jóváhagyott
+   modellből jön: a statikus testrészek anyag szerint összevonva, a
+   löveg részei összevonva, a görgők összevont geometriával, a négy
+   dupla lánctalp övenként egy frissülő geometria. Nincs felbontás-
+   vagy DPR-csökkentés, a modell teljes élességgel rajzolódik. ===== */
+function build_t95(){
+const paint=Mat('#474b31',.15,.62);const paintSmooth=Mat('#474b31',.15,.58);
+const dark=Mat('#232422',.6,.5),steel=Mat('#7d8083',.85,.35),trk=Mat('#3b372e',.72,.55);
+const bore=Mat('#050505',0,1,null,{unlit:1});
+function starTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.clearRect(0,0,256,256);g.translate(128,128);g.fillStyle='#f0ece0';
+  g.beginPath();g.arc(0,0,112,0,7);g.lineWidth=10;g.strokeStyle='#f0ece0';g.stroke();
+  g.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?42:104,a=-Math.PI/2+i*Math.PI/5;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.closePath();g.fill();
+  return makeTex(c,false);
+}
+/* Helyi nyers geometria: a játék geometriái cache-eltek és nem tartják
+   meg a csúcstömböket, az összevonáshoz viszont kellenek, ezért a T95
+   saját (az eredeti modellel azonos képletű) geometriafüggvényeket
+   használ, amelyek megőrzik a tömböket. */
+function rawGeo(pos,norm,uvs){const g=uploadGeo(pos,norm,uvs);g._pos=pos;g._norm=norm;g._uv=uvs;return g}
+function mergeGeo(parts){
+  const pos=[],norm=[],uvs=[],nm=new Float32Array(9);
+  for(const{geo,m}of parts){
+    M4.norm3(nm,m);
+    for(let i=0;i<geo.count;i++){
+      const x=geo._pos[i*3],y=geo._pos[i*3+1],z=geo._pos[i*3+2];
+      pos.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]);
+      const nx=geo._norm[i*3],ny=geo._norm[i*3+1],nz=geo._norm[i*3+2];
+      let ox=nm[0]*nx+nm[3]*ny+nm[6]*nz,oy=nm[1]*nx+nm[4]*ny+nm[7]*nz,oz=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+      const l=Math.hypot(ox,oy,oz)||1;norm.push(ox/l,oy/l,oz/l);
+      uvs.push(geo._uv[i*2],geo._uv[i*2+1]);
+    }
+  }
+  return rawGeo(pos,norm,uvs);
+}
+const partM=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>M4.compose(new Float32Array(16),[x,y,z],[rx,ry,rz],[sx,sy,sz]);
+function hexaGeo(bbl,bbr,fbr,fbl,btl,btr,ftr,ftl){
+  const pos=[],norm=[],uvs=[];
+  const q=(a,b,c,d,uM)=>{
+    const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));
+    for(const v of[a,b,c,a,c,d]){
+      pos.push(v[0],v[1],v[2]);norm.push(n[0],n[1],n[2]);
+      uvs.push(uM===1?v[2]*.25:v[0]*.25,uM===0?v[2]*.25:v[1]*.25);
+    }
+  };
+  q(btl,btr,ftr,ftl,0);q(bbl,fbl,fbr,bbr,0);q(fbl,ftl,ftr,fbr,1);q(bbr,btr,btl,bbl,1);q(fbr,ftr,btr,bbr,2);q(bbl,btl,ftl,fbl,2);
+  return rawGeo(pos,norm,uvs);
+}
+function loftGeo(R,flat){
+  const m=R.length,n=R[0].length,pos=[],norm=[],uvs=[];
+  let c=[0,0,0],k=0;for(const r of R)for(const p of r){c=V3.add(c,p);k++}c=V3.scale(c,1/k);
+  const vn=R.map((r,i)=>r.map((p,j)=>{
+    const a=r[(j+1)%n],b=r[(j+n-1)%n],u=R[Math.min(m-1,i+1)][j],d=R[Math.max(0,i-1)][j];
+    let q=V3.cross(V3.sub(u,d),V3.sub(a,b));if(Math.hypot(...q)<1e-9)q=V3.sub(p,c);
+    q=V3.norm(q);return V3.dot(q,V3.sub(p,c))<0?V3.scale(q,-1):q}));
+  const tri=(a,b,cc,na,nb,nc)=>{
+    const fn=V3.cross(V3.sub(b,a),V3.sub(cc,a)),l=Math.hypot(...fn);if(l<1e-9)return;
+    const ctr=V3.scale(V3.add(V3.add(a,b),cc),1/3),sg=V3.dot(fn,V3.sub(ctr,c))<0?-1:1;
+    const P=sg>0?[a,b,cc]:[a,cc,b],N=sg>0?[na,nb,nc]:[na,nc,nb],f=V3.scale(fn,sg/l),ax=f.map(Math.abs),up=ax[1]>=ax[0]&&ax[1]>=ax[2];
+    for(let t=0;t<3;t++){const p=P[t];pos.push(...p);norm.push(...(flat?f:N[t]));
+      if(up)uvs.push(p[0]*.25,p[2]*.25);else if(ax[2]>=ax[0])uvs.push(p[0]*.25,p[1]*.25);else uvs.push(p[2]*.25,p[1]*.25)}
+  };
+  for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){
+    const j2=(j+1)%n,A=R[i][j],B=R[i+1][j],C=R[i+1][j2],D=R[i][j2];
+    tri(A,B,C,vn[i][j],vn[i+1][j],vn[i+1][j2]);tri(A,C,D,vn[i][j],vn[i+1][j2],vn[i][j2]);
+  }
+  return rawGeo(pos,norm,uvs);
+}
+function boxGeo(w,h,d){const x=w/2,y=h/2,z=d/2;return hexaGeo([-x,-y,-z],[-x,-y,z],[x,-y,z],[x,-y,-z],[-x,y,-z],[-x,y,z],[x,y,z],[x,y,-z])}
+function cylGeo(r1,r2,h,n=24,open=false){
+  const pos=[],norm=[],uvs=[],y0=-h/2,y1=h/2,sl=(r1-r2)/h;
+  const pushQ=(a,b,c,d,na,nb,nc,nd,ua,ub,uc,ud)=>{pos.push(...a,...b,...c,...a,...c,...d);norm.push(...na,...nb,...nc,...na,...nc,...nd);uvs.push(...ua,...ub,...uc,...ua,...uc,...ud)};
+  for(let i=0;i<n;i++){
+    const a0=i/n*6.283185,a1=(i+1)/n*6.283185,s0=Math.sin(a0),c0=Math.cos(a0),s1=Math.sin(a1),c1=Math.cos(a1);
+    const n0=V3.norm([s0,sl,c0]),n1=V3.norm([s1,sl,c1]);
+    pushQ([r2*s0,y1,r2*c0],[r1*s0,y0,r1*c0],[r1*s1,y0,r1*c1],[r2*s1,y1,r2*c1],n0,n0,n1,n1,[i/n,1],[i/n,0],[(i+1)/n,0],[(i+1)/n,1]);
+    if(!open&&r2>0){pos.push(0,y1,0,r2*s0,y1,r2*c0,r2*s1,y1,r2*c1);norm.push(0,1,0,0,1,0,0,1,0);uvs.push(.5,.5,c0*.5+.5,s0*.5+.5,c1*.5+.5,s1*.5+.5)}
+    if(!open&&r1>0){pos.push(0,y0,0,r1*s1,y0,r1*c1,r1*s0,y0,r1*c0);norm.push(0,-1,0,0,-1,0,0,-1,0);uvs.push(.5,.5,c1*.5+.5,s1*.5+.5,c0*.5+.5,s0*.5+.5)}
+  }
+  return rawGeo(pos,norm,uvs);
+}
+function latheGeo(pts,n=32){
+  const pos=[],norm=[],uvs=[],pn=[];
+  for(let j=0;j<pts.length;j++){
+    const p0=pts[Math.max(0,j-1)],p1=pts[Math.min(pts.length-1,j+1)],dr=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dr,dy)||1;
+    pn.push([dy/l,-dr/l]);
+  }
+  for(let j=0;j<pts.length-1;j++){
+    const[r0,y0]=pts[j],[r1,y1]=pts[j+1],[nr0,ny0]=pn[j],[nr1,ny1]=pn[j+1];
+    for(let i=0;i<n;i++){
+      const a0=i/n*6.283185,a1=(i+1)/n*6.283185,s0=Math.sin(a0),c0=Math.cos(a0),s1=Math.sin(a1),c1=Math.cos(a1);
+      const p00=[r0*s0,y0,r0*c0],p10=[r1*s0,y1,r1*c0],p11=[r1*s1,y1,r1*c1],p01=[r0*s1,y0,r0*c1];
+      const n00=[nr0*s0,ny0,nr0*c0],n10=[nr1*s0,ny1,nr1*c0],n11=[nr1*s1,ny1,nr1*c1],n01=[nr0*s1,ny0,nr0*c1];
+      pos.push(...p10,...p00,...p01,...p10,...p01,...p11);norm.push(...n10,...n00,...n01,...n10,...n01,...n11);
+      uvs.push(i/n,(j+1)/pts.length,i/n,j/pts.length,(i+1)/n,j/pts.length,i/n,(j+1)/pts.length,(i+1)/n,j/pts.length,(i+1)/n,(j+1)/pts.length);
+    }
+  }
+  return rawGeo(pos,norm,uvs);
+}
+function torusGeo(R,r,nR=28,nr=8){
+  const pos=[],norm=[],uvs=[];
+  const pt=(u,v)=>{const th=u*6.283185,ph=v*6.283185,ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
+    return[[(R+r*cp)*ct,(R+r*cp)*st,r*sp],[cp*ct,cp*st,sp],[u,v]]};
+  for(let i=0;i<nR;i++)for(let j=0;j<nr;j++){
+    const a=pt(i/nR,j/nr),b=pt((i+1)/nR,j/nr),c=pt((i+1)/nR,(j+1)/nr),d=pt(i/nR,(j+1)/nr);
+    pos.push(...a[0],...b[0],...c[0],...a[0],...c[0],...d[0]);norm.push(...a[1],...b[1],...c[1],...a[1],...c[1],...d[1]);uvs.push(...a[2],...b[2],...c[2],...a[2],...c[2],...d[2]);
+  }
+  return rawGeo(pos,norm,uvs);
+}
+function sphereGeo(r,w=20,h=12){
+  const pos=[],norm=[],uvs=[];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const pt=(u,v)=>{const ph=v*Math.PI,th=u*6.283185,x=-Math.cos(th)*Math.sin(ph),y=Math.cos(ph),z=Math.sin(th)*Math.sin(ph);return[[x*r,y*r,z*r],[x,y,z],[u,1-v]]};
+    const a=pt(i/w,j/h),b=pt(i/w,(j+1)/h),c=pt((i+1)/w,(j+1)/h),d=pt((i+1)/w,j/h);
+    pos.push(...a[0],...b[0],...c[0],...a[0],...c[0],...d[0]);norm.push(...a[1],...b[1],...c[1],...a[1],...c[1],...d[1]);uvs.push(...a[2],...b[2],...c[2],...a[2],...c[2],...d[2]);
+  }
+  return rawGeo(pos,norm,uvs);
+}
+function icoGeo(r){
+  const t=(1+Math.sqrt(5))/2,v0=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(V3.norm);
+  const f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const pos=[],norm=[],uvs=[],mid=(a,b)=>V3.norm(V3.add(a,b));
+  const sub=(a,b,c)=>{const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));for(const p of[a,b,c]){pos.push(p[0]*r,p[1]*r,p[2]*r);norm.push(...n);uvs.push(0,0)}};
+  for(const[i,j,k]of f){const a=v0[i],b=v0[j],c=v0[k],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);sub(a,ab,ca);sub(b,bc,ab);sub(c,ca,bc);sub(ab,bc,ca)}
+  return rawGeo(pos,norm,uvs);
+}
+function planeGeo(w,h,uScale=1){
+  const x=w/2,y=h/2;
+  return rawGeo([-x,-y,0,x,-y,0,x,y,0,-x,-y,0,x,y,0,-x,y,0],[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],[0,0,uScale,0,uScale,uScale,0,0,uScale,uScale,0,uScale]);
+}
+function box(p,w,h,d,m,x=0,y=0,z=0){const n=add(p,boxGeo(w,h,d),m,x,y,z);return n}
+function cyl(p,r,h,m,x=0,y=0,z=0,ax='y',r2=r,segs=24){
+  const n=add(p,cylGeo(r,r2,h,segs),m,x,y,z);
+  if(ax==='x')n.rot[2]=-Math.PI/2;if(ax==='z')n.rot[0]=Math.PI/2;return n;
+}
+function rod(p,a,b,r,m){
+  const d=V3.sub(b,a),len=Math.hypot(...d)||.001,up=V3.norm(d);
+  const ref=Math.abs(up[1])>.95?[1,0,0]:[0,1,0],rt=V3.norm(V3.cross(ref,up)),fw=V3.cross(up,rt);
+  const mid=V3.scale(V3.add(a,b),.5),n=add(p,cylGeo(r,r,len,10),m);
+  n.matOv=new Float32Array([rt[0],rt[1],rt[2],0, up[0],up[1],up[2],0, fw[0],fw[1],fw[2],0, mid[0],mid[1],mid[2],1]);
+  return n;
+}
+function orientFace(n,pos,normDir){
+  const z=V3.norm(normDir),ref=Math.abs(z[1])>.95?[1,0,0]:[0,1,0],x=V3.norm(V3.cross(ref,z)),y=V3.cross(z,x);
+  n.matOv=new Float32Array([x[0],x[1],x[2],0, y[0],y[1],y[2],0, z[0],z[1],z[2],0, pos[0],pos[1],pos[2],1]);
+}
+// ==== T95 (WoT) - amerikai szupernehéz páncélvadász, 155 mm AT Gun T7 ====
+// NINCS torony: a löveg a testbe épített, széles, lapos tetejű felső
+// felépítmény homlokában ül, oldalirányban csak -10°/+11°-ot tér ki.
+// Jellegzetességek WoT képek alapján: két különálló, előrenyúló
+// dupla-lánctalpas tömb, köztük besüllyedt orrlemez, óriási dob alakú
+// lövegpajzs, vastag cső nagy csőszájfékkel, a futómű felső felét
+// takaró oldalszoknya (a görgők alsó fele látszik).
+const tank=node(null),hull=node(tank);
+// Az egész tank 15%-kal szélesebb: a WIDE szorzó a testgeometria
+// z koordinátáira kerül (összevonáskor), a mozgó részeknél a
+// z pozícióra és vastagságra. A löveg változatlan, kör marad.
+const WIDE=1.15;
+const lampMat=Mat('#ede8cf',0,.3,null,{unlit:1});
+const rustM=Mat('#5d4030',.3,.8);
+
+// Oldalnézeti sokszög kihúzása z irányban (oldalszoknya, orrlemez).
+function prism(poly,z0,z1,mat){
+  const pos=[],norm=[],uvs=[],n=poly.length;
+  const tri=(a,b,c)=>{
+    const fn=V3.cross(V3.sub(b,a),V3.sub(c,a)),l=Math.hypot(...fn);if(l<1e-9)return;
+    const f=V3.scale(fn,1/l);
+    for(const p of[a,b,c]){pos.push(...p);norm.push(...f);uvs.push(p[0]*.25,p[1]*.25)}
+  };
+  for(let i=0;i<n;i++){
+    const[x0,y0]=poly[i],[x1,y1]=poly[(i+1)%n];
+    tri([x0,y0,z1],[x1,y1,z1],[x1,y1,z0]);tri([x0,y0,z1],[x1,y1,z0],[x0,y0,z0]);
+  }
+  for(let i=1;i<n-1;i++){
+    tri([poly[0][0],poly[0][1],z1],[poly[i+1][0],poly[i+1][1],z1],[poly[i][0],poly[i][1],z1]);
+    tri([poly[0][0],poly[0][1],z0],[poly[i][0],poly[i][1],z0],[poly[i+1][0],poly[i+1][1],z0]);
+  }
+  return add(hull,rawGeo(pos,norm,uvs),mat);
+}
+
+// 1. Középső alsó test a lövegpajzs alatt: NEM függőleges doboz és
+// nem éles letörés. Oldalai lefelé befelé dőlnek, majd lekerekített,
+// domború hasaljba futnak össze; a has alatt csak kis szabad tér
+// marad a talajig. A homloklemez hátrafelé csapott, lefelé keskenyedik.
+{
+  const prof=(x,bot,top,zBot,zTop)=>[
+    [x,bot,0],[x,bot+.05,zBot*.70],[x,bot+.18,zBot],
+    [x,(bot+top)/2,(zBot+zTop)/2+.05],[x,top,zTop],
+    [x,top,0],[x,top,-zTop],[x,(bot+top)/2,-((zBot+zTop)/2+.05)],
+    [x,bot+.18,-zBot],[x,bot+.05,-zBot*.70]];
+  const rings=[
+    prof(-4.05,.34,1.40,.70,1.00),
+    prof(2.45,.30,1.42,.72,1.02),
+    prof(3.18,.42,1.22,.68,.94),
+    prof(3.58,.60,1.00,.62,.80)
+  ];
+  add(hull,loftGeo(rings,false),paint);
+  for(const[rg,dir]of[[rings[0],-1],[rings[rings.length-1],1]]){
+    const pos=[],norm=[],uvs=[];let cy=0;for(const p of rg)cy+=p[1]/rg.length;
+    const ctr=[rg[0][0],cy,0];
+    for(let i=0;i<rg.length;i++){
+      const a=rg[i],b=rg[(i+1)%rg.length];
+      for(const v of(dir>0?[ctr,b,a]:[ctr,a,b])){
+        pos.push(v[0],v[1],v[2]);norm.push(dir,0,0);uvs.push(v[2]*.25,v[1]*.25)}
+    }
+    add(hull,rawGeo(pos,norm,uvs),paint);
+  }
+  cyl(hull,.14,1.45,paint,3.56,.82,0,'z',.14,20);                       // lekerekített orrél, megemelt has
+  cyl(hull,.07,1.80,paint,3.15,1.20,0,'z',.07,16);                       // lekerekített glacis-él
+  box(hull,.10,1.00,1.52,paint,-4.13,.92,0);
+  for(const s of[-1,1]){
+    box(hull,.20,.24,.20,paint,3.60,.82,s*.48);
+    const sh=add(hull,torusGeo(.15,.05,20,10),dark,3.76,.68,s*.48);sh.rot[1]=Math.PI/2;
+    const rh=add(hull,torusGeo(.13,.045,18,10),dark,-4.25,.64,s*.48);rh.rot[1]=Math.PI/2;
+    const eye=add(hull,torusGeo(.08,.028,16,8),dark,2.82,1.38,s*.74);
+    eye.rot[1]=Math.PI/2;eye.rot[2]=.70;
+  }
+  for(let i=0;i<4;i++){const lk=box(hull,.07,.34,.28,trk,3.40,1.10,-.45+i*.30);lk.rot[2]=.75}
+}
+
+// 2. Két lánctalptömb: az alsó alváz oldala itt is befelé dől.
+// Alul a szoknya külső síkja z=2,31, fölötte hosszú, 45°-os döntött
+// oldallemez fut befelé a keskenyebb sárvédőtetőig (z=1,84), a tömb
+// homlok- és hátlemeze pedig fölfelé és lefelé is keskenyedik.
+for(const s of[-1,1]){
+  const off=(p,d)=>[p[0]+d[0],p[1]+d[1],p[2]+d[2]];
+  // hexa-slab a megadott alsó/felső, belső/külső sarkokból
+  const slab=(botIn,botOut,topIn,topOut,d,mat)=>{
+    const botL=s>0?botIn:botOut,botR=s>0?botOut:botIn;
+    const topL=s>0?topIn:topOut,topR=s>0?topOut:topIn;
+    add(hull,hexaGeo(off(botL,d),off(botR,d),botR,botL,
+                     off(topL,d),off(topR,d),topR,topL),mat);
+  };
+  box(hull,8.55,.07,1.04,paintSmooth,-.12,1.38,s*1.48);                 // keskeny, hosszú sárvédőtető
+  const skirtOut=[[-4.55,.80],[-4.50,1.12],[4.48,1.08],[4.56,.62],[3.80,.54],[-3.85,.54]];
+  const skirtIn=[[-4.55,.80],[-4.25,1.36],[3.85,1.36],[4.56,.94],[4.56,.62],[3.80,.54],[-3.85,.54]];
+  prism(skirtOut,s>0?2.24:-2.31,s>0?2.31:-2.24,paintSmooth);            // külső szoknya, csak az alsó sáv
+  prism(skirtIn,s>0?.92:-.99,s>0?.99:-.92,paint);                       // belső szoknyaoldal, hézaggal a belső lánctalptól
+  // döntött oldallemez: kint lent (z 2,30 / y 1,07) -> bent fent (z 1,94 / y 1,43).
+  // A lánctalp felső ága és a kapaszkodók fölött mindenhol hézag marad,
+  // elöl-hátul rövidebb a tömbnél, hogy a felhajló lánctalp se vágjon bele.
+  slab([-4.28,1.43,s*1.94],[-4.05,1.07,s*2.30],
+       [4.10,1.43,s*1.94],[3.85,1.05,s*2.30],[0,.055,-s*.045],paintSmooth);
+  rod(hull,[-4.24,1.49,s*1.94],[4.06,1.49,s*1.94],.030,paint);          // döntött lemez felső pereme
+  rod(hull,[-4.03,1.12,s*2.29],[3.83,1.10,s*2.29],.028,paint);          // döntött lemez alsó pereme
+  for(let i=0;i<7;i++){const px=-3.60+i*1.20;                            // varratok a döntött lemezen
+    rod(hull,[px,1.10,s*2.31],[px,1.47,s*1.92],.012,paint);}
+  // homloklemez: az orrnál a legszélesebb, fölfelé-lefelé befelé keskenyedik,
+  // alul megemelve, hogy szabad tér maradjon alatta
+  slab([4.68,.72,s*.97],[4.68,.72,s*2.31],
+       [4.12,1.40,s*1.18],[4.12,1.40,s*2.00],[-.14,0,0],paintSmooth);
+  slab([4.36,.44,s*1.22],[4.36,.44,s*2.04],
+       [4.68,.76,s*.97],[4.68,.76,s*2.31],[-.14,0,0],paintSmooth);
+  cyl(hull,.13,1.34,paintSmooth,4.68,.76,s*1.64,'z',.13,20);           // lekerekített orrél
+  cyl(hull,.07,.88,paintSmooth,4.14,1.40,s*1.59,'z',.07,16);           // lekerekített felső él
+  // hátlemez ugyanígy fölfelé keskenyedve, a lánctalp mögött
+  slab([-4.56,.58,s*.97],[-4.56,.58,s*2.31],
+       [-4.32,1.38,s*1.18],[-4.32,1.38,s*2.00],[-.12,0,0],paintSmooth);
+  for(let i=0;i<7;i++)box(hull,.04,.44,.03,paint,-3.60+i*1.20,.76,s*2.325); // szoknyapanel-varratok
+  // tárolódobozok és szerszámok a hátsó sárvédőn, a döntött lemezen belül
+  box(hull,1.35,.28,.84,paintSmooth,-3.45,1.56,s*1.48);
+  box(hull,.95,.24,.76,paintSmooth,-2.05,1.54,s*1.50);
+  box(hull,.70,.20,.68,paintSmooth,-.95,1.52,s*1.52);
+  rod(hull,[.60,1.46,s*1.78],[3.10,1.46,s*1.78],.028,rustM);
+  box(hull,.32,.05,.26,steel,.42,1.46,s*1.78);
+  // vonókábel a szoknyán
+  rod(hull,[-3.65,.68,s*2.34],[3.35,.68,s*2.34],.022,dark);
+  // fényszóró védőkerettel a sárvédő elején, belső oldalon
+  const lamp=node(hull);lamp.pos=[4.02,1.58,s*1.22];
+  box(hull,.12,.16,.12,paint,3.96,1.47,s*1.22);
+  cyl(lamp,.11,.18,dark,0,0,0,'x',.09,16);
+  cyl(lamp,.075,.03,lampMat,.10,0,0,'x',.075,16);
+  rod(hull,[4.16,1.44,s*1.06],[4.24,1.78,s*1.06],.016,steel);
+  rod(hull,[4.16,1.44,s*1.38],[4.24,1.78,s*1.38],.016,steel);
+  rod(hull,[4.24,1.78,s*1.06],[4.24,1.78,s*1.38],.016,steel);
+  const eye=add(hull,torusGeo(.08,.028,16,8),dark,3.72,1.48,s*1.80);
+  eye.rot[1]=Math.PI/2;eye.rot[2]=-.5;
+  cyl(hull,.075,.85,rustM,-4.05,1.22,s*1.30,'x',.075,14);               // kipufogó hátul
+}
+
+// 3. Futómű: oldalanként DUPLA lánctalp, 8 futógörgő páronként,
+// elöl hajtókerék, hátul feszítőkerék. Alsó felük a szoknya alatt látszik.
+const rolls=[];
+function tangent(a,b){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),dl=Math.atan2(dy,dx),ac=Math.acos(Math.max(-1,Math.min(1,(a.r-b.r)/L)));
+  for(const t of[dl+ac,dl-ac])if(-Math.sin(t)*dx+Math.cos(t)*dy>0)return t;return dl}
+function beltLUT(cs){
+  const m=cs.length,pts=[],al=[];
+  for(let i=0;i<m;i++)al.push(tangent(cs[i],cs[(i+1)%m]));
+  const P=(i,a)=>[cs[i].x+cs[i].r*Math.cos(a),cs[i].y+cs[i].r*Math.sin(a)];
+  const push=p=>{const q=pts[pts.length-1];if(!q||Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4)pts.push(p)};
+  for(let i=0;i<m;i++){
+    const a0=al[(i+m-1)%m],a1=al[i];let d=a1-a0;while(d<-1e-6)d+=6.2832;if(d<1e-6)d=0;
+    const st=Math.max(1,Math.ceil(d/.12));
+    for(let k=0;k<=st;k++)push(P(i,a0+d*k/st));
+  }
+  const L=[];let PL=0;
+  for(let i=0;i<pts.length;i++){const p0=pts[i],p1=pts[(i+1)%pts.length];L.push({x:p0[0],y:p0[1],ang:Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),d:PL});PL+=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])}
+  return{PL,at:(dist,out)=>{
+    const t=((dist%PL)+PL)%PL;let lo=0,hi=L.length-1;
+    while(lo<hi){const mid=(lo+hi+1)>>1;if(L[mid].d<=t)lo=mid;else hi=mid-1}
+    const a=L[lo],b=L[(lo+1)%L.length],sg=(b.d>a.d?b.d-a.d:PL-a.d)||1,f=(t-a.d)/sg;
+    let da=b.ang-a.ang;if(da>Math.PI)da-=6.2832;if(da<-Math.PI)da+=6.2832;
+    out[0]=a.x+(b.x-a.x)*f;out[1]=a.y+(b.y-a.y)*f;out[2]=a.ang+da*f;return out}};
+}
+const shoeG=mergeGeo([ // lánctalpszem egy geometriaként (talp + vezetőfog + kapaszkodó)
+  {geo:boxGeo(.25,.08,.48),m:partM(0,0,0)},
+  {geo:boxGeo(.09,.13,.15),m:partM(0,.095,0)},
+  {geo:boxGeo(.07,.05,.42),m:partM(0,-.065,0)}],true),trk2=[];
+const roadGeo={},sprPaintGeo={},sprDarkGeo={},idlPaintGeo={},idlDarkGeo={};
+for(const s of[-1,1]){
+  roadGeo[s]=mergeGeo([
+    {geo:cylGeo(.33,.33,.12,26),m:partM(0,0,0,Math.PI/2)},
+    {geo:cylGeo(.29,.16,.14,26),m:partM(0,0,s*.07,s<0?-Math.PI/2:Math.PI/2)},
+    {geo:cylGeo(.11,.11,.28,14),m:partM(0,0,s*.06,Math.PI/2)}],true);
+  sprPaintGeo[s]=mergeGeo([{geo:cylGeo(.37,.37,.17,26),m:partM(0,0,0,Math.PI/2)}],true);
+  const teeth=[{geo:cylGeo(.11,.11,.28,14),m:partM(0,0,s*.05,Math.PI/2)}];
+  for(let k=0;k<13;k++){const a=k/13*6.2832;
+    teeth.push({geo:boxGeo(.10,.13,.14),m:partM(Math.cos(a)*.42,Math.sin(a)*.42,0,0,0,a)})}
+  sprDarkGeo[s]=mergeGeo(teeth,true);
+  idlPaintGeo[s]=mergeGeo([
+    {geo:cylGeo(.35,.35,.13,26),m:partM(0,0,0,Math.PI/2)},
+    {geo:torusGeo(.29,.05,26,10),m:partM(0,0,s*.07)}],true);
+  idlDarkGeo[s]=mergeGeo([{geo:cylGeo(.11,.11,.28,14),m:partM(0,0,s*.04,Math.PI/2)}],true);
+}
+let toff=0;const _tp=[0,0,0];
+for(const s of[-1,1]){
+  const xs=[-3.57,-2.55,-1.53,-.51,.51,1.53,2.55,3.57];
+  for(const beltZ of[s*1.32,s*1.90]){                                    // dupla lánctalp, hézaggal a szoknyákhoz és egymáshoz
+    xs.forEach(x=>{
+      const g=node(hull);g.pos=[x,.40,beltZ*WIDE];
+      add(g,roadGeo[s],paintSmooth).scale=[1,1,WIDE];
+      rolls.push({g,r:.33});
+    });
+    {const g=node(hull);g.pos=[3.92,.64,beltZ*WIDE];                     // hajtókerék elöl
+     add(g,sprPaintGeo[s],paintSmooth).scale=[1,1,WIDE];
+     add(g,sprDarkGeo[s],dark).scale=[1,1,WIDE];
+     rolls.push({g,r:.42});}
+    {const g=node(hull);g.pos=[-3.96,.60,beltZ*WIDE];                    // feszítőkerék hátul
+     add(g,idlPaintGeo[s],paintSmooth).scale=[1,1,WIDE];
+     add(g,idlDarkGeo[s],dark).scale=[1,1,WIDE];
+     rolls.push({g,r:.35});}
+    const B=beltLUT([...xs.map(x=>({x,y:.40,r:.39})),
+      {x:3.92,y:.64,r:.46},{x:-3.96,y:.60,r:.43}]);
+    const N=Math.round(B.PL/.27);
+    trk2.push(makeBelt(B,N,beltZ*WIDE));
+  }
+}
+/* Lánctalp összevonva: a négy dupla lánctalp szemenként külön csomópont
+   helyett övenként egy geometria, a szemek csúcsai mozgáskor frissülnek
+   a pufferben (ugyanaz a forma és animáció, ~270 draw call helyett 4,
+   felbontás-csökkentés nélkül). */
+function makeBelt(B,N,z){
+  const sv=shoeG.count,posArr=new Float32Array(N*sv*3),normArr=new Float32Array(N*sv*3),uvArr=new Float32Array(N*sv*2);
+  for(let i=0;i<N;i++)uvArr.set(shoeG._uv,i*sv*2);
+  const belt={B,N,z,posArr,normArr,geo:null,node:null};
+  fillBelt(belt);
+  belt.geo=uploadGeo(posArr,normArr,uvArr);belt.geo.ext=5.2;
+  belt.node=add(hull,belt.geo,trk);
+  return belt;
+}
+function fillBelt(t){
+  const sv=shoeG.count,sp=shoeG._pos,sn=shoeG._norm;
+  for(let i=0;i<t.N;i++){
+    t.B.at(i*t.B.PL/t.N+toff,_tp);
+    const px=_tp[0],py=_tp[1],cs=Math.cos(_tp[2]),sn2=Math.sin(_tp[2]),o=i*sv*3;
+    for(let v=0;v<sv;v++){
+      const vx=sp[v*3],vy=sp[v*3+1];
+      t.posArr[o+v*3]=px+vx*cs-vy*sn2;
+      t.posArr[o+v*3+1]=py+vx*sn2+vy*cs;
+      t.posArr[o+v*3+2]=t.z+sp[v*3+2]*WIDE;
+      const nx=sn[v*3],ny=sn[v*3+1];
+      t.normArr[o+v*3]=nx*cs-ny*sn2;
+      t.normArr[o+v*3+1]=nx*sn2+ny*cs;
+      t.normArr[o+v*3+2]=sn[v*3+2];
+    }
+  }
+}
+function tracks(){for(const t of trk2){
+  fillBelt(t);
+  gl.bindBuffer(gl.ARRAY_BUFFER,t.geo.p.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,t.posArr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,t.geo.n.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,t.normArr);
+}}
+tracks();
+
+// 4. Felső felépítmény: a testtel egybeépített, széles, lapos tetejű,
+// öntött forma. Oldalai befelé dőlnek, eleje ívelten fut a lövegpajzs
+// köré, hátul motorrácsok a tetőben. Ez NEM torony, nem fordul.
+{
+  const ring=(x,base,mid,roof,bot,top)=>[
+    [x,bot,0],[x,bot,base],[x,(bot+top)/2,mid],[x,top-.07,roof],
+    [x,top,roof*.90],[x,top,0],[x,top,-roof*.90],[x,top-.07,-roof],
+    [x,(bot+top)/2,-mid],[x,bot,-base]];
+  const rings=[
+    ring(-3.75,1.10,.98,.78,1.34,1.98),
+    ring(-3.45,1.58,1.34,1.02,1.28,2.28),
+    ring(-2.95,1.76,1.48,1.10,1.26,2.36),
+    ring(-.75,1.78,1.48,1.10,1.26,2.38),
+    ring(.75,1.78,1.47,1.09,1.26,2.37),
+    ring(1.35,1.68,1.38,1.02,1.28,2.32),
+    ring(1.72,1.50,1.22,.90,1.34,2.20),
+    ring(2.02,1.24,1.00,.72,1.44,2.04)
+  ];
+  add(hull,loftGeo(rings,false),paint);
+  for(const[rg,dir]of[[rings[0],-1],[rings[rings.length-1],1]]){
+    const pos=[],norm=[],uvs=[];let cy=0;for(const p of rg)cy+=p[1]/rg.length;
+    const ctr=[rg[0][0],cy,0];
+    for(let i=0;i<rg.length;i++){
+      const a=rg[i],b=rg[(i+1)%rg.length];
+      for(const v of(dir>0?[ctr,b,a]:[ctr,a,b])){
+        pos.push(v[0],v[1],v[2]);norm.push(dir,0,0);uvs.push(v[2]*.25,v[1]*.25)}
+    }
+    add(hull,rawGeo(pos,norm,uvs),paint);
+  }
+  // Tető: két nagy kupola (az egyiken géppuskagyűrű), elülső búvónyílások,
+  // periszkópok, hátul motorrácsok, antennák.
+  const cupola=(hx,hz,hr)=>{
+    cyl(hull,hr,.14,paintSmooth,hx,2.44,hz,'y',hr*.90,28);
+    const lid=add(hull,sphereGeo(hr*.92,24,12),paintSmooth,hx,2.50,hz);lid.scale=[1,.30,1];
+    box(hull,.10,.06,.20,paint,hx-hr-.03,2.46,hz);
+    rod(hull,[hx-.15,2.60,hz],[hx,2.65,hz],.018,steel);
+    rod(hull,[hx,2.65,hz],[hx+.15,2.60,hz],.018,steel);
+  };
+  cupola(-1.00,.56,.40);cupola(-.20,-.58,.36);cupola(.90,.50,.28);cupola(.76,-.50,.24);
+  { // .50-es géppuska gyűrűs állványa a bal kupola körül (WoT jellegzetesség)
+    const ringM=add(hull,torusGeo(.48,.026,36,8),dark,-1.00,2.76,.56);ringM.rot[0]=Math.PI/2;
+    for(let i=0;i<4;i++){const a=i/4*6.2832+.78;
+      rod(hull,[-1.00+Math.cos(a)*.40,2.50,.56+Math.sin(a)*.40],
+               [-1.00+Math.cos(a)*.48,2.76,.56+Math.sin(a)*.48],.020,dark)}
+    const mg=node(hull);mg.pos=[-1.46,2.84,.56];mg.rot[2]=.10;
+    box(mg,.62,.16,.15,dark,0,0,0);
+    cyl(mg,.032,.80,dark,-.68,.03,0,'x',.028,10);
+    cyl(mg,.05,.16,dark,-.36,.03,0,'x',.05,12);
+    box(mg,.20,.10,.05,dark,.38,.02,.10);box(mg,.20,.10,.05,dark,.38,.02,-.10);
+    box(mg,.34,.22,.12,paintSmooth,.02,-.16,.20);
+  }
+  for(const s of[-1,1]){
+    const pg=box(hull,.30,.13,.24,paintSmooth,1.30,2.34,s*.48);pg.rot[2]=-.22;
+    box(hull,.05,.09,.16,lampMat,1.44,2.30,s*.48);
+    // amerikai csillag a felépítmény elején oldalt
+    const star=add(hull,planeGeo(.52,.52),Mat('#ffffff',0,.6,starTex()),0,0,0,decalList);
+    star.shadow=false;orientFace(star,[.85,1.82,s*1.50*WIDE],[0,.45,s]);
+    // kapaszkodó, emelőszemek, lőrésdugó az oldalfalon
+    rod(hull,[-2.20,1.78,s*1.50],[-2.20,1.90,s*1.60],.022,steel);
+    rod(hull,[-2.20,1.90,s*1.60],[.30,1.90,s*1.60],.022,steel);
+    rod(hull,[.30,1.90,s*1.60],[.30,1.78,s*1.50],.022,steel);
+    for(const ex of[1.05,-2.55]){
+      const eye=add(hull,torusGeo(.07,.025,16,8),dark,ex,2.12,s*1.27);
+      eye.rot[1]=Math.PI/2;eye.rot[0]=-s*.50;
+    }
+    const port=cyl(hull,.085,.08,paintSmooth,1.30,1.92,s*1.38,'z',.085,14);
+    port.rot[0]=s*(Math.PI/2-.55);
+    // motorrács a tető hátulján
+    box(hull,1.00,.045,.84,dark,-2.95,2.38,s*.52);
+    for(let i=0;i<6;i++)box(hull,.90,.03,.07,paintSmooth,-2.95,2.41,s*.52-.33+i*.13);
+    rod(hull,[-2.72,2.34,s*.92],[-2.82,3.72,s*.97],.011,dark);          // antenna
+  }
+  const vent=add(hull,sphereGeo(.20,20,14),paintSmooth,-1.62,2.40,-.48);vent.scale=[1,.5,1];
+  const rearDoor=box(hull,.07,.78,.85,paintSmooth,-3.72,1.72,.24);rearDoor.rot[2]=-.12;
+  const dh=add(hull,torusGeo(.09,.024,16,8),steel,-3.78,1.78,.52);dh.rot[1]=Math.PI/2;
+}
+
+// 5. Löveg: 155 mm AT Gun T7. Csak a lövegpajzs és a cső tér ki
+// oldalra -10°/+11°-ot és emelkedik -5°/+20°-ot, a test és a
+// felépítmény rögzített. Óriási dob lövegpajzs, vastag cső,
+// nagy csőszájfék üreges torkolattal.
+const gunYaw=node(hull);gunYaw.pos=[1.85,1.76,0];
+const elev=node(gunYaw);
+{
+  const mant=add(elev,latheGeo([[0,-.46],[.60,-.46],[.74,-.14],[.78,.22],[.72,.54],[.56,.72],[.36,.80],[0,.80]],44),paint);
+  mant.rot[2]=-Math.PI/2;
+  const collar=add(elev,torusGeo(.43,.08,36,12),paint,.68,0,0);collar.rot[1]=Math.PI/2;
+  for(let i=0;i<10;i++){const a=i/10*6.2832+.31;
+    cyl(elev,.036,.08,steel,.70,Math.cos(a)*.54,Math.sin(a)*.54,'x',.036,8);}
+  const sight=cyl(elev,.055,.10,dark,.68,.30,.27,'x',.055,12);           // irányzék nyílása
+}
+const bar=node(elev);
+{
+  const pr=[[0,.30],[.22,.30],[.205,.95],[.180,2.10],[.152,3.30],[.132,4.35],[.126,4.62],[0,4.62]];
+  add(bar,latheGeo(pr,44),paintSmooth).rot[2]=-Math.PI/2;
+  cyl(bar,.26,.85,paintSmooth,.92,0,0,'x',.22,28);                      // csővastagodás
+  // nagy csőszájfék oldalsó nyílásokkal
+  cyl(bar,.205,.68,paintSmooth,4.82,0,0,'x',.205,32);
+  const lip=add(bar,torusGeo(.175,.050,36,12),paintSmooth,5.14,0,0);lip.rot[1]=Math.PI/2;
+  for(const px of[4.66,4.94])for(const s of[-1,1]){
+    const hole=cyl(bar,.085,.10,bore,px,0,s*.185,'z',.085,16);hole.shadow=false;
+  }
+  const boreDisc=cyl(bar,.088,.04,bore,5.15,0,0,'x',.088,24);boreDisc.shadow=false; // üreges torkolat
+}
+const flash=node(bar);flash.pos=[5.30,0,0];flash.vis=false;
+const flMat=Mat('#ffc55a',0,1,null,{unlit:1,alpha:.94,additive:1,fog:0});
+add(flash,cylGeo(.85,0,3.8,16,true),flMat,2.0,0,0,addList).rot[2]=-Math.PI/2;
+add(flash,sphereGeo(.56,16,12),flMat,.5,0,0,addList);
+for(const s of[-1,1])add(flash,cylGeo(.54,0,1.8,14,true),flMat,.12,0,s*1.05,addList).rot[0]=s*Math.PI/2;
+flash.ch.forEach(c=>c.shadow=false);
+
+
+/* ---- Összevonás, mint a jóváhagyott modellben: a löveg merev részei
+   és a statikus testrészek anyag szerint egy-egy draw call-lá. Mozgó
+   részek (lövegpivot, görgők, lánctalpövek, matricák) külön maradnak.
+   A WIDE szélesítés itt kerül a testgeometria z koordinátáira, a löveg
+   kör keresztmetszete változatlan. ---- */
+{
+  const store=COLLECT;
+  const mergeChildren=parent=>{
+    const kids=parent.ch.filter(c=>c.geo&&store.opaque.includes(c));
+    if(kids.length<2)return;
+    const groups=[];
+    for(const c of kids){
+      let g=groups.find(g=>g.material===c.material&&g.shadow===c.shadow);
+      if(!g){g={material:c.material,shadow:c.shadow,parts:[]};groups.push(g)}
+      g.parts.push({geo:c.geo,m:c.matOv?new Float32Array(c.matOv)
+        :partM(c.pos[0],c.pos[1],c.pos[2],c.rot[0],c.rot[1],c.rot[2],c.scale[0],c.scale[1],c.scale[2])});
+    }
+    const kidSet=new Set(kids);
+    parent.ch=parent.ch.filter(c=>!kidSet.has(c));
+    store.opaque=store.opaque.filter(n=>!kidSet.has(n));
+    for(const g of groups)add(parent,mergeGeo(g.parts),g.material).shadow=g.shadow;
+  };
+  mergeChildren(elev);mergeChildren(bar);
+  const dyn=new Set([gunYaw,...rolls.map(r=>r.g),...trk2.map(t=>t.node),...store.decal]);
+  const groups=[],collected=new Set();
+  const collect=(n,parentM)=>{
+    if(dyn.has(n))return true;
+    const local=n.matOv?new Float32Array(n.matOv):partM(n.pos[0],n.pos[1],n.pos[2],n.rot[0],n.rot[1],n.rot[2],n.scale[0],n.scale[1],n.scale[2]);
+    const m=parentM?M4.mul(new Float32Array(16),parentM,local):local;
+    let kept=false;
+    if(n.geo&&store.opaque.includes(n)){
+      collected.add(n);
+      let g=groups.find(g=>g.material===n.material&&g.shadow===n.shadow);
+      if(!g){g={material:n.material,shadow:n.shadow,parts:[]};groups.push(g)}
+      g.parts.push({geo:n.geo,m:M4.mul(new Float32Array(16),partM(0,0,0,0,0,0,1,1,WIDE),m)});
+    }
+    for(const c of n.ch)if(collect(c,m))kept=true;
+    return kept;
+  };
+  const keptFlags=hull.ch.map(c=>collect(c,null));
+  store.opaque=store.opaque.filter(n=>!collected.has(n));
+  hull.ch=hull.ch.filter((c,i)=>keptFlags[i]);
+  for(const g of groups)add(hull,mergeGeo(g.parts),g.material).shadow=g.shadow;
+}
+return {roots:[tank],tur:gunYaw,elev,bars:[bar],flashes:[flash],rolls,track:{advance:d=>{toff-=d;tracks()}}};
+}
+
 /* ===== Modellregiszter =====
    Új modell hozzáadása később, ebben az egyetlen HTML fájlban:
    1. illeszd be az új modell építőfüggvényét ebbe a modellszakaszba,
@@ -3830,6 +4382,7 @@ registerModel('jagdpanzer',build_jagdpanzer);
 registerModel('is7',build_is7);
 registerModel('isu152',build_isu152);
 registerModel('jagdtiger',build_jagdtiger);
+registerModel('t95',build_t95);
 </script>
 <script>
 "use strict";
@@ -3870,7 +4423,9 @@ const CARD_DEFS=[
  {id:"isu152",paint:"soviet",ammoRack:1.05,casemate:true,gunTraverse:8,name:"ISU-152",full:"ISU-152 - 152 mm BL-10",kind:"tank",cost:7,hp:1250,dmg:750,pen:260,shell:"AP",caliber:152,armor:[90,90,60],turretArmor:[90,75,60],hullSlope:25,lowerFront:[90,35],trackArmor:30,reload:16.87,range:25.6,speed:2.8,speedKmh:43,gunDep:-6,gunElev:18,radius:2.55,height:2.7,recoil:.72,traverse:.55,
   role:"Páncélvadász",trait:"1250 HP, alacsony és hosszú felső felépítmény, tornya nincs. Felső felépítménye elöl 90 mm, oldalt 75 mm, hátul 60 mm; teste elöl 90 mm, oldalt 90 mm, hátul 60 mm. A 152 mm-es BL-10 átlagsebzése 750 (plusz-mínusz 25 százalék, vagyis 563-938), átütése 260 mm, újratöltése 16,87 másodperc, ágyúkitérítése -6/+18 fok, WoT végsebessége 43 km/h. A löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, a nagy űrméret viszont oldalról és hátulról pusztító, és a lőszerrekeszt is könnyebben berobbantja."},
  {id:"jagdtiger",paint:"german",ammoRack:.95,casemate:true,gunTraverse:10,name:"Jagdtiger",full:"Jagdtiger - 128 mm Pak 44",kind:"tank",cost:8,hp:2000,dmg:560,pen:276,shell:"AP",caliber:128,armor:[250,80,80],turretArmor:[250,80,80],trackArmor:40,reload:10.93,range:27.2,speed:2.65,speedKmh:38,gunDep:-7.5,gunElev:15,radius:2.7,height:3.4,recoil:.62,traverse:.55,
-  role:"Páncélvadász",trait:"2000 HP, magas, befelé dőlő oldalú felső felépítmény, tornya nincs. Felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm; teste elöl 250 mm, oldalt 80 mm, hátul 80 mm. A 128 mm-es Pak 44 átlagsebzése 560 (plusz-mínusz 25 százalék, vagyis 420-700), átütése 276 mm, újratöltése 10,93 másodperc, ágyúkitérítése -7,5/+15 fok, WoT végsebessége 38 km/h. A löveg csak plusz-mínusz 10 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, szemből viszont rendkívül kemény, oldalról és hátulról pedig sebezhető."}
+  role:"Páncélvadász",trait:"2000 HP, magas, befelé dőlő oldalú felső felépítmény, tornya nincs. Felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm; teste elöl 250 mm, oldalt 80 mm, hátul 80 mm. A 128 mm-es Pak 44 átlagsebzése 560 (plusz-mínusz 25 százalék, vagyis 420-700), átütése 276 mm, újratöltése 10,93 másodperc, ágyúkitérítése -7,5/+15 fok, WoT végsebessége 38 km/h. A löveg csak plusz-mínusz 10 fokot fordul oldalra, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál, szemből viszont rendkívül kemény, oldalról és hátulról pedig sebezhető."},
+ {id:"t95",paint:"american",ammoRack:.95,casemate:true,gunTraverse:[-10,11],name:"T95",full:"T95 - 155 mm AT Gun T7",kind:"tank",cost:8,hp:1800,dmg:750,pen:276,shell:"AP",caliber:155,armor:[305,152,51],turretArmor:[305,152,51],trackArmor:40,reload:19,range:24,speed:1.95,speedKmh:20,gunDep:-5,gunElev:20,radius:2.8,height:2.9,recoil:.75,traverse:.45,groundClearance:.09,
+  role:"Szupernehéz páncélvadász",trait:"1800 HP, széles, lapos felső felépítmény és oldalanként dupla lánctalp, tornya nincs. Felső felépítménye és teste elöl 305 mm, oldalt 152 mm, hátul 51 mm, ezért szemből szinte semmi nem üti át, hátulról viszont nagyon sebezhető. A 155 mm-es AT Gun T7 átlagsebzése 750 (plusz-mínusz 25 százalék, vagyis 563-938), átütése 276 mm, újratöltése 19 másodperc, ágyúkitérítése -5/+20 fok, WoT végsebessége csak 20 km/h, ezért lassú, védekező egység. A löveg oldalra csak -10/+11 fokot fordul, azon túl az egész test fordul a cél felé, ezért oldalról meglepve lassan reagál."}
 ];
 /* Kártyák normalizálása alapértékekkel és ellenőrzéssel: hiányzó modell
    vagy ismétlődő id esetén a hibás kártya kimarad, a játék a többivel fut. */
@@ -3905,13 +4460,13 @@ const FEATURES={
 };
 /* Űrméret kiírása mindig mm-ben: Maus, Flakzwilling, Flak 40 és Jagdtiger: 128 mm,
    Flak 41, Tiger I és Tiger II: 88 mm, KV-2: 152 mm, Object 279 (e): 122 mm,
-   Jagdpanzer E 100: 170 mm, IS-7: 130 mm, ISU-152: 152 mm */
+   Jagdpanzer E 100: 170 mm, IS-7: 130 mm, ISU-152: 152 mm, T95: 155 mm */
 const caliberText=c=>c.caliber+' mm';
-const LANES=[-25.5,0,25.5],GROUND_Y=.25,TOWER_X=78,DEPLOY_BACK=72,DEPLOY_FRONT=19; /* három sáv, 200 hosszú és 87 széles pálya (50 százalékkal szélesebb a korábbinál), tornyok a két végén */
-const MAP_LEN=200,MAP_WID=87,RIVER_HALF=5.8,BRIDGE_HALF=3.4; /* folyózóna és híd-folyosó félszélessége: tank csak hídon kelhet át */
+const LANES=[-38.25,0,38.25],GROUND_Y=.25,TOWER_X=117,DEPLOY_BACK=108,DEPLOY_FRONT=28.5; /* három sáv, 300 hosszú és 130,5 széles pálya (50 százalékkal hosszabb és szélesebb), tornyok a két végén */
+const MAP_LEN=300,MAP_WID=130.5,RIVER_HALF=5.8,BRIDGE_HALF=5.1; /* folyózóna és híd-folyosó félszélessége: tank csak hídon kelhet át */
 const MATCH_TIME=1800; /* 30 perces időkorlát */
 const MAX_FLAK_PER_PLAYER=4; /* védelmi lövegből (kind:'flak') játékosonként legfeljebb ennyi lehet egyszerre lent, botnál is */
-const MANA_RATE=.45; /* mana/mp alapból: a korábbi .60 helyett 25 százalékkal lassabb, így nem lehet spammelni, amíg a tankok újratöltenek */
+const MANA_RATE=.36,MANA_MAX=20; /* mana/mp alapból: a korábbi .45 helyett 20 százalékkal lassabb, a maximum 20, a kártyaárak változatlanok */
 const DIFFS=[{mana:.82,think:[1.6,2.6]},{mana:1,think:[1.1,1.9]},{mana:1.18,think:[.75,1.3]}];
 const DIFF_NAMES=['Könnyű','Normál','Nehéz'];
 const MAP_NAMES={mezo:'Mező',havas:'Havas',sivatag:'Sivatag',vulkani:'Vulkáni'};
@@ -3930,9 +4485,9 @@ function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+
 const smooth01=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 function surfaceY(x,z){
   let laneDist=1e9;for(const lz of LANES)laneDist=Math.min(laneDist,Math.abs(z-lz));
-  let y=.03+.03*(1-smooth01(5.8,7.4,laneDist)); /* fű -> sáv */
+  let y=.03+.03*(1-smooth01(8.7,11.1,laneDist)); /* fű -> sáv */
   const bridge=.06+.18*(1-smooth01(5.35,10.8,Math.abs(x))); /* feljáró -> hídpalló */
-  y=Math.max(y,bridge*(1-smooth01(5.7,6.3,laneDist)));
+  y=Math.max(y,bridge*(1-smooth01(8.55,9.45,laneDist)));
   return y;
 }
 function groundPose(x,z,heading,radius,clearance){
@@ -3972,7 +4527,7 @@ function deployZoneTex(){
   for(let i=0;i<10;i++){if(i%2)continue;g.fillStyle='rgba(255,255,220,.07)';g.fillRect(i*W/10,0,W/10,H)}
   /* A három sáv folytatása a zónán belül, homokos-olív színnel */
   for(const lz of LANES){
-    const y=(lz+42)/84*H,h=13/84*H;
+    const y=(lz+63)/126*H,h=19.5/126*H;
     const lg=g.createLinearGradient(0,y-h/2,0,y+h/2);
     lg.addColorStop(0,'rgba(168,152,92,0)');lg.addColorStop(.18,'#9c8a52');
     lg.addColorStop(.82,'#a8945c');lg.addColorStop(1,'rgba(168,152,92,0)');
@@ -4019,9 +4574,9 @@ function deployZoneTex(){
 }
 function buildArena(){
   collectInto(arena,()=>{
-    skyNode=add(null,sphereGeo(340,24,14),Mat('#ffffff',0,1,skyTex(),{unlit:1,fog:0}));
+    skyNode=add(null,sphereGeo(510,24,14),Mat('#ffffff',0,1,skyTex(),{unlit:1,fog:0}));
     skyNode.shadow=false;arena.opaque.pop();
-    const ground=add(null,planeGeo(560,380,52),grassMat,0,-.4,0);
+    const ground=add(null,planeGeo(840,570,78),grassMat,0,-.4,0);
     ground.rot[0]=-Math.PI/2;ground.shadow=false;
     /* Nagyobb lebegő aréna-platform Minion Masters mintára. A platform
        doboz teteje 28 cm-rel a hó/fű síkja alatt van, a peremét külön
@@ -4031,34 +4586,34 @@ function buildArena(){
     box(null,MAP_LEN,.9,MAP_WID,stoneDark,0,-.45,0);
     for(const sz of[-1,1])box(null,MAP_LEN,.62,.7,stoneDark,0,-.07,sz*(MAP_WID/2-.35));
     for(const sx of[-1,1])box(null,.7,.62,MAP_WID,stoneDark,sx*(MAP_LEN/2-.35),-.07,0);
-    const top=add(null,planeGeo(MAP_LEN,MAP_WID,30),grassMat,0,GROUND_Y+.03,0);top.rot[0]=-Math.PI/2;top.shadow=false;
-    const under=add(null,cylGeo(5,34,11,7),rockMat,0,-6.2,0);under.scale=[2.7,1,1.25];under.shadow=false;
+    const top=add(null,planeGeo(MAP_LEN,MAP_WID,45),grassMat,0,GROUND_Y+.03,0);top.rot[0]=-Math.PI/2;top.shadow=false;
+    const under=add(null,cylGeo(5,34,11,7),rockMat,0,-6.2,0);under.scale=[4.05,1,1.875];under.shadow=false;
     for(const sx of[-1,1])for(const sz of[-1,1]){
-      const rock=add(null,icoGeo(rand(2,3.4)),rockMat,sx*rand(64,94),rand(-5.5,-3),sz*rand(24,38));
+      const rock=add(null,icoGeo(rand(2,3.4)),rockMat,sx*rand(96,141),rand(-5.5,-3),sz*rand(36,57));
       rock.scale=[1,rand(1.2,1.8),1];rock.shadow=false;
     }
     /* Sávok */
     for(const lz of LANES){
-      const lane=add(null,planeGeo(186,13,34),dirtMat,0,GROUND_Y+.09,lz);lane.rot[0]=-Math.PI/2;lane.shadow=false;
+      const lane=add(null,planeGeo(279,19.5,51),dirtMat,0,GROUND_Y+.09,lz);lane.rot[0]=-Math.PI/2;lane.shadow=false;
     }
     /* Folyó: a vízszint a sáv síkja felett, de jóval a hídpalló teteje
        (GROUND_Y+.24) alatt van, így a víz a hidak alatt folyik el, a
        palló mélységben takarja. A po csak units-eltolás (lásd drawNode),
        nem húzza a vizet a híd elé. */
     riverMat=Mat('#2a6b80',.1,.25,noiseTex('#2a6b80',2600,.16,true),{alpha:.94,po:-8});
-    const river=add(null,planeGeo(7,MAP_WID,4),riverMat,0,GROUND_Y+.10,0);river.rot[0]=-Math.PI/2;river.shadow=false;
+    const river=add(null,planeGeo(7,MAP_WID,6),riverMat,0,GROUND_Y+.10,0);river.rot[0]=-Math.PI/2;river.shadow=false;
     for(const sx of[-1,1])box(null,.8,.36,MAP_WID,stoneMat,sx*3.9,GROUND_Y+.1,0);
     /* Három széles híd, hogy a tankok egymás mellett is elférjenek */
     for(let li=0;li<LANES.length;li++){
       const lz=LANES[li],br=node(null);br.pos=[0,GROUND_Y,lz];
-      for(let i=0;i<12;i++)box(br,.86,.16,12,i%2?woodMat:woodDark,-4.85+i*.88,.16,0);
+      for(let i=0;i<12;i++)box(br,.86,.16,18,i%2?woodMat:woodDark,-4.85+i*.88,.16,0);
       for(const sz of[-1,1]){
-        box(br,10.6,.14,.16,woodDark,0,.95,sz*5.7);
-        for(let i=0;i<7;i++)box(br,.16,.95,.16,woodDark,-4.8+i*1.6,.5,sz*5.7);
+        box(br,10.6,.14,.16,woodDark,0,.95,sz*8.55);
+        for(let i=0;i<7;i++)box(br,.16,.95,.16,woodDark,-4.8+i*1.6,.5,sz*8.55);
       }
-      cyl(br,.05,3.6,woodDark,0,1.8,6.4);
+      cyl(br,.05,3.6,woodDark,0,1.8,9.6);
       const flagMat=Mat('#9ca3af',0,.8);
-      const flag=add(br,planeGeo(1.6,.9),flagMat,.82,3.15,6.4);flag.shadow=false;
+      const flag=add(br,planeGeo(1.6,.9),flagMat,.82,3.15,9.6);flag.shadow=false;
       bridgeFlags.push({mat:flagMat,flag});
     }
     /* Lerakási zóna: széles, a hídhoz közelebb ér (19 m-re a középponttól).
@@ -4072,14 +4627,14 @@ function buildArena(){
        (z-fighting), amikor a zóna megjelent. A nagyobb síktávolság, az
        erősebb polygonOffset (po:-24) és a lenti rajzolási sorrend együtt
        szünteti meg, a lánctalpak aljába így sem vág bele érdemben. */
-    deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,84),
+    deployZone=add(null,planeGeo(DEPLOY_BACK-DEPLOY_FRONT,126),
       Mat('#ffffff',0,1,deployZoneTex(),{alpha:1,unlit:0,fog:1,po:-24}),
       -(DEPLOY_BACK+DEPLOY_FRONT)/2,GROUND_Y+.135,0);
     deployZone.rot[0]=-Math.PI/2;deployZone.shadow=false;deployZone.vis=false;
     /* Fák és sziklák a széleken */
-    const treeSpots=[[-92,-38.5],[-61,-39.3],[-31,-38.5],[7,-39.3],[41,-38.5],[92,-39],
-                     [-92,39],[-60,38.5],[-28,39.3],[11,38.5],[44,39.3],[92,38.5],[-94,0],[94,0],
-                     [-48,-12.7],[51,-12.7],[-51,12.7],[48,12.7]];
+    const treeSpots=[[-138,-57.75],[-91.5,-58.95],[-46.5,-57.75],[10.5,-58.95],[61.5,-57.75],[138,-58.5],
+                     [-138,58.5],[-90,57.75],[-42,58.95],[16.5,57.75],[66,58.95],[138,57.75],[-141,0],[141,0],
+                     [-72,-19.05],[76.5,-19.05],[-76.5,19.05],[72,19.05]];
     for(const[tx,tz]of treeSpots){
       const t=node(null);t.pos=[tx,GROUND_Y,tz];const sc=rand(.95,1.45);t.scale=[sc,sc,sc];
       cyl(t,.16,1.3,trunkMat,0,.65,0);
@@ -4088,12 +4643,12 @@ function buildArena(){
     }
     for(let i=0;i<24;i++){
       const sx=Math.random()<.5?-1:1;
-      const r=add(null,icoGeo(rand(.4,.95)),rockMat,sx*rand(10,94),GROUND_Y+.15,(Math.random()<.5?-1:1)*rand(36,41));
+      const r=add(null,icoGeo(rand(.4,.95)),rockMat,sx*rand(15,141),GROUND_Y+.15,(Math.random()<.5?-1:1)*rand(54,61.5));
       r.scale=[1,rand(.55,.85),1];
     }
     /* Csapat térfél jelölő kövek a folyónál */
     for(const sx of[-1,1])for(let i=0;i<7;i++)
-      box(null,.55,.55,.55,sx<0?bannerBlue:bannerRed,sx*3.9,GROUND_Y+.38,-36+i*12);
+      box(null,.55,.55,.55,sx<0?bannerBlue:bannerRed,sx*3.9,GROUND_Y+.38,-54+i*18);
   });
   sortOpaque(arena);
   /* A lerakási zóna mindig a talajrétegek (fű, sávok) után rajzolódik,
@@ -4281,6 +4836,12 @@ const PAINT_SCHEMES={
     {name:'Barna-zöld álca',color:'#ffffff',tex:()=>camo,w:2},
     {name:'Téli fehér',color:'#d9d6cc',w:1},
     {name:'Téli álca',color:'#ffffff',tex:()=>camoWinter,w:1}],
+  american:[
+    {name:'Olívzöld',color:'#474b31',w:3},
+    {name:'Zöld álca',color:'#ffffff',tex:()=>camoGreen,w:2},
+    {name:'Háromszínű álca',color:'#ffffff',tex:()=>camo,w:2},
+    {name:'Sivatagi',color:'#c2a878',w:1},
+    {name:'Téli fehér',color:'#d9d6cc',w:1}],
   flak:[
     {name:'Tábori szürke',color:'#53595b',w:2},
     {name:'Dunkelgelb',color:'#a58d55',w:3},
@@ -4310,7 +4871,7 @@ const MAP_PAINT_SCHEMES={
     {name:'Páncélszürke',color:'#3f4648',w:2},
     {name:'Tábori szürke',color:'#53595b',w:2}]
 };
-const PAINT_HEXES=new Set(['#3f4648','#41464a','#4f5b3c','#53595b']);
+const PAINT_HEXES=new Set(['#3f4648','#41464a','#474b31','#4f5b3c','#53595b']);
 function rgbToHex(c){return '#'+c.map(v=>('0'+Math.round(v*255).toString(16)).slice(-2)).join('')}
 function applyPaint(store,cardId){
   const card=CARD_BY_ID[cardId];
@@ -4346,7 +4907,7 @@ function makeStructure(owner,x,z,lane,hp){
   structureViews.push(view.store);
   return{owner,team:owner.team,kind:'flakturm',x,z,lane,hp,maxHp:hp,
     dmg:320,barrels:2,barrelsLoaded:2,readyBarrels:[0,1],reloadingBarrels:[],splitReload:false,pen:240,shell:'AP',caliber:128,armor:[180,180,180],turretArmor:[180,180,180],
-    reload:14,range:72,radius:6.2,height:15, /* lőtáv kb. fél pálya, a hídtól fedi a saját térfelet */cooldown:2.5,burstTimer:0,lastTarget:null,
+    reload:14,range:108,radius:6.2,height:15, /* lőtáv kb. fél pálya, a hídtól fedi a saját térfelet */cooldown:2.5,burstTimer:0,lastTarget:null,
     dead:false,heading:owner.team===0?0:Math.PI,turret:view.turret,flag:view.flag,bars:view.bars,view,
     shotT:9,shotTs:[9,9],name:owner.short.replace(' Bot','')+' Flakturm',tag:null,speed:0};
 }
@@ -4496,7 +5057,7 @@ function placementBlocked(cardId,x,z){
 /* Botnak szabad hely keresése a kívánt pont körül, hogy ő se rakjon
    egységet pontosan egy másikra, de ne is ragadjon be. */
 function findFreeSpot(owner,cardId,x,z){
-  const clampSpot=(px,pz)=>[owner.team===0?clamp(px,-DEPLOY_BACK,-DEPLOY_FRONT):clamp(px,DEPLOY_FRONT,DEPLOY_BACK),clamp(pz,-40.5,40.5)];
+  const clampSpot=(px,pz)=>[owner.team===0?clamp(px,-DEPLOY_BACK,-DEPLOY_FRONT):clamp(px,DEPLOY_FRONT,DEPLOY_BACK),clamp(pz,-60.75,60.75)];
   let[fx,fz]=clampSpot(x,z);
   if(!placementBlocked(cardId,fx,fz))return[fx,fz];
   for(let i=0;i<28;i++){
@@ -4513,7 +5074,7 @@ function findFreeSpot(owner,cardId,x,z){
    az előre-hátra helyzet marad meg, és a zóna oldalélére kerül.
    Sarokra kattintva a legközelebbi sarokpontra kerül. */
 function clampToDeployZone(x,z){
-  return[clamp(x,-DEPLOY_BACK,-DEPLOY_FRONT),clamp(z,-40.5,40.5)];
+  return[clamp(x,-DEPLOY_BACK,-DEPLOY_FRONT),clamp(z,-60.75,60.75)];
 }
 /* Ha a befogott pont foglalt, a hozzá legközelebbi szabad helyet
    keressük a zónán belül, a kattintás vonalát előnyben részesítve:
@@ -4522,8 +5083,8 @@ function clampToDeployZone(x,z){
 function nearestFreeDeploySpot(cardId,rawX,rawZ){
   const[cx,cz]=clampToDeployZone(rawX,rawZ);
   if(!placementBlocked(cardId,cx,cz))return[cx,cz];
-  const keepZ=(rawX<-DEPLOY_BACK||rawX>-DEPLOY_FRONT)&&Math.abs(rawZ)<=40.5;
-  const keepX=Math.abs(rawZ)>40.5&&rawX>=-DEPLOY_BACK&&rawX<=-DEPLOY_FRONT;
+  const keepZ=(rawX<-DEPLOY_BACK||rawX>-DEPLOY_FRONT)&&Math.abs(rawZ)<=60.75;
+  const keepX=Math.abs(rawZ)>60.75&&rawX>=-DEPLOY_BACK&&rawX<=-DEPLOY_FRONT;
   let best=null,bestScore=Infinity;
   const consider=(x,z)=>{
     const score=Math.hypot(x-cx,z-cz)
@@ -4533,9 +5094,9 @@ function nearestFreeDeploySpot(cardId,rawX,rawZ){
     best=[x,z];bestScore=score;
   };
   for(let x=-DEPLOY_BACK;x<=-DEPLOY_FRONT+.001;x+=.5)consider(x,cz);
-  for(let z=-40.5;z<=40.5+.001;z+=.5)consider(cx,z);
+  for(let z=-60.75;z<=60.75+.001;z+=.5)consider(cx,z);
   for(let x=-DEPLOY_BACK;x<=-DEPLOY_FRONT+.001;x+=.75)
-    for(let z=-40.5;z<=40.5+.001;z+=.75)consider(x,z);
+    for(let z=-60.75;z<=60.75+.001;z+=.75)consider(x,z);
   return best;
 }
 /* Élő védelmi lövegek száma egy játékosnál. A kilőtt löveg roncsa már
@@ -5394,7 +5955,7 @@ function updateUnit(u,dt){
         let bestSide=u.avoidSide,bestScore=-1e9,bestX=u.x,bestZ=u.z;
         for(const side of[-1,1]){
           let cx=u.x+dirX*3.5+perpX*side*10,cz=u.z+dirZ*3.5+perpZ*side*10;
-          cz=clamp(cz,-37.5,37.5);cx=clamp(cx,-94,94);
+          cz=clamp(cz,-56.25,56.25);cx=clamp(cx,-141,141);
           if(Math.abs(cx)<RIVER_HALF)cz=LANES[nearestLane(cz)]+clamp(cz-LANES[nearestLane(cz)],-BRIDGE_HALF,BRIDGE_HALF);
           let score=8;for(const o of S.units)if(o!==u&&!o.dead)score=Math.min(score,Math.hypot(cx-o.x,cz-o.z)-o.radius);
           for(const o of S.wrecks)score=Math.min(score,Math.hypot(cx-o.x,cz-o.z)-o.radius);
@@ -5417,19 +5978,21 @@ function updateUnit(u,dt){
          cél felé, álló helyzetben is, lánctalppal helyben. Menet
          közben a test a haladási irányt követi, a löveg a határon
          belül követi a célt. Sérült lánctalppal a test nem fordul. */
-      const lim=u.card.gunTraverse*Math.PI/180;
+      const gtLim=u.card.gunTraverse; /* szám: plusz-mínusz; [min,max]: aszimmetrikus, például T95 -10/+11 fok */
+      const limMin=(Array.isArray(gtLim)?gtLim[0]:-gtLim)*Math.PI/180;
+      const limMax=(Array.isArray(gtLim)?gtLim[1]:gtLim)*Math.PI/180;
       const rel=angDiff(u.heading,want);
-      if(aimAt&&Math.abs(rel)>lim&&u.trackT<=0&&!u.immobile){
-        const hullStep=clamp(rel-Math.sign(rel)*lim,-dt*.45,dt*.45);
+      if(aimAt&&(rel>limMax||rel<limMin)&&u.trackT<=0&&!u.immobile){
+        const hullStep=clamp(rel-(rel>limMax?limMax:limMin),-dt*.45,dt*.45);
         u.heading+=hullStep;
         if(hullStep&&u.api.track){ /* helyben fordulás: a lánctalpak mozognak */
           u.api.track.advance(hullStep*1.84);
           for(const w of u.api.rolls)w.g.rot[2]-=hullStep*1.84/w.r;
         }
       }
-      const clampedWant=u.heading+clamp(angDiff(u.heading,want),-lim,lim);
+      const clampedWant=u.heading+clamp(angDiff(u.heading,want),limMin,limMax);
       u.turretAng=turnToward(u.turretAng,clampedWant,dt*u.card.traverse);
-      u.turretAng=u.heading+clamp(angDiff(u.heading,u.turretAng),-lim,lim);
+      u.turretAng=u.heading+clamp(angDiff(u.heading,u.turretAng),limMin,limMax);
     }else{
       u.turretAng=turnToward(u.turretAng,want,dt*u.card.traverse);
     }
@@ -5525,15 +6088,17 @@ function botThink(bot){
     }
     return best;
   };
-  const clampDeploy=(x,z)=>[bot.team===0?clamp(x,-DEPLOY_BACK,-DEPLOY_FRONT):clamp(x,DEPLOY_FRONT,DEPLOY_BACK),clamp(z,-40,40)];
+  const clampDeploy=(x,z)=>[bot.team===0?clamp(x,-DEPLOY_BACK,-DEPLOY_FRONT):clamp(x,DEPLOY_FRONT,DEPLOY_BACK),clamp(z,-60,60)];
   if(threats.length){
     const t=threats[0],idx=pick('defense',t),c=CARD_BY_ID[bot.hand[idx]];
     const back=c.kind==='flak'?13:9;
     const[x,z]=clampDeploy(t.x+(bot.team===0?-back:back),t.z+rand(-2.5,2.5));
     const spot=findFreeSpot(bot,bot.hand[idx],x,z);
-    if(spot)playCard(bot,idx,spot[0],spot[1]);return;
+    if(spot){playCard(bot,idx,spot[0],spot[1]);
+      if(bot.mana>=10)bot.think=Math.min(bot.think,.45); /* nagy készletnél hamarabb rakja a következőt */
+    }return;
   }
-  if(bot.mana<6&&Math.random()<.55)return;
+  if(bot.mana<8&&Math.random()<.55)return; /* 20-as mana-maximumnál néha gyűjt, de nem ragad be */
   const et=1-bot.team,towerHpLane=[1e9,1e9,1e9];
   for(const st of S.structures)if(st.team===et&&!st.dead&&st.lane>=0)towerHpLane[st.lane]=st.hp;
   const towerLanes=[0,1,2].filter(i=>towerHpLane[i]<1e9);
@@ -5546,7 +6111,9 @@ function botThink(bot){
   const x=bot.team===0?-(DEPLOY_FRONT+frontOff):(DEPLOY_FRONT+frontOff);
   const[dx,dz]=clampDeploy(x,LANES[lane]+rand(-3,3));
   const spot=findFreeSpot(bot,bot.hand[idx],dx,dz);
-  if(spot)playCard(bot,idx,spot[0],spot[1]);
+  if(spot){playCard(bot,idx,spot[0],spot[1]);
+    if(bot.mana>=10)bot.think=Math.min(bot.think,.45);
+  }
 }
 /* ================= Fő ciklus ================= */
 function towersOf(team){return S.structures.filter(s=>s.team===team)}
@@ -5619,7 +6186,7 @@ function update(dt){
     let rate=MANA_RATE*bonus[p.team];
     if(!p.isHuman)rate*=DIFFS[difficulty].mana;
     if(mode==='2v2')rate*=.92;
-    p.mana=Math.min(10,p.mana+rate*dt);
+    p.mana=Math.min(MANA_MAX,p.mana+rate*dt);
     if(!p.isHuman){p.think-=dt;if(p.think<=0)botThink(p)}
   }
   for(const u of S.units){
@@ -5761,8 +6328,8 @@ function adaptRenderScale(now,dtMs){
 window.addEventListener('resize',resize);
 function cameraVP(){
   const asp=cv.width/cv.height;
-  camZoom=clamp(camZoom,1,10);
-  const maxPanX=92*(1-1/camZoom)+6,maxPanZ=34*(1-1/camZoom)+4;
+  camZoom=clamp(camZoom,1,15);
+  const maxPanX=138*(1-1/camZoom)+9,maxPanZ=51*(1-1/camZoom)+6;
   camPanX=clamp(camPanX,-maxPanX,maxPanX);
   camPanZ=clamp(camPanZ,-maxPanZ,maxPanZ);
   /* Zoom: félig a kamera közelít, félig a látószög szűkül,
@@ -5771,22 +6338,22 @@ function cameraVP(){
   const tanH=.87/sq;
   camFov=2*Math.atan(tanH/asp)*180/Math.PI;
   camFov=clamp(camFov,15,104);
-  const back=asp<1?25:0,up=asp<1?15:0;
+  const back=asp<1?37.5:0,up=asp<1?22.5:0;
   const px=camZoom<1.35?parallax:0;
   camTarget=[camPanX+px*.4,0,-1+camPanZ];
-  camEye=[camTarget[0]+px,(80+up)/sq,camTarget[2]+(111+back)/sq]; /* 200 hosszú, 87 széles pálya, távolabbról indul a kamera, hogy 1x-en kiférjen */
-  /* Közeli vágósík méterekben, zoomhoz igazítva (1x: 32 m, 10x: 10 m):
+  camEye=[camTarget[0]+px,(120+up)/sq,camTarget[2]+(166.5+back)/sq]; /* 300 hosszú, 130,5 széles pálya, távolabbról indul a kamera, hogy 1x-en kiférjen; 15x-en a tank ugyanakkora, mint a régi pályán 10x-en */
+  /* Közeli vágósík méterekben, zoomhoz igazítva (1x: 48 m, 15x: 12 m):
      a kamera sosem kerül ennél közelebb a pályához vagy a tornyokhoz
-     (a pálya legközelebbi pontja is jóval 32 m fölött van 1x-en,
+     (a pálya legközelebbi pontja is jóval 48 m fölött van 1x-en,
      zoomolva pedig a pásztázás korlátozott, a kamera magassága
-     10x-en is 25 m fölött marad), a mélységpuffer pontossága viszont
+     15x-en is 31 m fölött marad), a mélységpuffer pontossága viszont
      így több mint kétszer jobb, a talajrétegek (hó, sáv, folyó,
      lerakási zóna) nem villognak egymáson (z-fighting) telefonon sem. */
-  camNear=32/sq;
-  return M4.mul(new Float32Array(16),M4.persp(camFov,asp,camNear,640),M4.lookAt(camEye,camTarget,[0,1,0]));
+  camNear=48/sq;
+  return M4.mul(new Float32Array(16),M4.persp(camFov,asp,camNear,960),M4.lookAt(camEye,camTarget,[0,1,0]));
 }
-function setZoom(z){camZoom=clamp(z,1,10); /* max 10x zoom */const b=$('zoomReset');if(b)b.textContent=camZoom<1.05?'1×':camZoom.toFixed(1).replace('.',',')+'×'}
-const lightVP=M4.mul(new Float32Array(16),M4.ortho(-118,118,-78,78,1,280),M4.lookAt([55,80,45],[0,0,0],[0,1,0]));
+function setZoom(z){camZoom=clamp(z,1,15); /* max 15x zoom: a nagyobb pályán így a tank ugyanakkora, mint régen 10x-en */const b=$('zoomReset');if(b)b.textContent=camZoom<1.05?'1×':camZoom.toFixed(1).replace('.',',')+'×'}
+const lightVP=M4.mul(new Float32Array(16),M4.ortho(-177,177,-117,117,1,420),M4.lookAt([82,120,68],[0,0,0],[0,1,0]));
 let shadowTick=0;
 function render(now){
   const VP=cameraVP();
@@ -5938,12 +6505,12 @@ let showcaseToken=0;
 /* Bemutatóhelyek a kártyaregiszterből: minden kártya kap helyet,
    több kártyánál a sorok sűrűsödnek, nincs rögzített darabszám. */
 function showcaseSpots(){
-  const xs=[-57,-35,-17,17,36,57,-46,46,-26,26,-66,66];
+  const xs=[-85.5,-52.5,-25.5,25.5,54,85.5,-69,69,-39,39,-99,99];
   return CARDS.map((c,i)=>{
     const row=Math.floor(i/xs.length);
     const x=xs[i%xs.length]+(row?(row%2?5:-5):0);
     const z=LANES[i%LANES.length]+(row?clamp((row%3-1)*4.5,-4.5,4.5):0);
-    return[x,clamp(z,-38,38),c.id];
+    return[x,clamp(z,-57,57),c.id];
   });
 }
 function buildShowcase(){
@@ -5961,7 +6528,7 @@ function buildShowcase(){
     root.rot[1]=x<0?-.35:Math.PI+.35;
     api.elev.rot[2]=.06;if(api.linkEq)api.linkEq();
     const gt=CARD_BY_ID[id].gunTraverse;
-    const sc={id,root,store,api,baseRot:root.rot[1],phase:Math.random()*6.28,gunLim:gt!==undefined?gt*Math.PI/180:undefined};
+    const sc={id,root,store,api,baseRot:root.rot[1],phase:Math.random()*6.28,gunLim:gt!==undefined?(Array.isArray(gt)?Math.min(-gt[0],gt[1]):gt)*Math.PI/180:undefined};
     showcase.push(sc);
     if(!thumbs[id]){captureThumb(sc);renderHand()}
     setTimeout(step,0);
@@ -6084,7 +6651,7 @@ function renderDetail(){
     +(c.gunDep!==undefined?'<div class="d"><small>Ágyúkitérítés</small>'+c.gunDep+' / +'+c.gunElev+' fok</div>':'')
     +'<div class="d"><small>Típus</small>'+(c.kind==='tank'?'Tank':'Flak ágyú')+'</div>'
     +(c.kind==='flak'?'<div class="d"><small>Max egyszerre</small>'+MAX_FLAK_PER_PLAYER+' / játékos</div>':'')
-    +(c.gunTraverse!==undefined?'<div class="d"><small>Löveg oldalirány</small>plusz-mínusz '+c.gunTraverse+' fok, azon túl a test fordul</div>':'<div class="d"><small>Toronyfordulás</small>'+Math.round(c.traverse*57.3)+' fok/mp</div>')
+    +(c.gunTraverse!==undefined?'<div class="d"><small>Löveg oldalirány</small>'+(Array.isArray(c.gunTraverse)?c.gunTraverse[0]+' / +'+c.gunTraverse[1]+' fok':'plusz-mínusz '+c.gunTraverse+' fok')+', azon túl a test fordul</div>':'<div class="d"><small>Toronyfordulás</small>'+Math.round(c.traverse*57.3)+' fok/mp</div>')
     +'</div>';
 }
 function renderDeckList(){
@@ -6109,8 +6676,8 @@ function updateHud(force){
   if(!force&&now-hudTimer<120)return;
   hudTimer=now;
   const h=human();
-  $('manaVal').textContent=Math.floor(h.mana)+' / 10';
-  $('manaFill').style.width=(h.mana*10)+'%';
+  $('manaVal').textContent=Math.floor(h.mana)+' / '+MANA_MAX;
+  $('manaFill').style.width=(h.mana/MANA_MAX*100)+'%';
   $('clock').textContent=fmtTime(MATCH_TIME-S.time);
   $('playerBaseHp').style.width=(towerHp(0)/towerMaxHp(0)*100)+'%';
   $('enemyBaseHp').style.width=(towerHp(1)/towerMaxHp(1)*100)+'%';
@@ -6170,7 +6737,7 @@ function deployAt(clientX,clientY){
   /* Zónán kívülre kattintva sem utasítjuk el a lerakást: a pontot a
      kattintással egy vonalban befogjuk a zónába, az oldalirányú
      helyzet megtartásával, a legközelebbi pontra a zóna szélén. */
-  const outsideZone=x>-DEPLOY_FRONT||x<-DEPLOY_BACK||Math.abs(z)>40.5;
+  const outsideZone=x>-DEPLOY_FRONT||x<-DEPLOY_BACK||Math.abs(z)>60.75;
   let[deployX,deployZ]=clampToDeployZone(x,z);
   let movedForSpace=false;
   if(flakLimitReached(h,c)){
