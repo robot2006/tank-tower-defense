@@ -27,14 +27,12 @@
   .arena-wrap{position:relative;overflow:hidden;background:#9fb4c2;border-bottom:2px solid #46525f}
   canvas#arena{display:block;width:100%;height:min(62dvh,640px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
   canvas#arena:active{cursor:grabbing}
-  .zoom-controls{position:absolute;right:.6rem;bottom:.6rem;z-index:6;display:flex;gap:.35rem}
+  .zoom-controls{display:flex;gap:.35rem;pointer-events:auto}
   .zoom-controls button{width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.15rem;font-weight:700;line-height:1}
   .zoom-controls button:active{background:#0369a1}
-  .menu-open .zoom-controls{display:none}
-  .arena-tools{position:absolute;left:.6rem;bottom:.6rem;z-index:6;display:flex;flex-direction:column;gap:.35rem;align-items:flex-start}
+  .arena-tools{position:relative;pointer-events:auto}
   .tool-pill{min-height:2.6rem;border-radius:99px;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-weight:700;font-size:.9rem;padding:.35rem .85rem}
   .tool-pill:active{background:#0369a1}
-  .menu-open .arena-tools{display:none}
   body.names-off .unit-tag .nm{display:none}
   body.hp-off .unit-tag .bar:not(.rbar){display:none}
   body.hpnum-off .unit-tag .hp{display:none}
@@ -42,7 +40,7 @@
   body.reloadnum-off .unit-tag .rsec{display:none}
   .gear-btn{display:flex;align-items:center;gap:.45rem}
   .gear-btn svg{flex:none}
-  .settings-panel{background:rgba(10,15,20,.94);border:1px solid #ffffff38;border-radius:.8rem;padding:.55rem .8rem .65rem;width:16rem;max-width:82vw;box-shadow:0 10px 28px #000a;color:#fff}
+  .settings-panel{position:absolute;left:0;bottom:calc(100% + .4rem);z-index:8;background:rgba(10,15,20,.94);border:1px solid #ffffff38;border-radius:.8rem;padding:.55rem .8rem .65rem;width:16rem;max-width:82vw;box-shadow:0 10px 28px #000a;color:#fff}
   .settings-panel[hidden]{display:none}
   .settings-title{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;color:var(--gold);padding:.1rem .1rem .35rem}
   .setting-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:2.7rem;background:none;border:none;border-top:1px solid #ffffff1f;color:#fff;font-weight:700;font-size:.98rem;padding:.45rem .1rem;text-align:left}
@@ -109,13 +107,13 @@
   #resultOverlay .result-stats{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain}
   #resultOverlay .row{flex:none;width:min(24rem,92vw)}
   #resultOverlay .row .big-btn{flex:1 1 0;white-space:nowrap}
-  body.result-open .arena-tools,body.result-open .zoom-controls{display:none}
-  body.result-open .dock{position:static}
+  body.result-open .control-bar,.menu-open .control-bar{display:none}
+  body.result-open .dock-sticky{position:static}
   .floater.ammo-icon{width:2.7rem;height:2.3rem;filter:drop-shadow(0 2px 5px #000a);animation:ammoPop .45s ease-out}
   @keyframes ammoPop{0%{transform:translate(-50%,-50%) scale(.35)}55%{transform:translate(-50%,-50%) scale(1.22)}100%{transform:translate(-50%,-50%) scale(1)}}
   @media (prefers-reduced-motion:reduce){.floater.ammo-icon{animation:none}}
-  .tool-row{display:flex;gap:.35rem;flex-wrap:wrap}
-  .stats-panel{background:rgba(10,15,20,.94);border:1px solid #ffffff38;border-radius:.8rem;padding:.55rem .8rem .65rem;width:17.5rem;max-width:86vw;max-height:min(34rem,calc(62dvh - 4.5rem));overflow-y:auto;box-shadow:0 10px 28px #000a;color:#fff}
+  .tool-row{display:flex;gap:.35rem;flex-wrap:nowrap}
+  .stats-panel{position:absolute;left:0;bottom:calc(100% + .4rem);z-index:8;background:rgba(10,15,20,.94);border:1px solid #ffffff38;border-radius:.8rem;padding:.55rem .8rem .65rem;width:17.5rem;max-width:86vw;max-height:min(34rem,calc(62dvh - 4.5rem));overflow-y:auto;box-shadow:0 10px 28px #000a;color:#fff}
   .stats-panel[hidden]{display:none}
   .stats-title{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;color:var(--gold);padding:.1rem .1rem .35rem}
   .stats-grid{display:grid;grid-template-columns:1fr auto auto;gap:.14rem .8rem;font-weight:700;font-size:.9rem;align-items:baseline}
@@ -124,12 +122,15 @@
   .stats-grid .them{color:#ff6b6b;text-align:right;font-variant-numeric:tabular-nums}
   .stats-grid .sep{grid-column:1/-1;border-top:1px solid #ffffff26;margin:.3rem 0 .15rem}
   .floater{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;white-space:nowrap}
-  /* A ragadós kártyasáv z-indexe a bal alsó Statisztika/Beállítások
-     gombok és a jobb alsó zoomgombok (z-index:6) felett van, így
-     telefonon görgetéskor a sáv fedi a gombokat, nem a gombok a
-     "Kártyáid" és "Következő" szöveget. A gombok az aréna alján
-     maradnak, a sáv teteje tisztán elválik tőlük. */
-  .dock{position:sticky;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:7;background:linear-gradient(180deg,#1a222cd9,#12181feF);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem .6rem}
+  /* A Statisztika/Beállítások és a zoom gombok saját, foglalt helyű
+     vezérlősávban ülnek közvetlenül a kártyasáv felett, és a kettő
+     együtt ragad a képernyő aljára. Így a gombok sosem csúsznak a
+     kártyasáv mögé és nem fedik a "Kártyáid" / "Következő" szöveget,
+     bármilyen nézetmagasságnál. A kártyasáv háttere átlátszatlan, a
+     safe-area távolság a sáv alsó paddingjába van beépítve. */
+  .dock-sticky{position:sticky;bottom:0;z-index:7}
+  .control-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:.4rem;padding:.4rem .6rem;pointer-events:none}
+  .dock{background:linear-gradient(180deg,#1a222c,#12181f);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .dock-inner{max-width:1240px;margin:0 auto}
   .hand-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
   .hand-head h2{margin:0;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1rem;letter-spacing:.05em}
@@ -141,8 +142,15 @@
   .mana-bar{height:.95rem;background:#0c0f13;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
   .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7e22ce,#c084fc);width:25%}
   .mana-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#0c0f13 calc(5% - 2px) 5%)}
-  .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;max-width:860px;margin:0 auto}
-  .gcard{position:relative;min-width:0;text-align:left;background:linear-gradient(180deg,#2b3541,#1a212a);border:2px solid #4b5866;border-radius:.7rem;padding:.35rem .4rem .45rem;color:var(--text);display:flex;flex-direction:column;gap:.18rem;transition:transform .12s,border-color .12s,box-shadow .12s}
+  /* Fix magasságú kártyatálca: csak vízszintesen görgethető, függőlegesen
+     sosem csúszik fel a manacsíkra. A felső padding a költség- és
+     limitjelvényeknek, valamint a kiválasztott kártya felugrásának ad
+     helyet, így azok sem fedik a "Kártyáid" / "Következő" sort és a
+     manát, amik a ragadós dokkban mindig látszanak. */
+  .hand{display:flex;gap:.55rem;max-width:860px;margin:0 auto;height:16.3rem;padding:.7rem .45rem .35rem;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b5866 transparent}
+  .hand::-webkit-scrollbar{height:.35rem}
+  .hand::-webkit-scrollbar-thumb{background:#4b5866;border-radius:99px}
+  .gcard{position:relative;flex:1 0 calc((100% - 1.65rem)/4);min-width:5.4rem;text-align:left;background:linear-gradient(180deg,#2b3541,#1a212a);border:2px solid #4b5866;border-radius:.7rem;padding:.35rem .4rem .45rem;color:var(--text);display:flex;flex-direction:column;gap:.18rem;transition:transform .12s,border-color .12s,box-shadow .12s}
   .gcard:hover{transform:translateY(-3px)}
   .gcard.selected{border-color:var(--gold);box-shadow:0 0 0 2px #fbbf2455,0 8px 18px #0008;transform:translateY(-5px)}
   .gcard.cant{opacity:.55;filter:saturate(.45)}
@@ -202,7 +210,8 @@
     .status-chips{display:none}
     .stats-panel{max-height:calc(46dvh - 4.5rem)}
     .settings-panel{max-height:calc(46dvh - 4.5rem);overflow-y:auto}
-    .hand{gap:.38rem}
+    .hand{gap:.38rem;height:13.3rem}
+    .gcard{flex-basis:calc((100% - 1.14rem)/4);min-width:5.2rem}
     .gcard{padding:.3rem .28rem .38rem}
     .gcard .art{height:2.75rem}
     .gcard .nm{font-size:.72rem}
@@ -216,6 +225,16 @@
     .diff-row .btn{padding:.28rem .55rem;font-size:.88rem}
     .big-btn{font-size:1rem;padding:.5rem 1rem}
     .below{padding:.6rem}
+    .control-bar{padding:.35rem .45rem}
+    .tool-pill{min-height:2.45rem;padding:.3rem .65rem;font-size:.86rem}
+    .zoom-controls button{width:2.45rem;height:2.45rem}
+  }
+  @media (max-width:400px){
+    .tool-pill{padding:.28rem .5rem;font-size:.8rem}
+    .gear-btn{gap:.3rem}
+    .gear-btn svg{width:16px;height:16px}
+    .zoom-controls{gap:.25rem}
+    .zoom-controls button{width:2.25rem;height:2.25rem;font-size:1rem}
   }
 </style>
 </head>
@@ -252,25 +271,6 @@
       <span class="chip">Önjáró lövegek: <b id="artyStatus">0 / 3</b></span>
     </div>
     <div class="toast" id="toast"></div>
-    <div class="arena-tools">
-      <div class="stats-panel" id="statsPanel" hidden role="group" aria-label="Meccs statisztika">
-        <div class="stats-title">Statisztika</div>
-        <div class="stats-grid" id="statsGrid"></div>
-      </div>
-      <div class="settings-panel" id="settingsPanel" hidden role="group" aria-label="Megjelenítési beállítások">
-        <div class="settings-title">Beállítások</div>
-        <button class="setting-row" id="setNames" type="button" role="switch" aria-checked="true"><span>Nevek</span><span class="switch" aria-hidden="true"><i></i></span></button>
-        <button class="setting-row" id="setHp" type="button" role="switch" aria-checked="false"><span>HP csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
-        <button class="setting-row" id="setHpNum" type="button" role="switch" aria-checked="true"><span>HP szám</span><span class="switch" aria-hidden="true"><i></i></span></button>
-        <button class="setting-row" id="setReload" type="button" role="switch" aria-checked="false"><span>Újratöltési csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
-        <button class="setting-row" id="setReloadNum" type="button" role="switch" aria-checked="true"><span>Újratöltési számláló</span><span class="switch" aria-hidden="true"><i></i></span></button>
-      </div>
-      <div class="tool-row">
-      <button class="tool-pill" id="btnStats" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="statsPanel">Statisztika</button>
-      <button class="tool-pill gear-btn" id="btnSettings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>Beállítások</button>
-      </div>
-    </div>
-    <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="Kamera kicsinyítése">−</button><button id="zoomReset" type="button" aria-label="Kamera visszaállítása" style="font-size:.82rem">1×</button><button id="zoomIn" type="button" aria-label="Kamera nagyítása">+</button></div>
     <div class="errbar" id="errbar"></div>
     <div class="overlay" id="menuOverlay">
       <h1>Tank Tower Defense</h1>
@@ -304,6 +304,28 @@
     </div>
   </div>
 
+  <div class="dock-sticky">
+    <div class="control-bar">
+      <div class="arena-tools">
+        <div class="stats-panel" id="statsPanel" hidden role="group" aria-label="Meccs statisztika">
+          <div class="stats-title">Statisztika</div>
+          <div class="stats-grid" id="statsGrid"></div>
+        </div>
+        <div class="settings-panel" id="settingsPanel" hidden role="group" aria-label="Megjelenítési beállítások">
+          <div class="settings-title">Beállítások</div>
+          <button class="setting-row" id="setNames" type="button" role="switch" aria-checked="true"><span>Nevek</span><span class="switch" aria-hidden="true"><i></i></span></button>
+          <button class="setting-row" id="setHp" type="button" role="switch" aria-checked="false"><span>HP csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
+          <button class="setting-row" id="setHpNum" type="button" role="switch" aria-checked="true"><span>HP szám</span><span class="switch" aria-hidden="true"><i></i></span></button>
+          <button class="setting-row" id="setReload" type="button" role="switch" aria-checked="false"><span>Újratöltési csík</span><span class="switch" aria-hidden="true"><i></i></span></button>
+          <button class="setting-row" id="setReloadNum" type="button" role="switch" aria-checked="true"><span>Újratöltési számláló</span><span class="switch" aria-hidden="true"><i></i></span></button>
+        </div>
+        <div class="tool-row">
+        <button class="tool-pill" id="btnStats" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="statsPanel">Statisztika</button>
+        <button class="tool-pill gear-btn" id="btnSettings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>Beállítások</button>
+        </div>
+      </div>
+      <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="Kamera kicsinyítése">−</button><button id="zoomReset" type="button" aria-label="Kamera visszaállítása" style="font-size:.82rem">1×</button><button id="zoomIn" type="button" aria-label="Kamera nagyítása">+</button></div>
+    </div>
   <div class="dock">
     <div class="dock-inner">
       <div class="hand-head">
@@ -317,6 +339,8 @@
       <div class="hand" id="hand"></div>
       <p class="hint" id="hint">Válassz egy kártyát, majd koppints a saját lerakási zónádra.</p>
     </div>
+  </div>
+
   </div>
 
   <section class="below">
@@ -6760,17 +6784,25 @@ function spawnArtyExplosion(x,y,z,splash){
     spawnPuff([x+rand(-2.4,2.4),y+.4,z+rand(-2.4,2.4)],
       [rand(-1.6,1.6),rand(.7,1.8),rand(-1.6,1.6)],'#6b5b40',rand(1.1,2),rand(1.6,2.8),2.8,.42);
 }
+/* A kráter rögzített világkoordinátán ül a talajon: a mátrixa explicit
+   világmátrix (sík a földön, a becsapódás pontján), nem tankhoz vagy
+   kamerához kötött, így pásztázáskor és zoomoláskor is helyben marad,
+   csak a talajjal együtt mozog a képernyőn. */
+function craterMatrix(c){
+  const cs=Math.cos(c.rot)*c.d,sn=Math.sin(c.rot)*c.d;
+  return new Float32Array([cs,0,-sn,0,-sn,0,-cs,0,0,1,0,0,c.x,c.y,c.z,1]);
+}
 function addCrater(x,z,splash){
   const m=Mat('#ffffff',0,1,craterTex,{alpha:.88,rough:1,po:-16});
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
-  let n;
+  const c={m,age:0,life:16,store,x,y:GROUND_Y+surfaceY(x,z)+.045,z,
+    d:splash*1.9,rot:Math.random()*6.283,n:null};
   collectInto(store,()=>{
-    n=add(null,craterGeoShared,m,x,GROUND_Y+surfaceY(x,z)+.045,z,decalList);
-    n.shadow=false;
+    c.n=add(null,craterGeoShared,m,c.x,c.y,c.z,decalList);
+    c.n.shadow=false;
   });
-  const d=splash*1.9;
-  n.scale=[d,d,1];n.rot[0]=-Math.PI/2;n.rot[2]=Math.random()*6.283;
-  S.craters.push({n,m,age:0,life:16,store});
+  c.n.matOv=craterMatrix(c);
+  S.craters.push(c);
   if(S.craters.length>26)S.craters.shift();
 }
 /* Arty becsapódás kiértékelése: csak ellenséges egységek sebződnek,
@@ -7655,6 +7687,10 @@ function updateEffects(dt){
     const c=S.craters[i];c.age+=dt;
     /* kb. 11 másodpercig látszik, utána 5 másodperc alatt elhalványul */
     c.m.alpha=.88*(c.age<11?1:Math.max(0,1-(c.age-11)/5));
+    /* Horgony visszaállítása: a kráter világpozíciója sosem változhat. */
+    c.n.pos[0]=c.x;c.n.pos[1]=c.y;c.n.pos[2]=c.z;
+    const mo=c.n.matOv;
+    if(!mo||mo[12]!==c.x||mo[13]!==c.y||mo[14]!==c.z)c.n.matOv=craterMatrix(c);
     if(c.age>=c.life)S.craters.splice(i,1);
   }
   for(let i=S.floaters.length-1;i>=0;i--){
