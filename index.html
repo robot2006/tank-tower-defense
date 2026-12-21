@@ -25,7 +25,7 @@
   .btn.active{background:#0369a1;border-color:var(--blue);color:#fff}
   .stage{position:relative;width:min(1240px,100%);margin:0 auto}
   .arena-wrap{position:relative;overflow:hidden;background:#9fb4c2;border-bottom:2px solid #46525f}
-  canvas#arena{display:block;width:100%;height:min(62dvh,640px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  canvas#arena{display:block;width:100%;height:min(72dvh,760px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
   canvas#arena:active{cursor:grabbing}
   .zoom-controls{display:flex;gap:.35rem;pointer-events:auto}
   .zoom-controls button{width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.15rem;font-weight:700;line-height:1}
@@ -48,7 +48,7 @@
   .setting-row .switch i{position:absolute;top:.18rem;left:.18rem;width:1.09rem;height:1.09rem;border-radius:50%;background:#dbe4ec;transition:left .15s}
   .setting-row[aria-checked="true"] .switch{background:#0369a1}
   .setting-row[aria-checked="true"] .switch i{left:calc(100% - 1.27rem);background:#fff}
-  @media (orientation:landscape) and (max-height:560px){canvas#arena{height:56dvh}}
+  @media (orientation:landscape) and (max-height:560px){canvas#arena{height:calc(100dvh - 2.6rem)}}
   .hud-top{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:start;padding:.5rem .7rem;pointer-events:none;z-index:4}
   .basechip{background:rgba(10,15,20,.72);border:1px solid #ffffff2e;border-radius:.6rem;padding:.35rem .6rem;max-width:19rem}
   .basechip.right{justify-self:end;text-align:right}
@@ -134,16 +134,18 @@
      safe-area távolság a sáv alsó paddingjába van beépítve. */
   .dock-sticky{position:sticky;bottom:0;z-index:7}
   .control-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:.4rem;padding:.4rem .6rem;pointer-events:none}
-  .dock{background:linear-gradient(180deg,#1a222c,#12181f);border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.5rem .7rem calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .dock-inner{max-width:1240px;margin:0 auto}
+  .dock{background:linear-gradient(180deg,rgba(26,34,44,.9),rgba(18,24,31,.94));border-top:1px solid var(--line);box-shadow:0 -10px 28px #000a;padding:.4rem .7rem calc(.45rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dock-inner{max-width:1240px;margin:0 auto;position:relative}
   .hand-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
   .hand-head h2{margin:0;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1rem;letter-spacing:.05em}
+  .cards-toggle{min-height:1.9rem;border-radius:99px;border:1px solid #ffffff38;background:rgba(10,15,20,.72);color:#fff;font-weight:700;font-size:.82rem;padding:.16rem .65rem}
+  body.cards-collapsed .hand,body.cards-collapsed .hint{display:none}
   .next-chip{font-weight:700;color:var(--muted);font-size:.92rem}
   .next-chip b{color:var(--gold)}
-  .mana-wrap{margin:.35rem 0 .5rem}
+  .mana-wrap{margin:.22rem 0 .3rem}
   .mana-head{display:flex;justify-content:space-between;font-weight:700;line-height:1.1}
   .mana-head .val{color:var(--mana);font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif}
-  .mana-bar{height:.95rem;background:#0c0f13;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
+  .mana-bar{height:.72rem;background:#0c0f13;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
   .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7e22ce,#c084fc);width:33.333%}
   .mana-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/30 - 2px),#0c0f13 calc(100%/30 - 2px) calc(100%/30))}
   /* Fix magasságú kártyatálca: csak vízszintesen görgethető, függőlegesen
@@ -151,7 +153,7 @@
      limitjelvényeknek, valamint a kiválasztott kártya felugrásának ad
      helyet, így azok sem fedik a "Kártyáid" / "Következő" sort és a
      manát, amik a ragadós dokkban mindig látszanak. */
-  .hand{display:flex;gap:.55rem;max-width:860px;margin:0 auto;height:16.3rem;padding:.7rem .45rem .35rem;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b5866 transparent}
+  .hand{display:flex;gap:.5rem;max-width:860px;margin:0 auto;height:12.7rem;padding:.6rem .45rem .28rem;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b5866 transparent}
   .hand::-webkit-scrollbar{height:.35rem}
   .hand::-webkit-scrollbar-thumb{background:#4b5866;border-radius:99px}
   .gcard{position:relative;flex:1 0 calc((100% - 1.65rem)/4);min-width:5.4rem;text-align:left;background:linear-gradient(180deg,#2b3541,#1a212a);border:2px solid #4b5866;border-radius:.7rem;padding:.35rem .4rem .45rem;color:var(--text);display:flex;flex-direction:column;gap:.18rem;transition:transform .12s,border-color .12s,box-shadow .12s}
@@ -163,16 +165,17 @@
   .gcard .limit-badge{position:absolute;top:-.45rem;right:-.3rem;z-index:2;background:#365314;border:2px solid #d9f99d;color:#ecfccb;border-radius:99px;padding:.08rem .45rem;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.72rem;line-height:1.25;white-space:nowrap}
   .gcard .limit-badge.full{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
   .gcard .cost{position:absolute;top:-.45rem;left:-.35rem;width:1.75rem;height:1.75rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea 65%,#6b21a8);border:2px solid #e9d5ff;color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.95rem;z-index:2}
-  .gcard .art{height:4.15rem;border-radius:.5rem;overflow:hidden;background:#87a5ba}
-  .gcard .art img{width:100%;height:100%;object-fit:cover;display:block}
+  .gcard .art{height:2.75rem;flex:none;border-radius:.5rem;overflow:hidden;background:linear-gradient(180deg,#9eb8d1 62%,#5d7434 62%)}
+  .gcard .art img{width:100%;height:100%;object-fit:contain;display:block}
+  .gcard .art-empty{display:block;width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'%3E%3Cg fill='%23262d33'%3E%3Cpath d='M18 58 L34 44 L96 44 L112 58 Z'/%3E%3Cpath d='M48 44 L58 30 L88 30 L98 44 Z'/%3E%3Crect x='88' y='33' width='58' height='6' rx='3'/%3E%3Crect x='14' y='56' width='104' height='13' rx='6'/%3E%3C/g%3E%3Cg fill='%234b5866'%3E%3Ccircle cx='30' cy='62' r='5'/%3E%3Ccircle cx='52' cy='62' r='5'/%3E%3Ccircle cx='74' cy='62' r='5'/%3E%3Ccircle cx='96' cy='62' r='5'/%3E%3C/g%3E%3C/svg%3E") center/88% auto no-repeat}
   .gcard .nm{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.86rem;line-height:1.1}
-  .gcard .stats{display:flex;flex-direction:column;gap:.05rem;font-size:.78rem;font-weight:700;color:#dbe4ec}
+  .gcard .stats{display:flex;flex-direction:column;gap:.02rem;font-size:.72rem;line-height:1.18;font-weight:700;color:#dbe4ec}
   .gcard .stats span{display:flex;justify-content:space-between;gap:.3rem;white-space:nowrap;min-width:0}
   .gcard .stats span i{overflow:hidden;text-overflow:ellipsis}
   .gcard .stats span b{white-space:nowrap}
   .gcard .stats span i{font-style:normal;color:var(--muted);font-weight:600}
-  .gcard .role{font-size:.72rem;color:var(--gold);font-weight:700;line-height:1.1}
-  .hint{font-weight:700;color:var(--muted);min-height:1.35rem;margin:.45rem 0 0;text-align:center}
+  .gcard .role{flex:none;font-size:.72rem;color:var(--gold);font-weight:700;line-height:1.1}
+  .hint{font-weight:700;color:var(--muted);min-height:1.2rem;margin:.28rem 0 0;text-align:center}
   .hint b{color:var(--gold)}
   .below{max-width:1240px;margin:0 auto;padding:.8rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.8rem;align-items:start}
   .card-box{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;padding:.7rem}
@@ -201,44 +204,65 @@
   details.card-box ul{margin:.4rem 0 0;padding-left:1.15rem;font-weight:600;color:#dbe4ec}
   details.card-box li{margin:.25rem 0}
   @media (max-width:820px){
-    .topbar{gap:.32rem;padding:.42rem .5rem;flex-wrap:nowrap;overflow-x:auto}
+    /* Mobilon a csatatér a teljes képernyőmagasságot megkapja a vékony
+       felső sáv alatt (legalább 70 százalék, gyakorlatilag az egész),
+       a kompakt, áttetsző kártyasáv alul lebeg fölötte, vízszintesen
+       görgethető és a Kártyák gombbal összecsukható. */
+    .topbar{gap:.28rem;padding:.3rem .45rem;flex-wrap:nowrap;overflow-x:auto}
     .topbar .mode-label,.topbar .spacer{display:none}
-    .topbar .btn{padding:.28rem .52rem;font-size:.86rem;white-space:nowrap}
-    canvas#arena{height:min(46dvh,520px)}
-    .hud-top{padding:.4rem .45rem;gap:.4rem}
-    .basechip{padding:.28rem .45rem}
-    .basechip .who{font-size:.8rem}
-    .basechip .who small{font-size:.7rem}
-    .clock{font-size:1.05rem;padding:.22rem .5rem}
-    .clock small.match-info{font-size:.64rem}
+    .topbar .btn{padding:.2rem .48rem;font-size:.8rem;white-space:nowrap;min-height:1.95rem}
+    canvas#arena{height:calc(100dvh - 2.55rem)}
+    .hud-top{padding:.3rem .4rem;gap:.35rem}
+    .basechip{padding:.2rem .4rem;border-radius:.5rem}
+    .basechip .who{font-size:.74rem;white-space:nowrap}
+    .basechip .who small{font-size:.63rem}
+    #playerTowerLabel,#enemyTowerLabel,.tower-dash{display:none}
+    .hpbar{height:.38rem;margin-top:.14rem}
+    .clock{font-size:.95rem;padding:.14rem .45rem;border-radius:.5rem}
+    .clock small{display:none}
+    .clock small.kills{display:block;font-size:.6rem}
     .status-chips{display:none}
-    .stats-panel{max-height:calc(46dvh - 4.5rem)}
-    .settings-panel{max-height:calc(46dvh - 4.5rem);overflow-y:auto}
-    .hand{gap:.38rem;height:13.3rem}
-    .gcard{flex-basis:calc((100% - 1.14rem)/4);min-width:5.2rem}
-    .gcard{padding:.3rem .28rem .38rem}
-    .gcard .art{height:2.75rem}
-    .gcard .nm{font-size:.72rem}
-    .gcard .stats{font-size:.63rem;letter-spacing:-.02em}
+    .stats-panel{max-height:calc(100dvh - 12rem)}
+    .settings-panel{max-height:calc(100dvh - 12rem);overflow-y:auto}
+    .control-bar{padding:.22rem .4rem}
+    .tool-pill{min-height:2.05rem;padding:.18rem .55rem;font-size:.78rem}
+    .zoom-controls button{width:2.05rem;height:2.05rem;font-size:1rem}
+    .dock{padding:.3rem .45rem calc(.35rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .dock-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.55rem;align-items:start;min-width:0}
+    .dock-inner>*{min-width:0}
+    .hand-head{grid-column:2;grid-row:1;gap:.4rem;padding-top:.05rem}
+    .hand-head h2{display:none}
+    .next-chip{font-size:.76rem;white-space:nowrap}
+    .cards-toggle{min-height:1.7rem;font-size:.74rem;padding:.1rem .5rem}
+    .mana-wrap{grid-column:1;grid-row:1;margin:0;min-width:0}
+    .mana-head{font-size:.78rem}
+    .mana-bar{height:.55rem;margin-top:.12rem}
+    .hand{grid-column:1/-1;grid-row:2;gap:.36rem;height:8.4rem;padding:.55rem .3rem .22rem;max-width:none;min-width:0;width:100%}
+    .gcard{flex:1 0 calc((100% - 1.08rem)/4);min-width:4.85rem;padding:.24rem .26rem .28rem;gap:.08rem;border-radius:.55rem}
+    .gcard .cost{width:1.35rem;height:1.35rem;font-size:.78rem;top:-.35rem;left:-.25rem}
+    .gcard .limit-badge{font-size:.6rem;padding:.02rem .3rem;top:-.35rem;right:-.2rem}
+    .gcard .art{height:1.95rem;border-radius:.4rem}
+    .gcard .nm{flex:none;font-size:.68rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gcard .stats{flex:none;font-size:.55rem;line-height:1.14;letter-spacing:-.03em;gap:0}
+    .gcard .stats .s-cal{display:none}
     .deck-row .s{font-size:.78rem}
-    .gcard .role{font-size:.63rem}
+    .gcard .role{display:none}
+    .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 2.75rem);width:max-content;max-width:94vw;margin:0;padding:.28rem .75rem;border-radius:99px;background:rgba(10,15,20,.84);border:1px solid #ffffff2e;color:#dbe4ec;font-size:.78rem;line-height:1.25;text-align:center;pointer-events:none;z-index:6}
+    body.cards-collapsed .hint{display:block}
     .overlay{gap:.45rem;padding:.6rem}
     .overlay p{font-size:.92rem}
-    .result-stats{max-height:34dvh;font-size:.9rem;padding:.45rem .75rem .55rem}
+    .result-stats{max-height:52dvh;font-size:.9rem;padding:.45rem .75rem .55rem}
     .overlay .menu-note{display:none}
     .diff-row .btn{padding:.28rem .55rem;font-size:.88rem}
     .big-btn{font-size:1rem;padding:.5rem 1rem}
     .below{padding:.6rem}
-    .control-bar{padding:.35rem .45rem}
-    .tool-pill{min-height:2.45rem;padding:.3rem .65rem;font-size:.86rem}
-    .zoom-controls button{width:2.45rem;height:2.45rem}
   }
   @media (max-width:400px){
-    .tool-pill{padding:.28rem .5rem;font-size:.8rem}
+    .tool-pill{padding:.16rem .45rem;font-size:.74rem}
     .gear-btn{gap:.3rem}
-    .gear-btn svg{width:16px;height:16px}
+    .gear-btn svg{width:15px;height:15px}
     .zoom-controls{gap:.25rem}
-    .zoom-controls button{width:2.25rem;height:2.25rem;font-size:1rem}
+    .zoom-controls button{width:1.95rem;height:1.95rem;font-size:.95rem}
   }
 </style>
 </head>
@@ -258,12 +282,12 @@
     <canvas id="arena" aria-label="3D csatatér"></canvas>
     <div class="hud-top">
       <div class="basechip friendly">
-        <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span> - <span id="playerBaseHpText">5200</span> HP</small></div>
+        <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span><span class="tower-dash"> - </span><span id="playerBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-player"><i id="playerBaseHp"></i></div>
       </div>
       <div class="clock"><span id="clock">60:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="match-info" id="matchInfo">1v1 · Mező · Normál</small></div>
       <div class="basechip right enemy">
-        <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span> - <span id="enemyBaseHpText">5200</span> HP</small></div>
+        <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span><span class="tower-dash"> - </span><span id="enemyBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-enemy"><i id="enemyBaseHp"></i></div>
       </div>
     </div>
@@ -336,6 +360,7 @@
       <div class="hand-head">
         <h2>Kártyáid</h2>
         <span class="next-chip">Következő: <b id="nextCard">-</b></span>
+        <button class="cards-toggle" id="cardsToggle" type="button" aria-expanded="true">Kártyák ▾</button>
       </div>
       <div class="mana-wrap">
         <div class="mana-head"><span>Mana<span class="mana-regen-tag" id="manaRegenTag">2x mana regen - 0,72/s</span></span><span class="val" id="manaVal">10 / 30</span></div>
@@ -361,7 +386,7 @@
     <details class="card-box">
       <summary>Hogyan kell játszani?</summary>
       <ul>
-        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Ha a zónán kívülre kattintasz, az egység akkor is lerakódik: a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül, tehát például a híd felé túl messzire kattintva a zóna elejére, ugyanabba a sávba, oldalra kikattintva pedig a zóna oldalélére. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le. Önjáró lövegből (Conqueror GC, T92 HMC, Bat.-Châtillon 155 58) játékosonként legfeljebb 3 lehet egyszerre lent, a botokra is ez vonatkozik.</li>
+        <li>Válassz kártyát a kezedből, majd koppints vagy kattints a saját (bal oldali, zöldessárgával jelölt) lerakási zónádra. Ha a zónán kívülre kattintasz, az egység akkor is lerakódik: a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül, tehát például a híd felé túl messzire kattintva a zóna elejére, ugyanabba a sávba, oldalra kikattintva pedig a zóna oldalélére. Egységet nem rakhatsz másik egységbe: köztük mindig kell egy kis távolság, a botokra is ez vonatkozik. A zóna széles, és a hídhoz közelebb ér, így a Flak ágyúk előrébb téve a hidat és a túlpart elejét is fedezik, a tankok pedig hamarabb érnek a hídhoz. Védelmi lövegből (Flakzwilling 40, Flak 40, Flak 41) játékosonként legfeljebb 4 lehet egyszerre lent, a botokra is ez vonatkozik: ha egy kilőnek, felszabadul a helye, és újra rakhatsz le. Önjáró lövegből (Conqueror GC, T92 HMC, Bat.-Châtillon 155 58) játékosonként legfeljebb 3 lehet egyszerre lent, a botokra is ez vonatkozik. A kártyasáv kompakt és áttetsző, a Kártyák gombbal összecsukható, hogy a csatatérből minél több látszódjon; mobilon a csatatér a képernyő nagy részét kitölti.</li>
         <li>Az önjáró lövegek (arty) hátul maradnak, nem mennek előre a híd felé, és indirekt ívben az egész pályát belövik igazi tüzérségi gránáttal. A becsapódás nagy robbanással területre sebez: a közeli ellenségek mind sebződnek, távolság szerint csökkenő mértékben, a földön pedig megperzselt kráter marad, ami lassan elhalványul. A Conqueror GC 234 mm-es tarackja átlag 1000-et, a T92 HMC 240 mm-es tarackja átlag 1100-at sebez, de az újratöltésük hosszú (46, illetve 49 másodperc). A francia Bat.-Châtillon 155 58 táras: 3 lövedék van a tárában, lövedékenként átlag 680-at sebez, táron belül 10 másodpercenként lő, a kiürült tár újratöltése 52 másodperc, tornya körbefordul és gyors. Mindhárom páncélja vékony, és menet közben nem lőnek. Nem mozgásképtelenek: újratöltés közben tolatva hátrafelé mozognak a saját térfél hátulja felé, a löveget az ellenség felé tartva, így távolságot tartanak, és nem várják meg álló helyzetben, amíg a közeledő ellenség lőtávon belülre ér és kilövi őket. Ha be vannak töltve és ellenség közeledik, megállnak és azonnal arra lőnek, utána az újratöltés alatt újra hátrafelé tartják a távolságot; a pálya leghátsó sávjában szétszórva állnak fel, nem torlódnak egymás mellé, és fenyegetéskor oldalra térnek ki a közeledő ellenség elől. Oldalra mozgáskor az egész testük oldalra fordul és úgy haladnak, tolatáskor viszont a testük az ellenség felé néz. Ellenség nélkül a lerakási állásukba térnek vissza. A Flakturmot sosem lövik, és a szórás sem sebzi a tornyot, akkor sem, ha közvetlenül mellette álló ellenségre csapódik be a lövedék: a tornyot csak a tankok és a Flak ágyúk tudják lerombolni.</li>
         <li>Minden játékosnak pontosan egy Flakturmja van: hatalmas, második világháborús beton légvédelmi torony, mint a bécsiek. 1 vs 1-ben egy-egy, 2 vs 2-ben mind a négy játékosnak egy-egy. A győzelemhez az ellenség összes Flakturmját le kell rombolni 1 órán (60 percen) belül, az óra 60:00-ról számol vissza.</li>
         <li>A tankok maguktól haladnak a sávjuk hídján át az ellenséges Flakturm felé. A tornyuk célra fordul, az ágyújuk hátrasiklik tüzeléskor, a Flakturm ikerágyúja pedig visszalő. A Flak ágyúk (Flakzwilling 40, Flak 40, Flak 41) viszont mozgásképtelenek, ahogy a valóságban is: ahova lerakod őket, ott maradnak, csak a lövegük fordul célra. A HP-juk: Flakzwilling 40: 750, Flak 40: 560, Flak 41: 600. A két 128 mm-es Flak (Flakzwilling 40 és Flak 40) lőtávja 70 m, a 88 mm-es Flak 41-é 64 m, mind nagyobb minden tankénál (a tankok és páncélvadászok lőtávja 44,8 és 57,6 m között van). A lerakási zóna elejéről a hídon túl, a túlpart nagy részét is fedezik, hátrébb téve pedig biztonságosabban lőhetnek.</li>
@@ -385,7 +410,15 @@
 "use strict";
 /* ===== 3D motor: a modellek saját WebGL motorja ===== */
 const cv=document.getElementById('arena');
-const gl=cv.getContext('webgl',{antialias:true,alpha:false});
+/* Egyetlen WebGL-kontextus az egész játékhoz és a kártyaképekhez is:
+   nincs külön előnézet-kontextus, ami telefonon elérné a böngésző
+   kontextuslimitjét. A kártyakép framebufferbe renderelődik és
+   readPixels-szel olvassuk vissza, ezért preserveDrawingBuffer sem
+   kell, és a fő vászon méretét sem kell átállítani fotózáshoz. */
+const gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();
+  const b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='A grafika újraindul, egy pillanat...'}});
+cv.addEventListener('webglcontextrestored',()=>{location.reload()});
 const extDeriv=gl.getExtension('OES_standard_derivatives');
 const extAniso=gl.getExtension('EXT_texture_filter_anisotropic');
 const extDbg=gl.getExtension('WEBGL_debug_renderer_info');
@@ -514,7 +547,7 @@ const mainProg=link(
      vec3 p=sp.xyz/sp.w*0.5+0.5;
      if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;
      float bias=max(0.0045*(1.0-dot(n,normalize(vec3(9.0,14.0,7.0)))),0.0018);
-     float sh=0.0,t=1.6/${isSoftwareGL?'1024.0':'2048.0'};
+     float sh=0.0,t=1.6/${isSoftwareGL?'512.0':'2048.0'};
      for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
        float d=unpackDepth(texture2D(uShadow,p.xy+vec2(float(x),float(y))*t));
        sh+=p.z-bias>d?0.0:1.0;
@@ -637,7 +670,7 @@ const shU=getLocs(shProg,['uLightVP','uModel']),shA=gl.getAttribLocation(shProg,
 const mU=getLocs(mainProg,['uVP','uModel','uNormMat','uLightVP','uEye','uColor','uTex','uHasTex','uUvOff','uBump','uHasBump','uBumpScale','uShadow','uMetal','uRough','uAlpha','uUnlit','uFlashPos','uFlashInt','uFogCol','uFogOn','uAdditive','uSurface']);
 const mA={p:gl.getAttribLocation(mainProg,'aPos'),n:gl.getAttribLocation(mainProg,'aNorm'),u:gl.getAttribLocation(mainProg,'aUv')};
 
-const SH_SIZE=isSoftwareGL?1024:2048,shFB=gl.createFramebuffer(),shTex=gl.createTexture(),shRB=gl.createRenderbuffer();
+const SH_SIZE=isSoftwareGL?512:2048,shFB=gl.createFramebuffer(),shTex=gl.createTexture(),shRB=gl.createRenderbuffer();
 gl.bindTexture(gl.TEXTURE_2D,shTex);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SH_SIZE,SH_SIZE,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -648,8 +681,9 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shTex,
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,shRB);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 
+let texCollect=null; /* kártyaképhez épített ideiglenes modell textúrái, hogy fotózás után felszabaduljanak */
 function makeTex(cnv,rep=true,aniso=false){
-  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  const t=gl.createTexture();if(texCollect)texCollect.push(t);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cnv);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -9510,7 +9544,7 @@ let camZoom=1.18,camPanX=0,camPanZ=0; /* alapból közelebb, két ujjal tovább 
 let renderScale=1,frameEma=16.7,lastScaleChange=0;
 function resize(){
   const r=cv.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?1:1.75)*renderScale;
+  const dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?.65:1.75)*renderScale;
   const w=Math.max(2,Math.round(r.width*dpr)),h=Math.max(2,Math.round(r.height*dpr));
   if(cv.width!==w)cv.width=w;
   if(cv.height!==h)cv.height=h;
@@ -9537,7 +9571,10 @@ function cameraVP(){
   const tanH=.87/sq;
   camFov=2*Math.atan(tanH/asp)*180/Math.PI;
   camFov=clamp(camFov,15,104);
-  const back=asp<1?37.5:0,up=asp<1?22.5:0;
+  /* Portréban (magas csatatér) meredekebb kamera: a pálya mélysége
+     jobban szétterül a képernyő magasságában, nem vékony sávban ül
+     a kép közepén ég és előtér között. */
+  const back=asp<1?18:0,up=asp<1?12:0;
   const px=camZoom<1.35?parallax:0;
   camTarget=[camPanX+px*.4,0,-1+camPanZ];
   camEye=[camTarget[0]+px,(120+up)/sq,camTarget[2]+(166.5+back)/sq]; /* 300 hosszú, 130,5 széles pálya, távolabbról indul a kamera, hogy 1x-en kiférjen; 15x-en a tank ugyanakkora, mint a régi pályán 10x-en */
@@ -9720,6 +9757,10 @@ function showcaseSpots(){
 }
 function buildShowcase(){
   const token=++showcaseToken;
+  /* Szoftveres GL-nél a bemutató modellek kihagyva: a menü így is
+     működik, a kártyaképek a sorból készülnek, és a fő szál nem
+     blokkolódik percekig gyenge eszközön vagy előnézeti környezetben. */
+  if(isSoftwareGL)return;
   const queue=showcaseSpots();
   const step=()=>{
     if(token!==showcaseToken||!queue.length)return;
@@ -9735,26 +9776,104 @@ function buildShowcase(){
     const gt=CARD_BY_ID[id].gunTraverse;
     const sc={id,root,store,api,baseRot:root.rot[1],phase:Math.random()*6.28,gunLim:gt!==undefined?(Array.isArray(gt)?Math.min(-gt[0],gt[1]):gt)*Math.PI/180:undefined};
     showcase.push(sc);
-    if(!thumbs[id]){captureThumb(sc);renderHand()}
-    setTimeout(step,0);
+    if(!thumbs[id]){try{captureThumb(id)}catch(err){console.error('Kártyakép hiba:',id,err)}renderHand()}
+    setTimeout(step,isSoftwareGL?160:0);
   };
-  setTimeout(step,20);
+  setTimeout(step,isSoftwareGL?500:20);
 }
-function captureThumb(sc){
-  /* A modellt a saját motorjával fotózzuk le a kártyához, kisebb felbontásban */
-  const savedW=cv.width,savedH=cv.height;
-  cv.width=isSoftwareGL?480:640;cv.height=isSoftwareGL?300:400;
-  const oldPos=[...sc.root.pos],oldRot=sc.root.rot[1];
-  lodMinSize=0; /* kártyaképen minden részlet látszik */
-  sc.root.pos=[0,GROUND_Y+.09,0];sc.root.rot[1]=-.72;
-  sc.api.tur.rot[1]=sc.gunLim!==undefined?Math.min(.25,sc.gunLim):.25;sc.api.elev.rot[2]=.05;if(sc.api.linkEq)sc.api.linkEq();
-  updateGraph(sc.root,null,true,true);
+/* ================= Kártyaképek =================
+   A kártyakép készítése független a bemutató modellektől és a meccs
+   indításától: saját sorban, egyesével készül minden kártyához, a
+   kézben lévő kártyákkal kezdve. Régen a bemutató építéséhez volt
+   kötve, ezért ha a játékos meccset indított, mielőtt a sor végére
+   ért volna (telefonon ez másodpercek), a sor végén lévő önjáró
+   lövegek és az utolsó tankok előnézete üres maradt, és sosem készült
+   el. A fotó külön framebufferbe renderelődik és readPixels-szel
+   olvassuk vissza: nem kell hozzá a fő vászon átméretezése, nem kell
+   preserveDrawingBuffer, és letöltött, offline file:// megnyitásnál
+   is ugyanúgy működik, mert semmilyen külső fájlt nem tölt be.
+   Minden elkészült képet ellenőrzünk: ha szinte csak az ég színe van
+   rajta (üres kép), távolabbi kamerával újrapróbáljuk, többszöri
+   sikertelenség után pedig rajzolt tartalékkép kerül a kártyára,
+   üres előnézet sosem marad. */
+const THUMB_W=isSoftwareGL?480:640,THUMB_H=isSoftwareGL?192:256;
+const thumbQueue=[],thumbQueued=new Set(),thumbTries={},thumbFallback=new Set();
+let thumbTimer=0,thumbFB=null,thumbTex=null,thumbRB=null,thumbFBFailed=false;
+function ensureThumb(id,front=false){
+  if(!CARD_BY_ID[id]||thumbs[id]||thumbQueued.has(id))return;
+  thumbQueued.add(id);
+  if(front)thumbQueue.unshift(id);else thumbQueue.push(id);
+  scheduleThumbs();
+}
+function ensureAllThumbs(){
+  if(S)for(const id of human().hand)ensureThumb(id,true);
+  /* Szoftveres GL-nél a többi kártya képe akkor készül, amikor kézbe
+     kerül, hogy induláskor ne blokkolja a fő szálat. */
+  if(!isSoftwareGL)for(const c of CARDS)ensureThumb(c.id);
+}
+function scheduleThumbs(){
+  if(thumbTimer||!thumbQueue.length||document.hidden)return;
+  /* Meccs közben ritkábban fotózunk, hogy ne akassza a játékot, de a
+     sor akkor sem áll meg: a kézbe kerülő kártya képe elkészül. */
+  thumbTimer=setTimeout(()=>{thumbTimer=0;processThumbQueue()},isSoftwareGL?350:S&&S.running?160:45);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  /* Visszatéréskor a tartalékképeket igazi fotóra cseréljük, és a
+     sor is folytatódik, ha a háttérben megállt. */
+  for(const id of[...thumbFallback]){delete thumbs[id];thumbFallback.delete(id);thumbTries[id]=0;ensureThumb(id,true)}
+  ensureAllThumbs();
+  if(S)renderHand();
+});
+function processThumbQueue(){
+  const id=thumbQueue.shift();
+  if(!id)return;
+  thumbQueued.delete(id);
+  if(!thumbs[id]){
+    let ok=false;
+    try{ok=captureThumb(id)}catch(err){console.error('Kártyakép hiba:',id,err)}
+    if(ok){thumbTries[id]=0;if(S)renderHand()}
+    else{
+      thumbTries[id]=(thumbTries[id]||0)+1;
+      if(thumbTries[id]<3){
+        setTimeout(()=>ensureThumb(id,true),500*thumbTries[id]);
+      }else{
+        thumbs[id]=fallbackThumb(CARD_BY_ID[id]);
+        thumbFallback.add(id);
+        if(S)renderHand();
+      }
+    }
+  }
+  scheduleThumbs();
+}
+function ensureThumbFB(){
+  if(thumbFB||thumbFBFailed)return thumbFB;
+  thumbTex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,thumbTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,THUMB_W,THUMB_H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  thumbRB=gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER,thumbRB);
+  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,THUMB_W,THUMB_H);
+  thumbFB=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,thumbFB);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,thumbTex,0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,thumbRB);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.deleteFramebuffer(thumbFB);gl.deleteTexture(thumbTex);gl.deleteRenderbuffer(thumbRB);
+    thumbFB=null;thumbTex=null;thumbRB=null;thumbFBFailed=true;
+  }
+  return thumbFB;
+}
+function renderThumbScene(store,eye,tgt,w,h,targetFB){
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SH_SIZE,SH_SIZE);
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  const eye=[10.5,5.2,10.5],tgt=[.4,1.5,0];
-  const VP=M4.mul(new Float32Array(16),M4.persp(38,cv.width/cv.height,1,420),M4.lookAt(eye,tgt,[0,1,0]));
-  gl.viewport(0,0,cv.width,cv.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,targetFB);gl.viewport(0,0,w,h);
+  const VP=M4.mul(new Float32Array(16),M4.persp(38,w/h,1,420),M4.lookAt(eye,tgt,[0,1,0]));
   gl.clearColor(.62,.72,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(mainProg);
   gl.uniformMatrix4fv(mU.uVP,false,VP);gl.uniformMatrix4fv(mU.uLightVP,false,lightVP);
@@ -9763,19 +9882,147 @@ function captureThumb(sc){
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(mU.uShadow,2);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.cullFace(gl.BACK);
   lastDrawMat=null;lastPo=null;
-  for(const n of sc.store.opaque)drawNode(n);
+  for(const n of store.opaque)drawNode(n);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   poBase=-2;
-  for(const n of sc.store.decal)drawNode(n);
+  for(const n of store.decal)drawNode(n);
   poBase=0;gl.disable(gl.BLEND);
-  const c2=document.createElement('canvas');c2.width=320;c2.height=200;
-  const g=c2.getContext('2d');
-  const sw=cv.width,sh=cv.height,cropW=Math.min(sw,sh*1.6),cropH=cropW/1.6;
-  g.drawImage(cv,(sw-cropW)/2,(sh-cropH)/2,cropW,cropH,0,0,320,200);
-  thumbs[sc.id]=c2.toDataURL('image/jpeg',.82);
-  sc.root.pos=oldPos;sc.root.rot[1]=oldRot;sc.api.tur.rot[1]=0;
-  cv.width=savedW;cv.height=savedH;
-  shadowTick=0; /* a kártyakép törölte az árnyéktérképet: következő képkockán újra kell rajzolni, különben villan az árnyék hiánya */
+  shadowTick=0; /* a kártyakép törölte az árnyéktérképet: következő képkockán újra kell rajzolni */
+}
+function captureStore(id,store){
+  /* Talaj a modell alá, hogy ne lebegjen az égen a kártyaképen. A
+     talajdoboz csak a fotózás idejére kerül a listába. */
+  let groundRoot,groundNode;
+  collectInto(store,()=>{groundRoot=node(null);groundNode=box(groundRoot,80,.1,80,hillMat,0,GROUND_Y-.03,0)});
+  try{
+    lodMinSize=0; /* kártyaképen minden részlet látszik */
+    updateGraph(groundRoot,null,true,true);
+    /* Ha a modell nem fér a képbe vagy üres a fotó, távolabbi
+       kamerával próbáljuk újra, így a nagy önjáró lövegek is
+       biztosan látszanak. */
+    for(const s of[.8,1.1,1.55]){
+      const eye=[10.5*s,5.2*s,10.5*s],tgt=[.4,1.5,0];
+      if(ensureThumbFB()){
+        renderThumbScene(store,eye,tgt,THUMB_W,THUMB_H,thumbFB);
+        const px=new Uint8Array(THUMB_W*THUMB_H*4);
+        gl.readPixels(0,0,THUMB_W,THUMB_H,gl.RGBA,gl.UNSIGNED_BYTE,px);
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        /* Csak a kép felső kétharmadát nézzük: az alsó rész a talaj,
+           az üres fotón is ott lenne, a modell viszont felül látszik. */
+        let nonSky=0,sampled=0;
+        for(let row=Math.floor(THUMB_H*.34);row<THUMB_H;row+=2)
+          for(let col=0;col<THUMB_W;col+=2){
+            const i=(row*THUMB_W+col)*4;
+            sampled++;
+            if(Math.abs(px[i]-158)>20||Math.abs(px[i+1]-184)>20||Math.abs(px[i+2]-209)>20)nonSky++;
+          }
+        if(nonSky/sampled<.015)continue; /* üres kép: távolabbról újra */
+        const raw=document.createElement('canvas');raw.width=THUMB_W;raw.height=THUMB_H;
+        const rg=raw.getContext('2d');
+        const img=rg.createImageData(THUMB_W,THUMB_H);
+        img.data.set(px);
+        rg.putImageData(img,0,0);
+        const c2=document.createElement('canvas');c2.width=400;c2.height=160;
+        const g=c2.getContext('2d');
+        g.translate(0,160);g.scale(1,-1); /* readPixels alulról felfelé adja a sorokat */
+        g.drawImage(raw,0,0,400,160);
+        thumbs[id]=c2.toDataURL('image/jpeg',.82);
+        return true;
+      }
+      /* Tartalék út, ha a framebuffer nem használható: a fő vászonra
+         rajzolunk és ugyanabban a feladatban olvassuk vissza. */
+      const savedW=cv.width,savedH=cv.height;
+      cv.width=640;cv.height=256;
+      renderThumbScene(store,eye,tgt,640,256,null);
+      const c2=document.createElement('canvas');c2.width=400;c2.height=160;
+      c2.getContext('2d').drawImage(cv,0,0,400,160);
+      cv.width=savedW;cv.height=savedH;
+      thumbs[id]=c2.toDataURL('image/jpeg',.82);
+      return true;
+    }
+    return false;
+  }finally{
+    const gi=store.opaque.indexOf(groundNode);
+    if(gi>=0)store.opaque.splice(gi,1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    poBase=0;lastDrawMat=null;lastPo=null;
+  }
+}
+function captureThumb(id){
+  const card=CARD_BY_ID[id];
+  /* Ha a bemutató modellje már megvan, azt fotózzuk le, nem építjük
+     újra: így induláskor nem készül minden modell kétszer. */
+  const sc=showcase.find(s=>s.id===id);
+  if(sc){
+    const oldPos=[...sc.root.pos],oldRot=sc.root.rot[1],oldTur=sc.api.tur.rot[1];
+    sc.root.pos=[0,GROUND_Y+.09,0];sc.root.rot[1]=-.72;
+    sc.api.tur.rot[1]=sc.gunLim!==undefined?Math.min(.25,sc.gunLim):.25;
+    sc.api.elev.rot[2]=.05;if(sc.api.linkEq)sc.api.linkEq();
+    updateGraph(sc.root,null,true,true);
+    try{return captureStore(id,sc.store)}
+    finally{
+      sc.root.pos=oldPos;sc.root.rot[1]=oldRot;sc.api.tur.rot[1]=oldTur;
+      updateGraph(sc.root,null,true,true);
+    }
+  }
+  const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
+  texCollect=[];
+  let api,createdTex=[];
+  try{collectInto(store,()=>{api=builderFor(card)()})}
+  finally{createdTex=texCollect;texCollect=null}
+  try{
+    applyPaint(store,id);sortOpaque(store);
+    const root=node(null);
+    root.pos=[0,GROUND_Y+.09,0];root.rot[1]=-.72;
+    for(const r of api.roots)root.ch.push(r);
+    store.roots=[root];
+    const gt=card.gunTraverse;
+    const gunLim=gt!==undefined?(Array.isArray(gt)?Math.min(-gt[0],gt[1]):gt)*Math.PI/180:undefined;
+    api.tur.rot[1]=gunLim!==undefined?Math.min(.25,gunLim):.25;
+    api.elev.rot[2]=.05;if(api.linkEq)api.linkEq();
+    updateGraph(root,null,true,true);
+    return captureStore(id,store);
+  }finally{
+    /* Az ideiglenes modell nem marad a GPU-n: a nem megosztott
+       pufferek és a csak hozzá készült textúrák felszabadulnak, a
+       megosztott geometria-cache viszont megmarad a játékhoz. */
+    const seen=new Set();
+    for(const list of[store.opaque,store.decal,store.add])
+      for(const n of list)if(n.geo&&!n.geo.shared&&!seen.has(n.geo)){seen.add(n.geo);
+        gl.deleteBuffer(n.geo.p.b);gl.deleteBuffer(n.geo.n.b);gl.deleteBuffer(n.geo.u.b)}
+    for(const t of createdTex)gl.deleteTexture(t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    poBase=0;lastDrawMat=null;lastPo=null;
+  }
+}
+function fallbackThumb(card){
+  /* Rajzolt tartalékkép, ha a 3D fotó többszöri próbára sem sikerül:
+     a kártya előnézete így sem marad üres. */
+  const c=document.createElement('canvas');c.width=320;c.height=200;
+  const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,200);
+  sky.addColorStop(0,'#7fa8c9');sky.addColorStop(.68,'#b8cddd');sky.addColorStop(.69,'#5d7434');sky.addColorStop(1,'#42582a');
+  g.fillStyle=sky;g.fillRect(0,0,320,200);
+  g.fillStyle='#2c343a';g.strokeStyle='#2c343a';
+  if(card.kind==='flak'){
+    g.fillRect(132,128,56,18);g.fillRect(146,104,28,26);
+    g.lineWidth=9;g.lineCap='round';
+    g.beginPath();g.moveTo(160,108);g.lineTo(238,42);g.stroke();
+    if(card.barrels>1){g.beginPath();g.moveTo(148,112);g.lineTo(222,40);g.stroke()}
+    g.fillRect(104,144,112,10);
+  }else{
+    g.beginPath();
+    g.moveTo(36,132);g.lineTo(72,104);g.lineTo(196,104);g.lineTo(228,132);g.closePath();g.fill();
+    const turY=card.artillery?58:76;
+    g.beginPath();
+    g.moveTo(96,104);g.lineTo(116,turY);g.lineTo(182,turY);g.lineTo(202,104);g.closePath();g.fill();
+    g.lineWidth=card.artillery?13:9;g.lineCap='round';
+    g.beginPath();g.moveTo(188,turY+12);g.lineTo(292,turY-2);g.stroke();
+    if(g.roundRect){g.beginPath();g.roundRect(28,128,212,30,15);g.fill()}else g.fillRect(28,128,212,30);
+    g.fillStyle='#4b5866';
+    for(let i=0;i<5;i++){g.beginPath();g.arc(58+i*42,143,10,0,7);g.fill()}
+  }
+  return c.toDataURL('image/jpeg',.85);
 }
 function clearShowcase(){
   showcaseToken++;
@@ -9792,6 +10039,9 @@ const human=()=>S.players[0];
 let handSig='';
 function renderHand(){
   const h=human(),box=$('hand');
+  /* Ha egy kézben lévő kártyának még nincs képe, sor elejére kerül:
+     a kézbe húzott kártya előnézete mindig elkészül. */
+  for(const id of h.hand)if(!thumbs[id])ensureThumb(id,true);
   const flaks=flakCount(h),artys=artyCount(h);
   /* Csak változáskor épül újra a kéz: a folyamatos újrarenderelés
      elnyelhetné a koppintást a kártyán. */
@@ -9807,9 +10057,9 @@ function renderHand(){
     b.setAttribute('aria-label',c.full+', '+c.cost+' mana'+(lim?', '+lim.label+' '+lim.count+' / '+lim.max:''));
     b.innerHTML='<span class="cost">'+c.cost+'</span>'
       +(lim?'<span class="limit-badge'+(limFull?' full':'')+'">'+lim.badge+' '+lim.count+' / '+lim.max+'</span>':'')
-      +'<span class="art">'+(thumbs[id]?'<img alt="" src="'+thumbs[id]+'">':'')+'</span>'
+      +'<span class="art">'+(thumbs[id]?'<img alt="" src="'+thumbs[id]+'">':'<span class="art-empty" aria-hidden="true"></span>')+'</span>'
       +'<span class="nm">'+c.name+'</span>'
-      +'<span class="stats">'+(FEATURES.cardCaliber?'<span><i>Ágyú</i><b>'+caliberText(c)+'</b></span>':'')+'<span><i>HP</i><b>'+c.hp+'</b></span><span><i>Átl.sebz.</i><b>'+(c.barrels>1?c.barrels+'×'+c.dmg:c.dmg)+'</b></span>'
+      +'<span class="stats">'+(FEATURES.cardCaliber?'<span class="s-cal"><i>Ágyú</i><b>'+caliberText(c)+'</b></span>':'')+'<span><i>HP</i><b>'+c.hp+'</b></span><span><i>Átl.sebz.</i><b>'+(c.barrels>1?c.barrels+'×'+c.dmg:c.dmg)+'</b></span>'
       +'<span><i>Átüt.</i><b>'+c.pen+(c.goldPen?'/'+c.goldPen:'')+' mm</b></span><span><i>Pánc.</i><b>'+(c.kind==='flak'?'nincs':c.armor[0]+'/'+c.turretArmor[0])+'</b></span>'
       +'<span><i>Töltés</i><b>'+c.reload.toFixed(1).replace('.',',')+' mp</b></span>'
       +'<span><i>Lőtáv</i><b>'+rangeText(c)+'</b></span></span>'
@@ -9934,7 +10184,7 @@ function renderCollectionInfo(){
 }
 function setHintDefault(){
   $('hint').textContent=S&&S.running
-    ?'Válassz egy kártyát, majd koppints a lerakási zónádra vagy azon kívülre: kívülre kattintva a kattintással egy vonalban, a zóna legközelebbi pontjára kerül az egység. Két ujjal zoomolhatsz, húzással mozgathatod a kamerát.'
+    ?'Válassz egy kártyát, majd koppints a lerakási zónádra.'
     :'Indíts meccset az 1 vs 1 vagy 2 vs 2 gombbal.';
 }
 let hudTimer=0,handTimer=0;
@@ -10211,6 +10461,14 @@ $('btnSound').addEventListener('click',()=>{
   soundOn=!soundOn;ensureAudio();
   $('btnSound').textContent=soundOn?'Hang: be':'Hang: ki';
 });
+/* Kártyasáv összecsukása: így a csatatérből még több látszik, a mana
+   és a következő kártya ilyenkor is kint marad. */
+$('cardsToggle').addEventListener('click',()=>{
+  ensureAudio();
+  const collapsed=document.body.classList.toggle('cards-collapsed');
+  $('cardsToggle').setAttribute('aria-expanded',collapsed?'false':'true');
+  $('cardsToggle').textContent=collapsed?'Kártyák ▸':'Kártyák ▾';
+});
 document.querySelectorAll('.diff').forEach(b=>b.addEventListener('click',()=>{
   difficulty=+b.dataset.diff;
   document.querySelectorAll('.diff').forEach(x=>x.classList.toggle('active',x===b));
@@ -10222,11 +10480,17 @@ buildArena();
 applyMapTheme(mapTheme);
 resize();
 newMatch('1v1');
+setTimeout(ensureAllThumbs,isSoftwareGL?900:250); /* minden kártya előnézete elkészül, kézben lévők elöl, az első képkocka után */
 buildShowcase();
 renderCollectionInfo();renderDetail();renderDeckList();renderHand();
-let prevT=performance.now();
+let prevT=performance.now(),lastRenderAt=0;
 function frame(now){
   requestAnimationFrame(frame);
+  /* Szoftveres GL-nél (gyenge eszköz, előnézeti környezet) a menü
+     képkockáit ritkítjuk, hogy a kártyaképek és a bemutató építése
+     is kapjon CPU-t, és az oldal ne akadjon be induláskor. */
+  if(isSoftwareGL&&now-lastRenderAt<66)return;
+  lastRenderAt=now;
   const dtMs=now-prevT;
   const dt=Math.min(.05,Math.max(0,dtMs/1000));prevT=now;
   adaptRenderScale(now,dtMs);
