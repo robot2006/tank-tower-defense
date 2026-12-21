@@ -100,7 +100,7 @@
   .basechip.enemy .who{color:#ff6b6b}
   .basechip .who small{color:inherit;opacity:.92}
   .clock small.kills{color:var(--gold);letter-spacing:.02em;font-size:.72rem}
-  .clock small.match-info{color:#dbe4ec;letter-spacing:.02em;font-size:.72rem;white-space:nowrap}
+  .clock small.match-info{color:#fff;letter-spacing:.02em;font-size:.78rem;font-weight:700;white-space:nowrap}
   /* Eredményképernyő: a statisztika görgethető része zsugorodik,
      a cím és a két gomb mindig teljesen látható marad, a gombokat
      sem a statisztika, sem a bal/jobb alsó eszközgombok, sem a
@@ -212,15 +212,18 @@
     .topbar .mode-label,.topbar .spacer{display:none}
     .topbar .btn{padding:.2rem .48rem;font-size:.8rem;white-space:nowrap;min-height:1.95rem}
     canvas#arena{height:calc(100dvh - 2.55rem)}
-    .hud-top{padding:.3rem .4rem;gap:.35rem}
-    .basechip{padding:.2rem .4rem;border-radius:.5rem}
-    .basechip .who{font-size:.74rem;white-space:nowrap}
+    .hud-top{padding:.3rem .4rem;gap:.35rem;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+    .basechip{padding:.2rem .4rem;border-radius:.5rem;min-width:0}
+    .basechip .who{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .basechip .who small{font-size:.63rem}
     #playerTowerLabel,#enemyTowerLabel,.tower-dash{display:none}
     .hpbar{height:.38rem;margin-top:.14rem}
     .clock{font-size:.95rem;padding:.14rem .45rem;border-radius:.5rem}
     .clock small{display:none}
     .clock small.kills{display:block;font-size:.6rem}
+    /* A pálya neve, a mód (1 vs 1 / 2 vs 2) és a nehézség mobilon is
+       mindig látszik a visszaszámlálás alatt, kompakt sorban. */
+    .clock small.match-info{display:block;font-size:.62rem;letter-spacing:0;line-height:1.25}
     .status-chips{display:none}
     .stats-panel{max-height:calc(100dvh - 12rem)}
     .settings-panel{max-height:calc(100dvh - 12rem);overflow-y:auto}
@@ -285,7 +288,7 @@
         <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span><span class="tower-dash"> - </span><span id="playerBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-player"><i id="playerBaseHp"></i></div>
       </div>
-      <div class="clock"><span id="clock">60:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="match-info" id="matchInfo">1v1 · Mező · Normál</small></div>
+      <div class="clock"><span id="clock">60:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="match-info" id="matchInfo">1 vs 1 · Mező · Normál</small></div>
       <div class="basechip right enemy">
         <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span><span class="tower-dash"> - </span><span id="enemyBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-enemy"><i id="enemyBaseHp"></i></div>
@@ -10213,9 +10216,10 @@ function updateHud(force){
   $('towerStatus').textContent=t0+' - '+t1;
   const fs=$('flakStatus');if(fs)fs.textContent=flakCount(h)+' / '+MAX_FLAK_PER_PLAYER;
   const as=$('artyStatus');if(as)as.textContent=artyCount(h)+' / '+MAX_ARTY_PER_PLAYER;
-  /* Felső HUD az óra alatt: mód (1v1/2v2), pálya és nehézség meccs közben is látszik */
+  /* Felső HUD a visszaszámlálás alatt: mód (1 vs 1 / 2 vs 2), pálya
+     neve és nehézség meccs közben végig látszik, mobilon is. */
   const mi=$('matchInfo');
-  if(mi){const t=(mode==='2v2'?'2v2':'1v1')+' · '+(MAP_NAMES[mapTheme]||mapTheme)+' · '+DIFF_NAMES[difficulty];
+  if(mi){const t=(mode==='2v2'?'2 vs 2':'1 vs 1')+' · '+(MAP_NAMES[mapTheme]||mapTheme)+' · '+DIFF_NAMES[difficulty];
     if(mi.textContent!==t)mi.textContent=t}
   renderStats();
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
