@@ -2726,13 +2726,6 @@ const tur=node(tank);tur.pos=[.24,1.62,0];
 cyl(tur,1.24,.06,dark,0,.02,0,'y',1.24,36);
 add(tur,geoCache.get('object279eTurret')||cacheGeo('object279eTurret',castTurretGeo(48,14)),paint);
 
-// Torony oldalsó kapaszkodók (szovjet deszantkorlát)
-for(const s of[-1,1]){
-  const pts=[[-1.12,.36,s*1.26],[-.58,.38,s*1.41],[.05,.38,s*1.42],[.58,.37,s*1.32]];
-  for(let i=0;i<pts.length-1;i++)rod(tur,pts[i],pts[i+1],.018,steel,8);
-  for(const p of pts)rod(tur,[p[0],p[1],p[2]*.92],p,.016,steel,6);
-}
-
 // Parancsnoki és töltőkezelői kupola + periszkópok + szellőzőgomb + antenna
 cyl(tur,.30,.12,paintSmooth,-.28,.76,-.50,'y',.28,22);
 for(let k=0;k<6;k++){
