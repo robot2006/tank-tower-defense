@@ -1549,13 +1549,6 @@ cyl(hull,.06,.02,Mat('#ede8cf',0,.3,null,{unlit:1}),2.59,1.38,-.52,'x');
 // Vezető & rádiós tetőnyílás + periszkóp
 for(const s of[-1,1]){cyl(hull,.22,.045,paintSmooth,1.72,1.86,s*.56);cyl(hull,.12,.03,steel,1.72,1.89,s*.56);box(hull,.14,.04,.16,dark,1.98,1.86,s*.56)}
 
-// Balkenkreuz matricák az oldalfalakon
-const crossMat=Mat('#ffffff',0,.6,decalTex('cross'));
-for(const s of[-1,1]){
-  const d=add(hull,planeGeo(.46,.46),crossMat,1.0,1.52,s*1.582,decalList);d.shadow=false;
-  if(s<0)d.rot[1]=Math.PI;
-}
-
 // Sárvédők (elöl/hátul csuklós), oldalsó keskeny láncvédők, vontatókábelek, szerszámos doboz
 for(const s of[-1,1]){
   box(hull,5.20,.032,.30,paintSmooth,-.05,1.16,s*1.71);
@@ -1676,10 +1669,15 @@ box(tur,.10,.76,1.50,paint,.90,.41,0).rot[2]=.085; // Kismértékben döntött h
 box(tur,.36,.52,1.12,paintSmooth,-1.48,.43,0);
 for(let i=0;i<4;i++)box(tur,.37,.02,1.08,dark,-1.48,.24+i*.12,0);
 
-// Toronyszám (204) + tartalék lánctagok a torony oldalain (Ausf. E)
+// Balkenkreuz a torony oldalán elöl, WoT mintára, a toronyoldal
+// ferde elülső szakaszára igazítva. A 204-es toronyszám és a tartalék
+// lánctagok mögötte vannak, így semmi nem takarja ki az emblémát.
+const crossMat=Mat('#ffffff',0,.6,decalTex('cross'));
 const numMat=Mat('#ffffff',0,.6,decalTex('num'));
 for(const s of[-1,1]){
-  const d=add(tur,planeGeo(.72,.36),numMat,-.08,.44,s*1.265,decalList);d.shadow=false;
+  const cross=add(tur,planeGeo(.42,.42),crossMat,0,0,0,decalList);cross.shadow=false;
+  orientFace(cross,[.443,.42,s*1.194],[.169,0,s*.986]);
+  const d=add(tur,planeGeo(.72,.36),numMat,-.16,.44,s*1.265,decalList);d.shadow=false;
   if(s<0)d.rot[1]=Math.PI;
   for(let i=0;i<5;i++){
     const a=(s>0?1:-1)*(1.85+i*.20);
@@ -1744,13 +1742,6 @@ add(hull,hexaGeo([-2.80,.49,-.96],[-2.80,.49,.96],[2.65,.49,.96],[2.65,.49,-.96]
 add(hull,hexaGeo([-3.32,1.18,-1.56],[-3.32,1.18,1.56],[2.42,1.18,1.56],[2.42,1.18,-1.56],[-2.94,1.85,-1.27],[-2.94,1.85,1.27],[2.46,1.85,1.27],[2.46,1.85,-1.27]),paint);
 add(hull,hexaGeo([2.42,1.18,-1.56],[2.42,1.18,1.56],[3.38,1.16,1.48],[3.38,1.16,-1.48],[2.46,1.85,-1.27],[2.46,1.85,1.27],[2.46,1.85,1.27],[2.46,1.85,-1.27]),paint);
 box(hull,.09,.07,2.98,paint,3.38,1.155,0);
-
-const crossMat=Mat('#ffffff',0,.6,decalTex('cross'));
-for(const s of[-1,1]){
-  const q=s>0?quadInfo([.4,1.18,1.56],[.4,1.85,1.27],[1.6,1.85,1.27],[1.6,1.18,1.56]):quadInfo([1.6,1.18,-1.56],[1.6,1.85,-1.27],[.4,1.85,-1.27],[.4,1.18,-1.56]);
-  const d=add(hull,planeGeo(.46,.46),crossMat,0,0,0,decalList);d.shadow=false;
-  orientFace(d,V3.add(q.ctr,V3.scale(q.n,.012)),q.n);
-}
 
 const spGeo=sphereGeo(.12,14,10),ringT=torusGeo(.045,.014,14,6);
 for(const s of[-1,1]){
@@ -1872,8 +1863,14 @@ add(tur,hexaGeo([-.22,.02,-1.23],[-.22,.02,1.23],[.40,.02,1.18],[.40,.02,-1.18],
 add(tur,hexaGeo([-1.78,.09,-.86],[-1.78,.09,.86],[-.22,.02,1.23],[-.22,.02,-1.23],[-1.56,.87,-.61],[-1.56,.87,.61],[-.22,.91,.87],[-.22,.91,-.87]),paint);
 add(tur,hexaGeo([-1.94,.10,-.64],[-1.94,.10,.64],[-1.78,.09,.86],[-1.78,.09,-.86],[-1.70,.87,-.45],[-1.70,.87,.45],[-1.56,.87,.61],[-1.56,.87,-.61]),paint);
 
+// Balkenkreuz a torony oldalának középső, döntött falán, WoT mintára.
+// A 204-es toronyszám és a tartalék lánctagok a torony hátsó oldalán
+// vannak mögötte, így semmi nem takarja ki az emblémát.
+const crossMat=Mat('#ffffff',0,.6,decalTex('cross'));
 const numMat=Mat('#ffffff',0,.6,decalTex('num'));
 for(const s of[-1,1]){
+  const cross=add(tur,planeGeo(.48,.48),crossMat,0,0,0,decalList);cross.shadow=false;
+  orientFace(cross,[.101,.467,s*1.052],[.04,.35,s*.94]);
   const q=s>0?quadInfo([-1.78,.09,.86],[-1.56,.87,.61],[-.22,.91,.87],[-.22,.02,1.23]):quadInfo([-.22,.02,-1.23],[-.22,.91,-.87],[-1.56,.87,-.61],[-1.78,.09,-.86]);
   const pNum=V3.add(q.ctr,[.45,.04,0]);
   const d=add(tur,planeGeo(.76,.38),numMat,0,0,0,decalList);d.shadow=false;
@@ -2864,6 +2861,7 @@ const whiteM=Mat('#e8e6da',.1,.5,null);
     for(const y of[1.85,2.25,2.65]){
       const xMax=1.05-(y-1.44)*.952-.28;
       for(let x=-3.45;x<xMax;x+=.58){
+        if(y>2&&x>-2.55&&x<-1.55)continue; // a Balkenkreuz sávja szabadon marad
         const b=box(hull,.17,.05,.06,paintSmooth,x,y,s*(hw(y)+.02));b.rot[0]=-s*.256;
         const t=box(hull,.05,.11,.05,paintSmooth,x+.05,y-.05,s*(hw(y)+.075));t.rot[0]=-s*.256;
       }
@@ -2872,7 +2870,9 @@ const whiteM=Mat('#e8e6da',.1,.5,null);
     for(const x of[-3.40,-2.25,-1.10])box(hull,.09,.12,.07,dark,x,2.90,s*(hw(2.90)+.03));
     const tb=box(hull,1.10,.19,.09,paintSmooth,-3.55,1.66,s*(hw(1.66)+.045));tb.rot[0]=-s*.256;
   }
-  // Balkenkreuz a felső felépítmény hátsó oldalán
+  // Balkenkreuz a felső felépítmény oldalának közepén, WoT mintára.
+  // Tornya nincs, ez a torony megfelelője; a rögzítőhorgok ezen a
+  // sávon kimaradnak, a tisztítórúd feljebb fut, így semmi nem takarja.
   const crossTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
     const g=c.getContext('2d');g.clearRect(0,0,256,256);
     const bar=(w,h,col)=>{g.fillStyle=col;g.fillRect(128-w/2,128-h/2,w,h);g.fillRect(128-h/2,128-w/2,h,w)};
@@ -2880,8 +2880,8 @@ const whiteM=Mat('#e8e6da',.1,.5,null);
     return makeTex(c,false)})();
   const crossM=Mat('#ffffff',0,.6,crossTex);
   for(const s of[-1,1]){
-    const d=add(hull,planeGeo(.54,.54),crossM,0,0,0,decalList);d.shadow=false;
-    orientFace(d,[-3.92,2.70,s*(hw(2.70)+.015)],[0,.254,s*.967]);
+    const d=add(hull,planeGeo(.74,.74),crossM,0,0,0,decalList);d.shadow=false;
+    orientFace(d,[-2.05,2.32,s*(hw(2.32)+.02)],[0,.254,s*.967]);
   }
 }
 
