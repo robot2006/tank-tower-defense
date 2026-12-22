@@ -72,20 +72,31 @@
   /* Kijelölt egység statisztikakártyája a csatatéren: a tank fölött
      lebeg, követi, máshova koppintva eltűnik. A koppintás átmegy
      rajta, így a mögötte lévő tankra vagy földre is lehet nyomni. */
-  .unit-card{position:absolute;left:0;top:0;z-index:6;width:15.5rem;max-width:72vw;pointer-events:none;
+  .unit-card{position:absolute;left:0;top:0;z-index:6;width:min(22rem,94vw);pointer-events:none;
     background:rgba(10,15,20,.93);border:1px solid var(--gold);border-radius:.75rem;
-    padding:.5rem .7rem .55rem;box-shadow:0 10px 28px #000a;color:#fff;will-change:transform}
+    padding:.45rem .65rem .5rem;box-shadow:0 10px 28px #000a;color:#fff;will-change:transform}
   .unit-card[hidden]{display:none}
-  .unit-card .uc-name{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:1rem;line-height:1.15;padding-right:1.9rem}
-  .unit-card .uc-close{position:absolute;top:.3rem;right:.3rem;width:1.9rem;height:1.9rem;min-height:0;padding:0;border-radius:50%;border:1px solid #ffffff44;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:1.05rem;line-height:1;pointer-events:auto;cursor:pointer}
+  .unit-card .uc-name{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.98rem;line-height:1.15;padding-right:1.9rem}
+  .unit-card .uc-close{position:absolute;top:.3rem;right:.3rem;width:1.75rem;height:1.75rem;min-height:0;padding:0;border-radius:50%;border:1px solid #ffffff44;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:1rem;line-height:1;pointer-events:auto;cursor:pointer}
   .unit-card .uc-close:active{background:#0369a1}
-  .unit-card .uc-sub{font-size:.78rem;font-weight:700;color:#cfdae3;line-height:1.2;margin-bottom:.3rem}
+  .unit-card .uc-sub{font-size:.76rem;font-weight:700;color:#cfdae3;line-height:1.2;margin-bottom:.25rem}
   .unit-card .uc-sub .friendly{color:#4ade80}
   .unit-card .uc-sub .enemy{color:#ff6b6b}
-  .unit-card .uc-row{display:flex;justify-content:space-between;gap:.8rem;font-weight:600;font-size:.88rem;line-height:1.35;color:#dbe4ec}
-  .unit-card .uc-row b{color:#fff;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-  .unit-card .uc-kills{margin-top:.3rem;padding-top:.3rem;border-top:1px solid #ffffff26;font-weight:600;font-size:.88rem;line-height:1.35;color:#dbe4ec}
+  .unit-card .uc-line{font-weight:600;font-size:.82rem;line-height:1.32;color:#dbe4ec}
+  .unit-card .uc-line b{color:#fff;font-variant-numeric:tabular-nums}
+  .unit-card .uc-kills{margin-top:.3rem;padding-top:.3rem;border-top:1px solid #ffffff26;font-weight:600;font-size:.82rem;line-height:1.32;color:#dbe4ec}
   .unit-card .uc-kills b{color:var(--gold)}
+  .unit-card.tower{width:min(23rem,96vw)}
+  .unit-card .uc-gun{margin-top:.3rem;padding-top:.3rem;border-top:1px solid #ffffff26;font-weight:600;font-size:.82rem;line-height:1.32;color:#dbe4ec}
+  .unit-card .uc-gun b{color:var(--gold)}
+  .unit-card .uc-gun span{display:block}
+  @media (max-height:540px){
+    .unit-card{padding:.35rem .55rem .4rem}
+    .unit-card .uc-name{font-size:.9rem}
+    .unit-card .uc-sub{font-size:.7rem;margin-bottom:.15rem}
+    .unit-card .uc-line,.unit-card .uc-kills,.unit-card .uc-gun{font-size:.76rem;line-height:1.22}
+    .unit-card .uc-gun,.unit-card .uc-kills{margin-top:.22rem;padding-top:.22rem}
+  }
   .unit-sel-ring{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border:2px solid var(--gold);
     border-radius:50%;box-shadow:0 0 0 1px #0009,0 0 14px #fbbf2477;will-change:transform}
   .unit-sel-ring[hidden]{display:none}
@@ -328,7 +339,7 @@
     </div>
     <div class="toast" id="toast"></div>
     <div class="unit-sel-ring" id="unitSelRing" hidden></div>
-    <div class="unit-card" id="unitCard" hidden role="group" aria-label="Kijelölt egység statisztikája"></div>
+    <div class="unit-card" id="unitCard" hidden role="group" aria-label="Kijelölt egység vagy Flakturm statisztikája"></div>
     <div class="errbar" id="errbar"></div>
     <div class="overlay" id="menuOverlay">
       <h1>Tank Tower Defense</h1>
@@ -431,7 +442,7 @@
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
-        <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva vagy a kártya X gombjával eltűnik.</li>
+        <li>Csatatéren bármelyik lerakott egységre és bármelyik Flakturmra is rányomhatsz: kis statisztikakártya jelenik meg a páncéljával (tanknál test és torony elöl, oldalt, hátul, Flakturmnál a betonpáncél), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártyán minden löveg tulajdonsága is rajta van: űrméret és lőszertípus, átlagsebzés, átütés (gold lőszerrel együtt, ha van), újratöltés, lőtáv, szórás és sebzés másodpercenként, táras, ikercsöves és sortüzes lövegeknél a külön mechanikával. Flakturmnál a középső iker 128 mm-es fő löveg és a négy sarok 88 mm-es löveg külön sorban szerepel, mindegyiknél a saját kiosztott sebzésével és kilövéseivel. A kártya követi az egységet és élőben frissül, másik egységre vagy Flakturmra nyomva átvált, a földre nyomva vagy a kártya X gombjával eltűnik.</li>
         <li>A festés a pályához igazodik: lerakáskor 93 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 7 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
       </ul>
     </details>
@@ -8092,13 +8103,17 @@ function makeStructure(owner,x,z,lane,hp){
       barrels:1,barrelsLoaded:1,readyBarrels:[0],reloadingBarrels:[],splitReload:false,
       cooldown:1.1+i*.6,burstTimer:0,shotT:9,shotTs:[9],lastTarget:null,
       flashInt:0,muzzle:null,muzzleDist:4.4,muzzleOff:0,muzzleY:GROUND_Y+14.9,
+      dealt:0,killList:[],isCornerGun:true,ownerStructure:null,
       view:cv,phase:i*1.71};
   });
-  return{owner,team:owner.team,kind:'flakturm',x,z,lane,hp,maxHp:hp,
+  const structure={owner,team:owner.team,kind:'flakturm',x,z,lane,hp,maxHp:hp,
+    dealt:0,mainDealt:0,cornerDealt:0,blocked:0,killList:[],mainKillList:[],cornerKillList:[],
     dmg:560,barrels:2,barrelsLoaded:2,readyBarrels:[0,1],reloadingBarrels:[],splitReload:true,pen:352,shell:'AP',caliber:128,disp:.30,armor:[180,180,180],turretArmor:[180,180,180],
     reload:18,range:108,radius:6.2,height:18.6,cornerGuns, /* iker 128 mm: csövenként 560 sebzés, 352 mm átütés (mint a Waffenträger auf E 100 goldlőszere), osztott újratöltés csövenként 9 mp, összesen 18 mp, Zwilling-mechanika; lőtáv 108 m, kb. fél pálya, a hídtól fedi a saját térfelet */cooldown:2.5,burstTimer:0,lastTarget:null,
     dead:false,heading:owner.team===0?0:Math.PI,turret:view.turret,flag:view.flag,bars:view.bars,view,
     shotT:9,shotTs:[9,9],name:owner.short.replace(' Bot','')+' Flakturm',tag:null,speed:0,phase:Math.random()*6.28};
+  for(const gun of cornerGuns)gun.ownerStructure=structure;
+  return structure;
 }
 function clearMatchViews(){
   selectUnit(null);
@@ -8509,6 +8524,16 @@ function damage(ent,amount,attackerTeam,label,color,opts){
   if(attacker&&attacker.card){
     attacker.dealt=(attacker.dealt||0)+applied;
     if(isStruct)attacker.dealtTower=(attacker.dealtTower||0)+applied;
+  }else if(attacker&&attacker.kind==='flakturm'){
+    /* Flakturm fő lövege: a torony összesenje és a fő löveg sajátja is nő */
+    attacker.dealt=(attacker.dealt||0)+applied;
+    attacker.mainDealt=(attacker.mainDealt||0)+applied;
+  }else if(attacker&&attacker.ownerStructure){
+    /* Saroklöveg: a löveg, a saroklövegek együtt és a torony összesenje is nő */
+    attacker.dealt=(attacker.dealt||0)+applied;
+    const st=attacker.ownerStructure;
+    st.dealt=(st.dealt||0)+applied;
+    st.cornerDealt=(st.cornerDealt||0)+applied;
   }
   ent.hp=Math.max(0,ent.hp-applied);
   if(!(opts&&opts.noFloater)){
@@ -8532,6 +8557,7 @@ function damage(ent,amount,attackerTeam,label,color,opts){
         [rand(-2.8,2.8),rand(1,4),rand(-2.8,2.8)],i%3?'#8a7a5c':'#e08a3c',rand(.9,2),rand(1.2,2.4),2.4,.5);
     playSound('boom');
     if(isStruct){
+      if(selectedUnit===ent)selectUnit(null); /* lerombolt Flakturm kártyája eltűnik */
       shake=Math.max(shake,.55);
       const root=ent.view&&ent.view.store&&ent.view.store.roots[0];
       if(root)root.vis=false;
@@ -8546,6 +8572,17 @@ function damage(ent,amount,attackerTeam,label,color,opts){
       if(attacker&&attacker.card){
         if(!attacker.killList)attacker.killList=[];
         attacker.killList.push(ent.name);
+      }else if(attacker&&attacker.kind==='flakturm'){
+        if(!attacker.killList)attacker.killList=[];
+        if(!attacker.mainKillList)attacker.mainKillList=[];
+        attacker.killList.push(ent.name);attacker.mainKillList.push(ent.name);
+      }else if(attacker&&attacker.ownerStructure){
+        const st=attacker.ownerStructure;
+        if(!attacker.killList)attacker.killList=[];
+        if(!st.killList)st.killList=[];
+        if(!st.cornerKillList)st.cornerKillList=[];
+        attacker.killList.push(ent.name);
+        st.killList.push(ent.name);st.cornerKillList.push(ent.name);
       }
       if(selectedUnit===ent)selectUnit(null); /* kilőtt tank kártyája eltűnik */
       ent.fireT=0;
@@ -8858,7 +8895,7 @@ function resolveHit(target,proj,splashFactor,hitPos){
      és át nem ütésnél a teljes sebzésdobás, HE repesznél a páncél
      által megfogott rész, lánctalptalálatnál a testet el nem érő
      sebzés számít felfogottnak. */
-  const blockDmg=v=>{if(target.card)target.blocked=(target.blocked||0)+Math.max(0,Math.round(v))};
+  const blockDmg=v=>{if(target.card||target.kind==='flakturm')target.blocked=(target.blocked||0)+Math.max(0,Math.round(v))};
   if(hit.zone==='track'&&!hit.autoRicochet&&hit.pen>=hit.eff){
     /* Lánctalp találat: mozgásképtelen, HP csak ha a testet is átüti */
     if(target.trackT<=0){
@@ -11263,49 +11300,59 @@ function renderStats(){
   for(const c of CARDS)h+=row(c.name,st.destroyed[0][c.id]||0,st.destroyed[1][c.id]||0);
   grid.innerHTML=h;
 }
-/* ===== Kijelölt egység statisztikakártyája =====
-   Csatatéren bármelyik lerakott tankra koppintva kis kártya jelenik
-   meg fölötte: páncél, felfogott és kiosztott sebzés, kilövések
-   darabszámmal és név szerint (többszörös kilövésnél x2, x3).
-   A kártya követi a tankot és élőben frissül, másik tankra
-   koppintva átvált, földre koppintva eltűnik. */
+/* ===== Kijelölt egység és Flakturm statisztikakártyája =====
+   Csatatéren bármelyik lerakott egységre és bármelyik Flakturmra
+   koppintva kis kártya jelenik meg: páncél, felfogott és kiosztott
+   sebzés, kilövések darabszámmal és név szerint (többszörös
+   kilövésnél x2, x3), plusz minden löveg tulajdonsága. Flakturmnál
+   a középső iker 128 mm-es fő löveg és a négy sarok 88 mm-es löveg
+   külön blokkban szerepel, a saját kiosztott sebzésükkel és
+   kilövéseikkel. A kártya követi az egységet és élőben frissül,
+   másik egységre vagy Flakturmra koppintva átvált, földre koppintva
+   eltűnik. */
 let selectedUnit=null,unitCardSig='';
 function selectUnit(u){
   selectedUnit=u;unitCardSig='';
   if(!u){$('unitCard').hidden=true;$('unitSelRing').hidden=true}
 }
-/* Tank kiválasztása képernyő-koordinátákban: azt mérjük, amit a
-   játékos lát. A tank talptól a torony tetejéig tartó, képernyőre
-   vetített tengelyétől mért távolság számít, bőkezű koppintási
+/* Egység vagy Flakturm kiválasztása képernyő-koordinátákban: azt
+   mérjük, amit a játékos lát. A talptól a tetejéig tartó, képernyőre
+   vetített tengelytől mért távolság számít, bőkezű koppintási
    sugárral, mert alap zoomon a tank telefonon csak pár képpont
    széles. (A korábbi világ-koordinátás sugárszámítás hibás volt:
    a sugár paraméterét nem osztotta el a vízszintes iránykomponensek
    négyzetösszegével, így minden koppintás kb. 50 méterrel a tank
    mellé esett, és sosem jelent meg a kártya.)
-   strict=true lerakási kártya kiválasztásakor: ilyenkor csak a
-   tankra pontosan rányomva jön elő a statisztika, a tank mellé
-   nyomva továbbra is lerakás történik. */
+   strict=true lerakási kártya kiválasztásakor: ilyenkor csak az
+   egységre vagy Flakturmra pontosan rányomva jön elő a statisztika,
+   mellé nyomva továbbra is lerakás történik. Átfedésnél a tank
+   nyer a Flakturm előtt, hogy a torony előtt álló tankra is rá
+   lehessen nyomni. */
 function pickUnitAt(clientX,clientY,strict){
   if(!S||!S.running||S.over)return null;
   const rect=cv.getBoundingClientRect();
   const tx=clientX-rect.left,ty=clientY-rect.top;
   const VP=cameraVP();
   let best=null,bestScore=1e9;
-  for(const u of S.units){
+  for(const u of [...S.units,...S.structures]){
     if(u.dead)continue;
+    const isTower=u.kind==='flakturm';
     const base=project(VP,u.x,GROUND_Y+.15,u.z,rect);
     const top=project(VP,u.x,GROUND_Y+u.height+1.1,u.z,rect);
     if(!base||!top)continue;
     const edge=project(VP,u.x+u.radius,GROUND_Y+.15,u.z,rect);
     const radiusPx=edge?Math.abs(edge[0]-base[0]):20;
-    const reach=strict?clamp(radiusPx*1.15,14,90):clamp(radiusPx*1.35,42,120);
+    const reach=isTower
+      ?(strict?clamp(radiusPx*1.3,36,240):clamp(radiusPx*1.3,54,320))
+      :(strict?clamp(radiusPx*1.15,14,90):clamp(radiusPx*1.35,42,120));
     const vx=top[0]-base[0],vy=top[1]-base[1];
     const len2=vx*vx+vy*vy||1;
     const t=clamp(((tx-base[0])*vx+(ty-base[1])*vy)/len2,0,1);
     const dist=Math.hypot(tx-(base[0]+vx*t),ty-(base[1]+vy*t));
     if(dist>reach)continue;
-    /* Átfedésnél a kamerához közelebbi (nagyobb z) tank nyer. */
-    const score=dist/reach-clamp(u.z,-65,65)*.0012;
+    /* Átfedésnél a kamerához közelebbi (nagyobb z) egység nyer,
+       a Flakturm kis hátránnyal indul a tankokkal szemben. */
+    const score=dist/reach-clamp(u.z,-65,65)*.0012+(isTower?.25:0);
     if(score<bestScore){bestScore=score;best=u}
   }
   return best;
@@ -11313,53 +11360,150 @@ function pickUnitAt(clientX,clientY,strict){
 $('unitCard').addEventListener('click',e=>{
   if(e.target.closest('.uc-close'))selectUnit(null);
 });
+/* Lövegtulajdonságok kiírása a statisztikakártyára: űrméret,
+   lőszertípus, átlagsebzés, átütés, újratöltés, lőtáv, szórás és
+   sebzés/másodperc, a táras, csövenként töltő és sortüzes
+   mechanikával együtt. */
+const fmtStatNum=v=>String(Math.round(v*100)/100).replace('.',',');
+function gunReloadText(gun,card){
+  if(card&&card.magazine)
+    return card.magazine+'-as tár, '+fmtStatNum(card.intraReload)+' mp/lövés, tár '+fmtStatNum(card.clipReload)+' mp';
+  if(gun.salvoReload||(card&&card.salvoReload))
+    return 'egyes '+fmtStatNum(gun.reload/(gun.barrels||1))+' mp, sortűz után '+fmtStatNum(gun.reload)+' mp';
+  if(gun.splitReload||(card&&card.splitReload))
+    return fmtStatNum(gun.reload)+' mp ('+fmtStatNum(gun.reload/(gun.barrels||1))+' mp/cső)';
+  return fmtStatNum(gun.reload)+' mp';
+}
+function gunDps(gun,card){
+  if(card&&card.magazine)
+    return gun.dmg*card.magazine/(card.clipReload+(card.magazine-1)*card.intraReload);
+  return gun.dmg*(gun.barrels||1)/gun.reload;
+}
+function gunBlockHtml(title,gun,opts){
+  opts=opts||{};
+  const barrels=gun.barrels||1;
+  const caliberLabel=(opts.count?opts.count+'×':'')+(barrels>1?barrels+'×':'')+gun.caliber+' mm '+gun.shell;
+  const damageText=opts.damageText||((barrels>1?barrels+'×'+gun.dmg:gun.dmg)+' (±25%)');
+  const penText=gun.pen+' mm'+(gun.goldPen?' (gold 20% '+gun.goldPen+')':'');
+  const dps=opts.dps!==undefined?opts.dps:gunDps(gun,opts.card);
+  const extra=[opts.note,opts.statsText].filter(Boolean).join(' · ');
+  return '<div class="uc-gun"><b>'+title+': '+caliberLabel+'</b>'
+    +(opts.ready?' · '+opts.ready:'')
+    +'<span>Sebz. '+damageText+' · Átüt. '+penText+' · Töltés '+gunReloadText(gun,opts.card)+'</span>'
+    +'<span>Lőtáv '+(opts.rangeLabel||fmtRange(gun.range)+' m')
+    +' · Szórás '+gun.disp.toFixed(2).replace('.',',')
+    +' · Sebz./mp '+Math.round(dps)+(opts.dpsLabel?' '+opts.dpsLabel:'')+'</span>'
+    +(extra?'<span>'+extra+'</span>':'')
+    +'</div>';
+}
 function unitCardHtml(u){
-  const row=(label,value)=>'<div class="uc-row"><span>'+label+'</span><b>'+value+'</b></div>';
-  const armorText=a=>a[0]+' / '+a[1]+' / '+a[2]+' mm';
-  const turretLabel=u.card.casemate?'Felső felépítmény':u.card.kind==='flak'?'Lövegpajzs':'Torony';
-  let status='';
-  if(u.fireT>0)status='Ég!';
-  else if(u.trackT>0)status='Lánctalp sérült ('+u.trackT.toFixed(1).replace('.',',')+' mp)';
+  const line=text=>'<div class="uc-line">'+text+'</div>';
+  const armorText=a=>a[0]+'/'+a[1]+'/'+a[2]+' mm';
   const counts=new Map();
   for(const n of u.killList||[])counts.set(n,(counts.get(n)||0)+1);
   const killText=counts.size?
     [...counts.entries()].map(([n,c])=>n+(c>1?' ×'+c:'')).join(', '):'még nincs';
-  return '<button type="button" class="uc-close" aria-label="Statisztikakártya bezárása">×</button>'
+  const head='<button type="button" class="uc-close" aria-label="Statisztikakártya bezárása">×</button>'
     +'<div class="uc-name">'+u.name+'</div>'
     +'<div class="uc-sub"><span class="'+(u.team===0?'friendly':'enemy')+'">'
-    +(u.team===0?'Saját':'Ellenséges')+' · '+u.owner.name+'</span>'
-    +(u.card.role?' · '+u.card.role:'')+(status?' · '+status:'')+'</div>'
-    +row('HP',Math.ceil(u.hp)+' / '+u.maxHp)
-    +row('Páncél, test (elöl/oldalt/hátul)',armorText(u.armor))
-    +row(turretLabel+' (elöl/oldalt/hátul)',armorText(u.turretArmor||u.armor))
-    +row('Kiosztott sebzés',Math.round(u.dealt||0))
-    +((u.dealtTower||0)>=1?row('ebből Flakturmnnak',Math.round(u.dealtTower)):'')
-    +row('Felfogott sebzés',Math.round(u.blocked||0))
-    +'<div class="uc-kills">Kilövések: <b>'+(u.killList?u.killList.length:0)+'</b><br>'+killText+'</div>';
+    +(u.team===0?'Saját':'Ellenséges')+' · '+u.owner.name+'</span>';
+  const kills='<div class="uc-kills">Kilövések: <b>'+(u.killList?u.killList.length:0)+'</b> · '+killText+'</div>';
+  if(u.kind==='flakturm'){
+    const corner=u.cornerGuns&&u.cornerGuns[0];
+    const cornerReady=(u.cornerGuns||[]).filter(g=>g.readyBarrels.length&&g.cooldown<=0).length;
+    const cornerDps=(u.cornerGuns||[]).reduce((a,g)=>a+gunDps(g),0);
+    return head+' · Flakturm</div>'
+      +line('HP <b>'+Math.ceil(u.hp)+'/'+u.maxHp+'</b> · Páncél <b>'+armorText(u.armor)+'</b> (elöl/oldalt/hátul)')
+      +line('Kiosztott sebzés <b>'+Math.round(u.dealt||0)+'</b> · Felfogott <b>'+Math.round(u.blocked||0)+'</b>')
+      +gunBlockHtml('Fő löveg',u,{
+        ready:'töltve '+u.barrelsLoaded+'/'+u.barrels+' cső',
+        note:'Sortűz '+u.dmg+'+ HP célra, ha mindkét cső töltve van',
+        statsText:'Kiosztott '+Math.round(u.mainDealt||0)+' · Kilövés '+(u.mainKillList?u.mainKillList.length:0)})
+      +(corner?gunBlockHtml('Saroklövegek',corner,{
+        count:u.cornerGuns.length,
+        damageText:corner.dmg+'/löveg (±25%)',
+        dps:cornerDps,dpsLabel:'összesen',
+        ready:cornerReady+'/'+u.cornerGuns.length+' kész',
+        note:'Külön cél és külön töltés mind a négynél',
+        statsText:'Kiosztott '+Math.round(u.cornerDealt||0)+' · Kilövés '+(u.cornerKillList?u.cornerKillList.length:0)}):'')
+      +kills;
+  }
+  const card=u.card;
+  const turretLabel=card.casemate?'Felső felépítmény':card.kind==='flak'?'Lövegpajzs':'Torony';
+  let status='';
+  if(u.fireT>0)status='Ég!';
+  else if(u.trackT>0)status='Lánctalp sérült ('+u.trackT.toFixed(1).replace('.',',')+' mp)';
+  const dep=card.gunDep!==undefined?card.gunDep:-3.4;
+  const elev=card.gunElev!==undefined?card.gunElev:17.2;
+  const traverseText=card.gunTraverse!==undefined
+    ?'Oldalirány '+(Array.isArray(card.gunTraverse)?card.gunTraverse[0]+' / +'+card.gunTraverse[1]+'°':'±'+card.gunTraverse+'°')
+    :'Toronyfordulás '+Math.round(card.traverse*57.3)+'°/mp';
+  let gunNote='Kitérítés '+fmtStatNum(dep)+' / +'+fmtStatNum(elev)+'° · '+traverseText;
+  if(u.splash)gunNote+=' · Terület '+fmtRange(u.splash)+' m sugárban';
+  if(card.splitReload)gunNote+=' · Sortűz '+u.dmg+'+ HP célra';
+  if(card.salvoReload)gunNote+=' · Sortűz max 800 HP célra vagy végszükségben';
+  const ready=card.magazine?'tár '+u.magLeft+'/'+card.magazine
+    :u.barrels>1?'töltve '+u.barrelsLoaded+'/'+u.barrels+' cső'
+    :(u.readyBarrels.length&&u.cooldown<=0?'töltve':'töltődik');
+  return head+(card.role?' · '+card.role:'')+(status?' · '+status:'')+'</div>'
+    +line('HP <b>'+Math.ceil(u.hp)+'/'+u.maxHp+'</b> · Kiosztott <b>'+Math.round(u.dealt||0)+'</b>'
+      +((u.dealtTower||0)>=1?' (ebből Flakturmnnak <b>'+Math.round(u.dealtTower)+'</b>)':'')
+      +' · Felfogott <b>'+Math.round(u.blocked||0)+'</b>')
+    +line('Páncél test <b>'+armorText(u.armor)+'</b> · '+turretLabel.toLowerCase()+' <b>'+armorText(u.turretArmor||u.armor)+'</b> (elöl/oldalt/hátul)')
+    +gunBlockHtml('Löveg',u,{card,ready,rangeLabel:rangeText(card),note:gunNote})
+    +kills;
 }
 function renderUnitCard(VP,rect){
   const card=$('unitCard'),ring=$('unitSelRing');
   if(!selectedUnit)return;
   const u=selectedUnit;
-  if(u.dead||!S||!S.units.includes(u)){selectUnit(null);return}
+  if(u.dead||!S||(!S.units.includes(u)&&!S.structures.includes(u))){selectUnit(null);return}
+  const isTower=u.kind==='flakturm';
   const top=project(VP,u.x,GROUND_Y+u.height+.7,u.z,rect);
   const base=project(VP,u.x,GROUND_Y+.15,u.z,rect);
   if(!top||!base||top[0]<-80||top[0]>rect.width+80||top[1]<-40||top[1]>rect.height+40){
     card.hidden=true;ring.hidden=true;return;
   }
+  const cornerReady=isTower?(u.cornerGuns||[]).filter(g=>g.readyBarrels.length&&g.cooldown<=0).length:0;
+  const readySig=isTower?u.barrelsLoaded+'/'+cornerReady
+    :u.card.magazine?u.magLeft
+    :u.barrelsLoaded+'/'+(u.readyBarrels.length&&u.cooldown<=0?1:0);
   const sig=[u.name,Math.ceil(u.hp),Math.round(u.dealt||0),Math.round(u.blocked||0),
-    u.killList?u.killList.length:0,u.fireT>0?1:0,
+    Math.round(u.mainDealt||0),Math.round(u.cornerDealt||0),
+    u.killList?u.killList.length:0,
+    u.mainKillList?u.mainKillList.length:0,
+    u.cornerKillList?u.cornerKillList.length:0,
+    readySig,u.fireT>0?1:0,
     u.trackT>0?Math.ceil(u.trackT*2):0].join('|');
+  card.classList.toggle('tower',isTower);
   if(sig!==unitCardSig){unitCardSig=sig;card.innerHTML=unitCardHtml(u)}
   card.hidden=false;ring.hidden=false;
   const w=card.offsetWidth,h=card.offsetHeight;
   const cx=clamp(top[0]-w/2,6,Math.max(6,rect.width-w-6));
-  let cy=top[1]-h-16;
-  if(cy<58)cy=Math.min(rect.height-h-6,base[1]+20); /* felül nincs hely: a tank alá kerül */
+  /* A kártya nem lóghat a csatatér aljára ragadó dokk és a fölötte
+     lebegő tipp alá, különben a kilövések sora takarva lenne. */
+  let maxBottom=rect.height-6;
+  const dock=document.querySelector('.dock-sticky');
+  if(dock){const dr=dock.getBoundingClientRect();
+    if(dr.top>rect.top&&dr.top<rect.bottom)maxBottom=Math.min(maxBottom,dr.top-rect.top-6)}
+  const hintEl=$('hint');
+  if(hintEl&&hintEl.offsetParent!==null){const hr=hintEl.getBoundingClientRect();
+    if(hr.top>rect.top&&hr.top<rect.bottom)maxBottom=Math.min(maxBottom,hr.top-rect.top-6)}
+  const maxCy=Math.max(6,maxBottom-h);
+  let cy;
+  if(isTower){
+    /* A Flakturm magas, a kártya a torony közepe mellé, a képernyőn
+       belülre kerül, nem a teteje fölé. */
+    cy=clamp((top[1]+base[1])/2-h/2,6,maxCy);
+  }else{
+    cy=top[1]-h-16;
+    if(cy<58)cy=Math.min(maxCy,base[1]+20); /* felül nincs hely: a tank alá kerül */
+    cy=clamp(cy,6,maxCy);
+  }
   card.style.transform='translate3d('+Math.round(cx)+'px,'+Math.round(cy)+'px,0)';
   const p1=project(VP,u.x-u.radius,GROUND_Y+.15,u.z,rect);
   const p2=project(VP,u.x+u.radius,GROUND_Y+.15,u.z,rect);
-  const rw=p1&&p2?clamp(Math.abs(p2[0]-p1[0]),36,220):56;
+  const rw=p1&&p2?clamp(Math.abs(p2[0]-p1[0]),36,isTower?320:220):56;
   ring.style.width=rw+'px';ring.style.height=(rw*.42)+'px';
   ring.style.transform='translate3d('+Math.round(base[0])+'px,'+Math.round(base[1])+'px,0) translate(-50%,-50%)';
 }
@@ -11469,8 +11613,8 @@ function ptrEnd(e){
     const now=performance.now();
     if(selected>=0){
       /* Lerakási kártyával a kézben is előjön a statisztika, ha
-         pontosan egy lent lévő tankra nyomsz rá (oda amúgy sem
-         lehetne lerakni); a tank mellé nyomva lerakás történik. */
+         pontosan egy lent lévő egységre vagy Flakturmra nyomsz rá
+         (oda amúgy sem lehetne lerakni); mellé nyomva lerakás történik. */
       const picked=pickUnitAt(e.clientX,e.clientY,true);
       if(picked){
         selected=-1;deployZone.vis=false;
@@ -11478,8 +11622,9 @@ function ptrEnd(e){
       }else{selectUnit(null);deployAt(e.clientX,e.clientY)}
     }
     else{
-      /* Tankra koppintva statisztikakártya, földre koppintva eltűnik.
-         Dupla koppintás a földön továbbra is zoomol. */
+      /* Egységre vagy Flakturmra koppintva statisztikakártya,
+         földre koppintva eltűnik. Dupla koppintás a földön
+         továbbra is zoomol. */
       const picked=pickUnitAt(e.clientX,e.clientY);
       if(picked){selectUnit(picked);lastTapAt=0}
       else{
