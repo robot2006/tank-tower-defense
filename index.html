@@ -69,6 +69,28 @@
   .mana-regen-tag.on{display:inline-block}
   .toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(10,14,18,.88);border:1px solid var(--gold);color:#fff;font-weight:700;padding:.4rem .9rem;border-radius:99px;z-index:6;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;max-width:94%}
   .toast.show{opacity:1}
+  /* Kijelölt egység statisztikakártyája a csatatéren: a tank fölött
+     lebeg, követi, máshova koppintva eltűnik. A koppintás átmegy
+     rajta, így a mögötte lévő tankra vagy földre is lehet nyomni. */
+  .unit-card{position:absolute;left:0;top:0;z-index:6;width:15.5rem;max-width:72vw;pointer-events:none;
+    background:rgba(10,15,20,.93);border:1px solid var(--gold);border-radius:.75rem;
+    padding:.5rem .7rem .55rem;box-shadow:0 10px 28px #000a;color:#fff;will-change:transform}
+  .unit-card[hidden]{display:none}
+  .unit-card .uc-name{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:1rem;line-height:1.15}
+  .unit-card .uc-sub{font-size:.78rem;font-weight:700;color:#cfdae3;line-height:1.2;margin-bottom:.3rem}
+  .unit-card .uc-sub .friendly{color:#4ade80}
+  .unit-card .uc-sub .enemy{color:#ff6b6b}
+  .unit-card .uc-row{display:flex;justify-content:space-between;gap:.8rem;font-weight:600;font-size:.88rem;line-height:1.35;color:#dbe4ec}
+  .unit-card .uc-row b{color:#fff;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .unit-card .uc-kills{margin-top:.3rem;padding-top:.3rem;border-top:1px solid #ffffff26;font-weight:600;font-size:.88rem;line-height:1.35;color:#dbe4ec}
+  .unit-card .uc-kills b{color:var(--gold)}
+  .unit-sel-ring{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border:2px solid var(--gold);
+    border-radius:50%;box-shadow:0 0 0 1px #0009,0 0 14px #fbbf2477;will-change:transform}
+  .unit-sel-ring[hidden]{display:none}
+  @media (prefers-reduced-motion:no-preference){
+    .unit-sel-ring{animation:selPulse 1.2s ease-in-out infinite}
+    @keyframes selPulse{0%,100%{opacity:.65}50%{opacity:1}}
+  }
   .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:.75rem;background:linear-gradient(180deg,rgba(8,12,16,.55),rgba(8,12,16,.78));text-align:center;padding:1rem;z-index:5}
   .overlay[hidden]{display:none}
   .overlay h1{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:clamp(1.6rem,5vw,2.6rem);margin:0;letter-spacing:.03em;text-shadow:0 3px 14px #000}
@@ -303,6 +325,8 @@
       <span class="chip">Önjáró lövegek: <b id="artyStatus">0 / 3</b></span>
     </div>
     <div class="toast" id="toast"></div>
+    <div class="unit-sel-ring" id="unitSelRing" hidden></div>
+    <div class="unit-card" id="unitCard" hidden role="group" aria-label="Kijelölt egység statisztikája"></div>
     <div class="errbar" id="errbar"></div>
     <div class="overlay" id="menuOverlay">
       <h1>Tank Tower Defense</h1>
@@ -396,15 +420,17 @@
         <li>Gyenge pontra célzás: mindenki, a saját egységeid, a botok, a Flak ágyúk, a Flakturm ikerágyúja és a négy sarok 88 mm-es Flakja is a cél gyenge pontjaira törekszik lőni, tankonként eltérő helyre. Szemből az alsó lemezt, a parancsnoki kupolát, a torony pofáját és a tetőpáncélt keresik, oldalról a test és a torony vékonyabb oldalát, hátulról a hátpáncélt. A gyenge pont eltalálásának esélye a löveg pontosságától és a távolságtól is függ: minden ágyúnak saját szórásértéke van, a kártya részleteinél látszik, és a kisebb érték pontosabb löveget jelent. A pontos lövegek, például a Tiger II és a Jagdtiger hosszú ágyúja vagy a Flakok, közelről gyakran eltalálják a gyenge pontot, a pontatlanok, például a KV-2 tarackja, az IS-7, a Type 5 Heavy és az önjáró lövegek, sokkal ritkábban, és minél messzebbről lő valaki, annál inkább az erős részekre megy a találat, ezért lepattanás továbbra is előfordulhat. A kisebb gyenge pont, például a kupola és a toronytető, nehezebben eltalálható, mint a nagy torony pofa vagy alsó lemez, a lánctalp eltalálása is pontosságfüggő. Például a Jagdtiger felső felépítménye elöl 250 mm, de az alsó lemeze csak 100 mm döntött és a kupolája is gyenge, a T95-öt szemből a két nagy kupoláján lehet átütni, a Mausnál elölről a torony pofája és az alsó lemez a cél, a kupolája nem gyenge pont: túl kicsi, és a Maus olyan magas, hogy azt senki nem tudná kilőni, arra nem is céloznak, a modellen természetesen ott marad a kupola. A Tiger II-nél az alsó lemez és a torony pofája, az IS-7-nél az alsó lemez és a toronytető a cél. A kártya részleteinél minden járműnél fel vannak sorolva a gyenge pontjai és a löveg pontossága. Átütő gyengepont-találatnál a játék ki is írja, melyik gyenge pontot találták el.</li>
         <li>Páncél és átütés, World of Tanks mintára: a találat helye dönt. Külön számít a test és a torony eleje, oldala és hátulja, a döntött homloklemez és az alsó lemez, oldalt pedig a lánctalp is eltalálható. Szemből a Maus tornya 260 mm, döntött teste még vastagabbnak számít, a KV-2 HE lövedéke nem üti át, csak kis repeszsebzést okoz, a 700-at nem kapja be. Oldalról és hátulról viszont minden sokkal sebezhetőbb. A becsapódási szög is számít: rossz szögnél a lövedék láthatóan és hallhatóan lepattan a fémről, meredekebb találatnál pedig átütés nélkül szétfröccsen. A toronytető és a felső felépítmény tetejének overmatch szabálya szöghöz és kaliberhez kötött: legfeljebb 55 fokos becsapódási szögnél legalább kétszeres, 55 és 70 fok között legalább két és félszeres, 70 és 80 fok között legalább háromszoros kaliber kell a tető vastagságához képest, 80 fok fölötti lapos, súroló találatnál pedig nincs overmatch, az AP lövedék lepattan a tetőről, akármekkora is a kaliber. Overmatchnél a tető döntésének hatása is csökken, így a nagy kaliberű lövedék könnyebben átüti, és a játék a gyenge pont neve mellett ki is írja, hogy overmatch volt. Más páncéllemeznél a megszokott háromszoros kaliber számít overmatchnek. Az Object 279 (e) teste elöl 240 mm döntött, tornya elöl 305 mm, ezért szemből szinte semmi nem üti át, az alsó lemeze viszont gyengébb pont, oldalról (test 182 mm, torony 217 mm) és hátulról (100, illetve 97 mm) pedig sebezhető. A Jagdpanzer E 100-nak nincs tornya: felső felépítménye elöl 250 mm, oldalt 120 mm, hátul 150 mm, teste elöl 200 mm döntött, oldalt 120 mm, hátul 150 mm. A 170 mm-es lövege 299 mm-t üt át és átlag 1050-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia, ezért oldalról meglepve lassan reagál. Az IS-7 teste elöl 150 mm erősen döntött V alakú csukaorr, oldalt 150 mm, hátul 100 mm; tornya elöl 240 mm, oldalt 185 mm, hátul 94 mm, az alsó lemeze gyengébb pont. A 130 mm-es S-70 250 mm-t üt át és átlag 490-et sebez, a tank pedig gyors. Az ISU-152-nek sincs tornya: felső felépítménye elöl 90 mm, oldalt 75 mm, hátul 60 mm, teste elöl 90 mm, oldalt 90 mm, hátul 60 mm, ezért oldalról és hátulról könnyen átüthető. A 152 mm-es BL-10 260 mm-t üt át és átlag 750-et sebez, de a löveg csak plusz-mínusz 8 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A Jagdtigernek sincs tornya: felső felépítménye elöl 250 mm, oldalt 80 mm, hátul 80 mm, teste elöl felül 250 mm, alsó lemeze csak 100 mm döntött gyenge pont, oldalt és hátul 80 mm, ezért szemből a felső része rendkívül kemény, az alsó lemezre, oldalra és hátra viszont sebezhető. A 128 mm-es Pak 44 276 mm-t üt át és átlag 560-at sebez, a löveg plusz-mínusz 10 fokot fordul oldalra, azon túl az egész testnek kell a cél felé fordulnia. A T95-nek sincs tornya: felső felépítménye és teste elöl 305 mm, oldalt 152 mm, hátul viszont csak 51 mm, ezért szemből szinte semmi nem üti át, hátulról nagyon sebezhető. A 155 mm-es AT Gun T7 276 mm-t üt át és átlag 750-et sebez, de a löveg oldalra csak -10/+11 fokot fordul, azon túl az egész testnek kell a cél felé fordulnia, és a tank lassú is. A japán Type 5 Heavy teste elöl 310 mm, oldalt 160 mm, hátul 150 mm; tornya elöl 315 mm, oldalt 210 mm, hátul 170 mm, ezért szemből és oldalról is rendkívül kemény. A 150 mm-es lövege 257 mm-t üt át és átlag 700-at sebez, de lassú és 18,7 másodpercenként lő. Az FV230 Canopener teste elöl 200 mm, oldalt 100 mm, hátul 40 mm; tornya elöl 260 mm, oldalt 110 mm, hátul 70 mm, ezért szemből kemény, hátulról viszont nagyon sebezhető. A Flak ágyúkon gyakorlatilag nincs páncél, róluk semmi nem pattan le.</li>
         <li>Minden sebzés átlagsebzés, mint a WoT-ban: minden lövés plusz-mínusz 25 százalékot szór, és az átütés is ugyanígy szór. A 490-es átlagsebzés tehát 368 és 613 között sebez. Minden tank és páncélvadász minden lövésénél 20 százalék eséllyel prémium gold lőszert használ, ilyenkor az átlagos átütés a WoT gold érték: Maus 311, KV-2 136, Tiger I 237, Tiger II 285, Object 279 (e) 320, Jagdpanzer E 100 420, IS-7 303, ISU-152 292, Jagdtiger 352, T95 320, Type 5 Heavy 290, FV230 Canopener 318 mm. A többi 80 százalékban a normál átütés számít, és a gold átütés is plusz-mínusz 25 százalékot szór. A gold lövedék nyomvonala sötétebb narancssárga. A Flak ágyúk és az önjáró lövegek nem kapnak gold lőszert, a Flakturm ikerágyújának átütése továbbra is 352 mm, a sarok 88 mm-es Flakoké 230 mm, gold lőszer nélkül. A sebzésszám és a statisztika mindig a tényleges HP-veszteséget mutatja: egy 300 HP-s célt 1100-as alfa sem vihet nulla alá, ilyenkor -300 jelenik meg. Mellélövés minden lövedéknél 1-5 százalék között van: a pontos löveg közelről 1-2 százalék körül téveszt, a pontatlan ágyú és a messziről lövő gyakrabban, de 5 százalék fölé sosem megy.</li>
-        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig nagy lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről (a felső felépítményes Jagdpanzer E 100-nál, ISU-152-nél, Jagdtigernél, T95-nél, Conqueror GC-nél és T92 HMC-nél a felső felépítmény a testen marad, a Bat.-Châtillon 155 58 zárt forgótornya viszont lerepül), és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank pár másodpercig nem tud mozogni, de lőni igen.</li>
+        <li>Modulsebzés is van: átütő találatnál kigyulladhat a tank, főleg hátulról, és pár másodpercig hatalmas, messziről is jól látható lángokkal, sűrű fekete füsttel ég. Amíg ég, nem tud lőni, mozogni viszont igen. Átütő találatnál a lőszerrekesz is felrobbanhat, akár teljes HP-ról is: ilyenkor a torony lerepül a testről (a felső felépítményes Jagdpanzer E 100-nál, ISU-152-nél, Jagdtigernél, T95-nél, Conqueror GC-nél és T92 HMC-nél a felső felépítmény a testen marad, a Bat.-Châtillon 155 58 zárt forgótornya viszont lerepül), és egy lőszer ikon is felvillan a tank felett, mint a WoT-ban. Az esély a találat helyétől és a lövedék űrméretétől függ: a torony hátulja és oldala, valamint a test oldala a legveszélyesebb, szemből sokkal ritkább, a 152 mm-es lövedék pedig jóval nagyobb eséllyel robbantja be, mint a 88 mm-es. Oldalsó találat a lánctalpat is leszakíthatja, ilyenkor a tank véletlenszerűen 5 és 6,8 másodperc közötti ideig nem tud mozogni, de lőni igen.</li>
         <li>A Flakturm félelmetes, második világháborús beton erőd a bécsi és hamburgi tornyok mintájára: döntött, vastag falak sarokbástyákkal és támpillérekkel, acélzsalus lőrésablakok, páncélozott kapu, lépcsős tető mellvéddel, fényszórók és légvédelmi távmérő. A tető közepén erősen páncélozott iker 128 mm-es löveg áll, a Flakzwilling 40 mintájára: két hosszú cső, három csapágy-pofa, bölcső, előretoló és fékező hengerek, töltőtálcák és kiegyenlítők, körülötte vastag, döntött páncélház lőrésekkel, páncéltetővel, szegecsekkel és a tetőn forgó távmérővel. Körülötte a tető négy sarkában, páncélozott lövegállásban egy-egy 88 mm-es Flak ágyú áll, mind a négy a 8,8 cm Flak 41 mintájára, hosszú vékony csővel, döntött lövegpajzzsal és forgózsámollyal. Mind a négy saroklöveg él: körbefordul, célra áll, emel és süllyeszt, hátrasiklik és lő, ha ellenség kerül a lőtávjába. Egyenként 280 átlagsebzésük van, 230 mm-t ütnek át, a lőtávjuk 74 m, és rendesen, egyenként 9 másodperc alatt töltődnek újra, egymástól függetlenül. Nem pazarolják mind a négy lövést ugyanarra a kis célra: külön célpontokat választanak, a kilőhető és a toronyhoz legközelebbi ellenséget részesítik előnyben, gyenge pontra céloznak, és ha a céljuk meghal, a következőre fordulnak. Ellenség nélkül lassan pásztáznak a sarkuk körül, felemelt csővel. A Flakturm iker 128 mm-es ágyújának lőtávja 108 m, kb. a pálya felét fedi le: a saját térfelén a hídtól kezdve mindent lő. Csövenként 560-at sebez, vagyis 2x560 az alfája, és 352 mm-t üt át, a két cső egymás után töltődik újra, csövenként 9 másodperc, összesen 18 másodperc alatt, és ugyanaz a mechanikája, mint a Flakzwillingnek: egy töltött csővel is lőhet, ha mindkét cső töltve van és megéri, azonnali dupla sortűz megy, ha pedig az első lövés megöli a célt, a második cső a következő ellenségre fordul. A torony címkéjén a HP mellett az ikerágyú két csövének és a négy sarok 88-asnak a töltöttsége is látszik. Két ujjal nagyíthatsz a kamerán akár 15x-ig, egy ujjal húzva mozgathatod, egérrel a görgő is zoomol, a jobb alsó gombokkal pedig visszaállíthatod.</li>
         <li>Újratöltési idők: Maus 12 mp, Flakzwilling 20 mp a két csőre együtt, csövenként egymás után töltve, Flak 40 és Flak 41 9 mp, KV-2 17 mp, Tiger I 5,9 mp, Tiger II 8 mp, Object 279 (e) 11 mp, Jagdpanzer E 100 25,7 mp, IS-7 13,7 mp, ISU-152 16,87 mp, Jagdtiger 10,93 mp, T95 19 mp, Conqueror GC 46 mp, T92 HMC 49 mp, Bat.-Châtillon 155 58 táras: 3 lövedék, táron belül 10 mp, tárújratöltés 52 mp, Type 5 Heavy 18,7 mp, FV230 Canopener egyes lövésnél 10 mp, sortűz után mindkét cső egyszerre 20 mp alatt töltődik újra, Flakturm iker 128 mm 18 mp a két csőre együtt, csövenként 9 mp, egymás után töltve, a négy sarok 88 mm-es Flak egyenként 9 mp, egymástól függetlenül.</li>
         <li>A Flakzwilling csövenként 490-et sebez, és a két cső egymás után töltődik újra: a 20 másodperces teljes újratöltésből 10 másodperc után az egyik cső már lövésre kész, újabb 10 másodperc után a másik is. Egy töltött csővel is lehet lőni, nem kell megvárni a másikat. Ha mindkét cső töltve van, és van 700 HP fölötti ellenség lőtávon belül, arra azonnal dupla sortűz megy mindkét csővel egyszerre, két jól látható lövedékkel, tu-tu várakozás nélkül, akár egy 3000 HP-s Mausra is. A 700 HP fölötti cél elsőbbséget kap a közelebbi, kisebb célokkal szemben is. Egyébként 490 HP fölötti célra is dupla sortűzzel lő, mert egy lövés kevés lenne hozzá. Ha egy lövés megöli a célt, a másik cső nem pazarlódik rá, hanem a következő ellenségre fordul. Dupla sortűznél, ha mindkét lövedék betalál és átüt, a két sebzés összeadva, egyetlen számként jelenik meg a cél felett; ha az egyik mellé megy, lepattan vagy nem üti át a páncélt, az külön kiíródik, a másik sebzése pedig önmagában látszik. A Flakturm iker 128 mm-es ágyúja ugyanezt a mechanikát használja, csövenként 560 sebzéssel, és gyorsabban tölt újra: csövenként 9 másodperc, összesen 18 másodperc. Nála 560 HP fölötti célra megy dupla sortűz.</li>
-        <li>A pálya 300 hosszú és 130,5 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Sok tanknál sem forgolódnak és rezegnek egy helyben: a kormányzás csillapított, a kerülési oldal rögzül, az előttük haladó csapattárs mögött pedig inkább lassítanak és sorban haladnak, nem rángatják a kormányt ide-oda. A mana alapból lassan, 0,36 mana/másodperc ütemben töltődik, legfeljebb 30-ig (a teljes 30 mana kb. 83 másodperc), a kártyák ára 8 és 18 mana között van, minden játékos 10 manával kezd, így a lerakást érdemes időzíteni, nem lehet spammelni, amíg a tankok újratöltenek. A meccs 30. percétől a mana regeneráció megduplázódik: 0,36-ról 0,72 mana/másodpercre, minden játékosnál, a botoknál is, ezt a képernyőn a 2x mana regen jelzés mutatja. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható. Minden pályának saját terepe van dombokkal, mélyedésekkel, fákkal és sziklákkal: mezőn tölgy és fenyő, havason havas fenyő és hóbuckák, sivatagon dűnék, pálma és kaktusz, vulkánin hamudombok, lávakráterek, elhalt fák és bazaltoszlopok. A tankok útvonaltervezéssel kerülnek: a fát, sziklát, Flak ágyút és roncsot kikerülik, a dombot és mélyedést inkább elkerülik, lejtőn lassulnak, és a testük mindig a haladási irányba fordul, nem csúsznak oldalra.</li>
+        <li>A pálya 300 hosszú és 130,5 széles, három széles híd van rajta, a folyón a tankok csak hídon kelhetnek át, vízen át sosem. A tankok egymás mellett is elférnek a hidakon, és távolságot is tartanak egymástól: nem torlódnak össze, az előttük haladót inkább oldalról kerülik ki, így az alakzat szétterül a pályán. A tankok az előttük álló mozgásképtelen Flak ágyúkat, roncsokat és más egységeket is kikerülik, nem akadnak el mögöttük: oldalra kormányoznak, elhaladnak mellettük, és folytatják az útjukat a híd és a cél felé. Sok tanknál sem forgolódnak és rezegnek egy helyben: a kormányzás csillapított, a kerülési oldal rögzül, az előttük haladó csapattárs mögött pedig inkább lassítanak és sorban haladnak, nem rángatják a kormányt ide-oda. A mana alapból lassan, 0,36 mana/másodperc ütemben töltődik, legfeljebb 30-ig (a teljes 30 mana kb. 83 másodperc), a kártyák ára 8 és 18 mana között van, minden játékos 10 manával kezd, így a lerakást érdemes időzíteni, nem lehet spammelni, amíg a tankok újratöltenek. A meccs 30. percétől a mana regeneráció megduplázódik: 0,36-ról 0,72 mana/másodpercre, minden játékosnál, a botoknál is, ezt a képernyőn a 2x mana regen jelzés mutatja. Ha a három hídból legalább kettőt a csapatod tart, 30 százalékkal gyorsabban töltődik a manátok. A pálya kinézete csak meccs előtt, a menüben választható (zöld mező, havas, sivatag, vulkáni), meccs közben nem váltható. Minden pályának saját geometriája van, de a szerkezet ugyanaz: középen folyó három híddal, körülötte dimbes-dombos terep mélyedésekkel, sziklákkal és házakkal, pályánként más elrendezésben. Mezőn tölgy, fenyő és tanyaházak, havason havas fenyő, hóbuckák és meredek tetős kunyhók, sivatagon dűnék, pálma, kaktusz és lapos tetős vályogházak, vulkánin hamudombok, lávakráterek, elhalt fák, bazaltoszlopok és félbetört tetős romházak vannak. A két térfél egymás tükörképe, így egyik csapat sem kap könnyebb terepet. A tankok útvonaltervezéssel kerülnek: a fát, sziklát, Flak ágyút és roncsot kikerülik, a dombot és mélyedést inkább elkerülik, lejtőn lassulnak, és a testük mindig a haladási irányba fordul, nem csúsznak oldalra.</li>
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
+        <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva eltűnik.</li>
+        <li>A tankok okosan használják a terepet, mint a WoT profi játékosai: harcban dombgerinc mögött hull-down állást keresnek, ahol csak a tornyuk látszik ki, a testet, az alsó lemezt és a lánctalpat a gerinc takarja. Jó lövegsüllyedéssel, például a Canopener és a Type 5 Heavy -10 fokával a kupola is eltűnik a gerinc mögött, nem lehet kupolázni. Ház vagy szikla sarkánál sidescrape-elnek: az elejük a fedezék mögé rejtőzik, csak a döntött oldaluk látszik ki, arról a lövedék könnyen lepattan. Ha jó az állásuk, ott maradnak és onnan lőnek, nem mennek ki a nyíltba; csak akkor indulnak tovább, ha a céljuk kilőve vagy lőtávon kívülre került. A felső felépítményes páncélvadászok nem sidescrape-elnek, mert a lövegük nem fordulna el annyira, ők hull-downban, szemből állnak. Hídon nincs megállás, ott át kell kelni.</li>
         <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém.</li>
       </ul>
     </details>
@@ -6887,7 +6913,7 @@ function mirrorTerrain(base){
 }
 const TERRAIN_LAYOUTS={
   mezo:mirrorTerrain({
-    hills:[{x:-62,z:-19,rx:14,rz:10,h:1.15,rot:.4},{x:-24,z:20,rx:11,rz:9,h:.9,rot:-.3},
+    hills:[{x:-62,z:-19,rx:14,rz:10,h:1.15,rot:.4},{x:-24,z:20,rx:11,rz:9,h:.9,rot:-.3},{x:-102,z:-34,rx:10,rz:7,h:.8,rot:.15},
            {x:-84,z:52,rx:13,rz:9,h:1.0,rot:.2},{x:-44,z:-52,rx:11,rz:8,h:.8,rot:-.5}],
     dips:[{x:-38,z:19,r:10,d:.55},{x:-74,z:-20,r:11,d:.6},{x:-18,z:-52,r:9,d:.5}],
     obstacles:[
@@ -6897,9 +6923,11 @@ const TERRAIN_LAYOUTS={
       {x:-48,z:54,r:1.1,kind:'oak',s:1.2},{x:-96,z:20,r:1.0,kind:'pine',s:1.15},
       {x:-36,z:-27,r:2.2,kind:'rock',s:1},{x:-66,z:26,r:2.6,kind:'rock',s:1.15},
       {x:-20,z:-14,r:1.8,kind:'rock',s:.9},{x:-92,z:18,r:2.4,kind:'rock',s:1.05},
-      {x:-58,z:47,r:2.0,kind:'rock',s:.95},{x:-40,z:-47,r:2.3,kind:'rock',s:1.1}]}),
+      {x:-58,z:47,r:2.0,kind:'rock',s:.95},{x:-40,z:-47,r:2.3,kind:'rock',s:1.1},
+      {x:-42,z:-19.5,r:3.7,kind:'house',s:1,rot:.25},{x:-78,z:19,r:3.4,kind:'house',s:.92,rot:-.4},
+      {x:-25,z:52,r:3.5,kind:'house',s:.96,rot:.9}]}),
   havas:mirrorTerrain({
-    hills:[{x:-58,z:19,rx:16,rz:10,h:1.0,rot:-.35},{x:-26,z:-20,rx:12,rz:9,h:.85,rot:.3},
+    hills:[{x:-58,z:19,rx:16,rz:10,h:1.0,rot:-.35},{x:-26,z:-20,rx:12,rz:9,h:.85,rot:.3},{x:-100,z:34,rx:12,rz:8,h:.7,rot:-.2},
            {x:-86,z:-52,rx:14,rz:9,h:.95,rot:.15},{x:-46,z:52,rx:12,rz:8,h:.75,rot:-.4}],
     dips:[{x:-40,z:-19,r:10,d:.5},{x:-76,z:20,r:11,d:.55},{x:-18,z:52,r:9,d:.45}],
     obstacles:[
@@ -6909,9 +6937,11 @@ const TERRAIN_LAYOUTS={
       {x:-50,z:-54,r:1.05,kind:'pine',s:1.25},{x:-98,z:-20,r:.95,kind:'pine',s:1.2},
       {x:-36,z:27,r:2.3,kind:'rock',s:1.05},{x:-68,z:-26,r:2.7,kind:'rock',s:1.2},
       {x:-20,z:14,r:1.9,kind:'rock',s:.95},{x:-94,z:-18,r:2.5,kind:'rock',s:1.1},
-      {x:-60,z:-47,r:2.1,kind:'rock',s:1},{x:-42,z:47,r:2.4,kind:'rock',s:1.15}]}),
+      {x:-60,z:-47,r:2.1,kind:'rock',s:1},{x:-42,z:47,r:2.4,kind:'rock',s:1.15},
+      {x:-48,z:19.5,r:3.6,kind:'house',s:.98,rot:-.3},{x:-82,z:-19,r:3.4,kind:'house',s:.9,rot:.5},
+      {x:-30,z:-52,r:3.5,kind:'house',s:.95,rot:1.1}]}),
   sivatag:mirrorTerrain({
-    hills:[{x:-60,z:-19,rx:18,rz:8,h:1.25,rot:.55},{x:-25,z:20,rx:14,rz:7,h:1.0,rot:-.45},
+    hills:[{x:-60,z:-19,rx:18,rz:8,h:1.25,rot:.55},{x:-25,z:20,rx:14,rz:7,h:1.0,rot:-.45},{x:-104,z:-34,rx:14,rz:6,h:.95,rot:.35},
            {x:-85,z:52,rx:16,rz:8,h:1.1,rot:.3},{x:-45,z:-52,rx:13,rz:7,h:.9,rot:-.6}],
     dips:[{x:-39,z:19,r:10,d:.5},{x:-75,z:-20,r:11,d:.55},{x:-18,z:-52,r:9,d:.45}],
     obstacles:[
@@ -6921,9 +6951,11 @@ const TERRAIN_LAYOUTS={
       {x:-97,z:20,r:.9,kind:'cactus',s:1.05},{x:-64,z:-54,r:.95,kind:'palm',s:1.15},
       {x:-37,z:-27,r:2.4,kind:'rock',s:1.1},{x:-67,z:26,r:2.8,kind:'rock',s:1.25},
       {x:-21,z:-14,r:2.0,kind:'rock',s:1},{x:-93,z:18,r:2.6,kind:'rock',s:1.15},
-      {x:-59,z:47,r:2.2,kind:'rock',s:1.05},{x:-41,z:-47,r:2.5,kind:'rock',s:1.2}]}),
+      {x:-59,z:47,r:2.2,kind:'rock',s:1.05},{x:-41,z:-47,r:2.5,kind:'rock',s:1.2},
+      {x:-38,z:19,r:3.8,kind:'house',s:1,rot:.15},{x:-72,z:-19.5,r:3.5,kind:'house',s:.92,rot:-.65},
+      {x:-90,z:52,r:3.6,kind:'house',s:.96,rot:.75}]}),
   vulkani:mirrorTerrain({
-    hills:[{x:-61,z:19,rx:14,rz:10,h:1.3,rot:-.4},{x:-24,z:-20,rx:11,rz:9,h:1.05,rot:.35},
+    hills:[{x:-61,z:19,rx:14,rz:10,h:1.3,rot:-.4},{x:-24,z:-20,rx:11,rz:9,h:1.05,rot:.35},{x:-101,z:34,rx:11,rz:8,h:1.0,rot:-.3},
            {x:-85,z:-52,rx:13,rz:9,h:1.15,rot:-.2},{x:-45,z:52,rx:11,rz:8,h:.95,rot:.5}],
     dips:[{x:-39,z:-19,r:10,d:.65},{x:-75,z:20,r:11,d:.7},{x:-18,z:52,r:9,d:.55}],
     obstacles:[
@@ -6933,7 +6965,9 @@ const TERRAIN_LAYOUTS={
       {x:-37,z:27,r:2.5,kind:'basalt',s:1.15},{x:-67,z:-26,r:2.9,kind:'basalt',s:1.3},
       {x:-21,z:14,r:2.1,kind:'basalt',s:1.05},{x:-93,z:-18,r:2.7,kind:'basalt',s:1.2},
       {x:-59,z:-47,r:2.3,kind:'basalt',s:1.1},{x:-41,z:47,r:2.6,kind:'basalt',s:1.25},
-      {x:-97,z:-20,r:2.2,kind:'basalt',s:1.1}]})
+      {x:-97,z:-20,r:2.2,kind:'basalt',s:1.1},
+      {x:-52,z:-19,r:3.7,kind:'house',s:1,rot:-.2},{x:-84,z:19.5,r:3.4,kind:'house',s:.9,rot:.45},
+      {x:-28,z:52,r:3.5,kind:'house',s:.94,rot:1.0}]})
 };
 const terrainOf=()=>TERRAIN_LAYOUTS[activeTerrain]||TERRAIN_LAYOUTS.mezo;
 const terrainObstacles=()=>terrainOf().obstacles;
@@ -6993,6 +7027,7 @@ const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),con
       dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13,true),{po:-8}),grassMat=Mat('#ffffff',0,1,lawn,{rough:1,po:-4}),
       leafMat=Mat('#3f6128',0,.95),leafMat2=Mat('#557a33',0,.95),trunkMat=Mat('#4a3826',0,.95),
       rockMat=Mat('#767a7e',0,.95,conc),roofBlue=Mat('#1d4e6e',.2,.6),roofRed=Mat('#7e2a22',.2,.6),
+      houseMat=Mat('#cbb59a',0,.92,conc),houseRoofMat=Mat('#8a4a34',0,.88),houseDarkMat=Mat('#2c2f33',.1,.7),
       bannerBlue=Mat('#2563eb',0,.8,null,{unlit:0}),bannerRed=Mat('#dc2626',0,.8),
       goldMat=Mat('#c7a94f',.8,.35);
 /* A lerakási zóna festett textúrája. A vászon bal oldala a zóna hátulja
@@ -7169,6 +7204,32 @@ function buildArena(){
         }
       }
     };
+    /* Ház fedezéknek: a test eleje elrejthető a sarka mögé
+       sidescrape-hez, mögötte hull-down állás is van. Pályánként más:
+       mezőn tanya, havason meredek tetős kunyhó, sivatagban lapos
+       tetős vályogház, vulkánin félbetört tetős rom. */
+    const buildHouse=(parent,o,mapId)=>{
+      const h=node(parent);
+      h.pos=[o.x,GROUND_Y+Math.max(0,terrainHeight(o.x,o.z))*.4,o.z];
+      const sc=o.s||1;h.scale=[sc,sc,sc];h.rot[1]=o.rot||0;
+      box(h,6.9,.55,5.5,stoneDark,0,.27,0); /* alap */
+      box(h,6.4,3.1,5.0,houseMat,0,1.85,0); /* falak */
+      box(h,1.05,2.05,.14,houseDarkMat,-1.5,1.35,2.55); /* ajtó */
+      for(const wx of[1.15,2.35])box(h,.85,.95,.14,houseDarkMat,wx,2.15,2.55);
+      for(const wx of[-2.1,.2,2.2])box(h,.85,.95,.14,houseDarkMat,wx,2.15,-2.55);
+      for(const wz of[-1.3,1.3]){box(h,.14,.95,.85,houseDarkMat,3.25,2.15,wz);box(h,.14,.95,.85,houseDarkMat,-3.25,2.15,wz)}
+      if(mapId==='sivatag'){
+        box(h,7.0,.35,5.6,houseRoofMat,0,3.58,0); /* lapos tető */
+        box(h,2.2,.8,1.8,houseMat,-1.8,4.1,-1.1);
+      }else{
+        const steep=mapId==='havas'?.78:.62;
+        const r1=box(h,7.1,.22,3.45,houseRoofMat,0,4.05,-1.34);r1.rot[0]=steep;
+        const r2=box(h,7.1,.22,mapId==='vulkani'?2.2:3.45,houseRoofMat,mapId==='vulkani'?.7:0,mapId==='vulkani'?3.82:4.05,1.34);
+        r2.rot[0]=mapId==='vulkani'?-1.0:-steep; /* vulkánin félbetört tető */
+        box(h,7.15,.28,.4,houseRoofMat,0,4.72,0); /* gerinc */
+        box(h,.62,1.25,.62,stoneDark,2.15,4.55,-.7); /* kémény */
+      }
+    };
     for(const mapId of['mezo','havas','sivatag','vulkani']){
       const saved=activeTerrain;activeTerrain=mapId;
       const g=node(null);terrainGroups[mapId]=g;
@@ -7191,7 +7252,8 @@ function buildArena(){
         core.shadow=false;
       }
       lay.obstacles.forEach((o,i)=>{
-        if(o.kind==='rock'||o.kind==='basalt'){
+        if(o.kind==='house')buildHouse(g,o,mapId);
+        else if(o.kind==='rock'||o.kind==='basalt'){
           const y=GROUND_Y+Math.max(0,terrainHeight(o.x,o.z))*.5;
           if(o.kind==='basalt'){
             const b=add(g,cylGeo(o.r*1.02,o.r*.72,o.r*1.65,6),stoneDark,o.x,y+o.r*.62,o.z);
@@ -7225,19 +7287,19 @@ const MAP_THEMES={
   mezo:{name:'Zöld mező',ground:['#55702d','#3c551e','#786937'],dirt:'#d8bd8a',dirtBase:'#c8ab76',
     river:'#2a6b80',riverBase:'#2a6b80',leaf:'#3f6128',leaf2:'#557a33',trunk:'#4a3826',
     stone:'#9a9c96',stoneDark:'#686a64',rock:'#767a7e',wood:'#6e5135',woodDark:'#4c3722',hill:'#5d7434',dip:'#4a3d28',accent:'#6d7f3e',
-    fog:'#b3c8d6',clear:'#b3c8d6',sky:['#4f86bd','#a9c6da']},
+    fog:'#b3c8d6',clear:'#b3c8d6',sky:['#4f86bd','#a9c6da'],house:'#cbb59a',houseRoof:'#8a4a34'},
   havas:{name:'Havas',ground:['#e9eff3','#d3dee6','#f6f9fb'],dirt:'#c9d3d9',dirtBase:'#bcc8cf',
     river:'#a9c9da',riverBase:'#bcd6e2',leaf:'#2e4a3e',leaf2:'#dfe8ea',trunk:'#4a3a2c',
     stone:'#a8adb0',stoneDark:'#767c80',rock:'#8b9296',wood:'#7a6a58',woodDark:'#57493a',hill:'#e2ebf1',dip:'#b9c9d4',accent:'#cfe3ee',
-    fog:'#c9d6df',clear:'#c9d6df',sky:['#7fa3c4','#d7e2ea']},
+    fog:'#c9d6df',clear:'#c9d6df',sky:['#7fa3c4','#d7e2ea'],house:'#8a6a4e',houseRoof:'#e8eef2'},
   sivatag:{name:'Sivatag',ground:['#dcbc7e','#c9a35e','#ecd09a'],dirt:'#c19a5e',dirtBase:'#b08a4e',
     river:'#2a7b8c',riverBase:'#2a7b8c',leaf:'#7a8a3f',leaf2:'#97a34e',trunk:'#6e5135',
     stone:'#b3a184',stoneDark:'#8a7a5f',rock:'#a08a68',wood:'#8a6a42',woodDark:'#5f4729',hill:'#d9b878',dip:'#b28c52',accent:'#c49a5c',
-    fog:'#e3d3ae',clear:'#e3d3ae',sky:['#6fa8c9','#e8dcbc']},
+    fog:'#e3d3ae',clear:'#e3d3ae',sky:['#6fa8c9','#e8dcbc'],house:'#d9b98a',houseRoof:'#b98d5a'},
   vulkani:{name:'Vulkáni',ground:['#3b3633','#2c2826','#4c443e'],dirt:'#5a4e44',dirtBase:'#4c4138',
     river:'#e05a1e',riverBase:'#c94a12',leaf:'#242120',leaf2:'#37302b',trunk:'#1e1a18',
     stone:'#6f655e',stoneDark:'#47413c',rock:'#554d47',wood:'#4a3a30',woodDark:'#33271f',hill:'#453d38',dip:'#2a2422',accent:'#e05a1e',
-    fog:'#8a7a6e',clear:'#8a7a6e',sky:['#5a4a44','#a08a7a']}
+    fog:'#8a7a6e',clear:'#8a7a6e',sky:['#5a4a44','#a08a7a'],house:'#6e625a',houseRoof:'#3a332f'}
 };
 let mapTheme='mezo',clearCol=hex2rgb('#b3c8d6');
 const themeTexCache={};
@@ -7288,6 +7350,7 @@ function applyMapTheme(id){
   for(const k in terrainGroups)terrainGroups[k].vis=(k===id);
   if(typeof navStatic==='function')try{navStatic()}catch(e){} /* útvonalrács előre, ne meccs közben akadjon meg az első tervezés */
   stoneMat.color=hex2rgb(t.stone);stoneDark.color=hex2rgb(t.stoneDark);rockMat.color=hex2rgb(t.rock);
+  if(t.house){houseMat.color=hex2rgb(t.house);houseRoofMat.color=hex2rgb(t.houseRoof)}
   woodMat.color=hex2rgb(t.wood);woodDark.color=hex2rgb(t.woodDark);
   const f=hex2rgb(t.fog);fogCol[0]=f[0];fogCol[1]=f[1];fogCol[2]=f[2];
   clearCol=hex2rgb(t.clear);
@@ -7834,6 +7897,7 @@ function makeStructure(owner,x,z,lane,hp){
     shotT:9,shotTs:[9,9],name:owner.short.replace(' Bot','')+' Flakturm',tag:null,speed:0,phase:Math.random()*6.28};
 }
 function clearMatchViews(){
+  selectUnit(null);
   for(const u of (S?S.units:[]))removeUnitView(u);
   for(const u of (S?S.wrecks:[]))removeUnitView(u);
   const seen=new Set(); /* a régi tornyok és romhalmok GPU pufferei is felszabadulnak */
@@ -7962,7 +8026,9 @@ function spawnUnit(owner,cardId,x,z){
     reload:c.reload,range:c.range,speed:c.speed,immobile:c.immobile,radius:c.radius,height:c.height,paintName,surfaceName,
     splash:c.splash||0,cooldown:1.0,burstTimer:0,lastTarget:null,heading,turretAng:heading,elev:.05,lane:nearestLane(z),laneOff:clamp(z-LANES[nearestLane(z)]+Math.sin(Math.random()*6.283)*1.3,-2.8,2.8),
     spawn:.45,homeX:x,homeZ:z,artyT:0,reposition:null,velX:0,velZ:0,frontGap:1,avoidSide:Math.random()<.5?-1:1,avoidHoldT:0,avoidObj:null,crossLane:null,bridgeAlign:false,detourT:0,detourX:0,detourZ:0,stuckT:0,stuckX:x,stuckZ:z,stuckGoalDist:1e9,navPath:null,navIdx:0,navT:Math.random()*.5,navGoalX:0,navGoalZ:0,navGoalObj:null,navBan:null,navCd:0,pivotStep:0,artyDestRef:null,artyModeReverse:false,shotT:9,shotTs:Array.from({length:Math.max(2,c.barrels)},()=>9),dead:false,api,store,root,muzzle:[x,2,z],retarget:rand(0,.15),target:null,
-    name:c.name,tag:null,flashInt:0,sepSeed:Math.random()*6.283};
+    name:c.name,tag:null,flashInt:0,sepSeed:Math.random()*6.283,
+    dealt:0,dealtTower:0,blocked:0,killList:[],fireBy:null,
+    tacT:Math.random()*1.2,tacSpot:null,tacHold:false,tacMode:'',tacHullAng:heading};
   root.rot[1]=-heading;
   makeUnitTag(u,c.name,owner.color);
   S.units.push(u);
@@ -8235,6 +8301,15 @@ function damage(ent,amount,attackerTeam,label,color,opts){
   if(S.stats&&(attackerTeam===0||attackerTeam===1)){
     if(isStruct)S.stats.towerDmg[attackerTeam]+=applied;else S.stats.dmg[attackerTeam]+=applied;
   }
+  /* Egységenkénti statisztika a csatatéri kártyához: a ténylegesen
+     kiosztott sebzés (toronysebzéssel együtt, az külön is számolva),
+     kilövéskor pedig a kilőtt jármű neve is bekerül a lövő listájába,
+     darabszámmal együtt kiírva. */
+  const attacker=opts&&opts.attacker;
+  if(attacker&&attacker.card){
+    attacker.dealt=(attacker.dealt||0)+applied;
+    if(isStruct)attacker.dealtTower=(attacker.dealtTower||0)+applied;
+  }
   ent.hp=Math.max(0,ent.hp-applied);
   if(!(opts&&opts.noFloater)){
     const shown=Math.ceil(applied-1e-9); /* a HP szám felfelé kerekít, a sebzéskiírás ehhez igazodik */
@@ -8268,6 +8343,11 @@ function damage(ent,amount,attackerTeam,label,color,opts){
       if(left===0)endMatch(1-ent.team,'Az ellenség összes Flakturmja lerombolva.');
     }else{
       S.kills[attackerTeam]++;
+      if(attacker&&attacker.card){
+        if(!attacker.killList)attacker.killList=[];
+        attacker.killList.push(ent.name);
+      }
+      if(selectedUnit===ent)selectUnit(null); /* kilőtt tank kártyája eltűnik */
       ent.fireT=0;
       if(S.stats&&ent.card&&(attackerTeam===0||attackerTeam===1)){
         const d=S.stats.destroyed[attackerTeam];
@@ -8361,6 +8441,64 @@ function weakSpotText(c){
   parts.push('test oldala '+c.armor[1]+' mm, hátulja '+c.armor[2]+' mm');
   return parts.join(', ');
 }
+/* ===== Fedezék: hull-down és sidescrape =====
+   A dombgerinc vagy egy ház/szikla a tank előtt eltakarja a testet:
+   ilyenkor a találat szinte csak a tornyot, a kupolát vagy a tetőt
+   érheti, az alsó lemez, a test és a lánctalp alig látszik. Jó
+   lövegsüllyedéssel (Canopener és Type 5 Heavy -10 fok) a kupola is
+   szinte eltűnik a gerinc mögött, nem lehet kupolázni. Sidescrape-
+   nél a test eleje a ház/szikla sarka mögött rejtőzik, csak a
+   erősen döntött oldal látszik ki, arról a lövedék könnyen
+   lepattan, mint a WoT profi játékosainál. */
+function obstacleCoverHeight(o){
+  return o.kind==='house'?4.6:o.kind==='basalt'?o.r*1.8:o.kind==='rock'?o.r*1.5:0;
+}
+function crestCoverFactor(x,z,fromX,fromZ){
+  const dx=fromX-x,dz=fromZ-z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
+  const base=terrainHeight(x,z);let crest=0;
+  for(const step of[3,4.5,6,8,10,13]){
+    if(step>d)break;
+    crest=Math.max(crest,terrainHeight(x+ux*step,z+uz*step)-base);
+  }
+  let f=clamp((crest-.22)/.72,0,1);
+  /* Magasabbról lövő ellenség belát a gerinc mögé, kevesebbet takar */
+  f-=clamp((terrainHeight(fromX,fromZ)-base-.9)/2.2,0,.45);
+  return clamp(f,0,1);
+}
+function obstacleCoverFactor(x,z,fromX,fromZ){
+  const dx=fromX-x,dz=fromZ-z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
+  let best=0;
+  for(const o of terrainObstacles()){
+    const h=obstacleCoverHeight(o);if(h<1.6)continue;
+    const ox=o.x-x,oz=o.z-z,along=ox*ux+oz*uz;
+    if(along<1.5||along>17||along>d)continue; /* fedezék a tank közelében, az ellenség felé */
+    const perp=Math.abs(ox*(-uz)+oz*ux);
+    const reach=o.r+1.5;
+    if(perp>reach)continue;
+    const f=(1-perp/reach)*clamp(h/3.4,.45,1)*clamp(1.15-along/22,.55,1);
+    if(f>best)best=f;
+  }
+  return clamp(best,0,1);
+}
+const hullCoverFactor=(x,z,fromX,fromZ)=>
+  Math.max(crestCoverFactor(x,z,fromX,fromZ),obstacleCoverFactor(x,z,fromX,fromZ)*.96);
+/* Sidescrape-fedezék: ház vagy szikla sarka a tank eleje mellett.
+   A fedezék nem pontosan a tank és az ellenség között van, hanem
+   oldalra eltolva, a test elejét takarva, miközben a döntött oldal
+   kilátszik a sarok mögül. */
+function scrapeCoverFactor(x,z,fromX,fromZ){
+  const dx=fromX-x,dz=fromZ-z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
+  let best=0;
+  for(const o of terrainObstacles()){
+    const h=obstacleCoverHeight(o);if(h<1.6)continue;
+    const ox=o.x-x,oz=o.z-z,along=ox*ux+oz*uz,perp=Math.abs(ox*(-uz)+oz*ux);
+    const dist=Math.hypot(ox,oz);
+    if(along<-.5||along>o.r+7||perp>o.r+3.4||dist>o.r+8.5)continue;
+    const f=clamp(1-(dist-(o.r+2.4))/6.5,0,1)*clamp(h/3.4,.45,1);
+    if(f>best)best=f;
+  }
+  return clamp(best,0,1);
+}
 function armorHit(target,proj){
   if(proj.indirect&&target.kind!=='flakturm'){
     /* Indirekt arty találat felülről érkezik: a tetőpáncél számít,
@@ -8369,7 +8507,7 @@ function armorHit(target,proj){
     return{side:2,zone:'roof',zoneName:'tetőpáncél',nominal,eff:nominal,
       pen:proj.pen*rand(.75,1.25),impact:0,angleFromNormal:0,dist:0,
       overmatch:true,autoRicochet:false,normal:[0,1,0],weak:false,
-      isFlak:!!(target.card&&target.card.kind==='flak'),isStruct:false,hullSideEff:nominal};
+      isFlak:!!(target.card&&target.card.kind==='flak'),isStruct:false,cover:0,scrape:0,hullSideEff:nominal};
   }
   const dx=proj.fromX-target.x,dz=proj.fromZ-target.z;
   const dist=Math.hypot(dx,dz);
@@ -8408,6 +8546,14 @@ function armorHit(target,proj){
   const distSpread=disp*Math.max(0,dist-8); /* a szórás távolsággal nő */
   const weakAim=clamp(Math.pow(accQ,1.6)/(1+distSpread*.055),.18,1.45);
   const skill=clamp((.55+.55*accQ)/(1+distSpread*.03),.35,1.25)+(target.trackT>0?.14:0);
+  /* Fedezék a lövő felől: gerinc vagy ház/szikla takarja a testet.
+     Sidescrape: a test döntve áll a fedezék sarka mögött, az eleje
+     rejtve van, csak a döntött oldal látszik ki. */
+  const cover=(isStruct||isFlak)?0:hullCoverFactor(target.x,target.z,proj.fromX,proj.fromZ);
+  const relHull=isStruct?0:Math.abs(angDiff(target.heading,toShooter));
+  const scrapeCov=(isStruct||isFlak)?0:scrapeCoverFactor(target.x,target.z,proj.fromX,proj.fromZ);
+  const scrape=(!isStruct&&!isFlak&&Math.max(cover,scrapeCov)>.3&&relHull>.26&&relHull<.85)?Math.max(cover,scrapeCov):0;
+  const depDeg=target.card&&target.card.gunDep!==undefined?target.card.gunDep:-3.4;
   const cands=[];
   const addCand=(zone,zoneName,nominal,side,angle,slopeDeg,exposure,weak,value,aimFactor)=>{
     const impact=angle+(slopeDeg||0)*Math.PI/180;
@@ -8434,7 +8580,18 @@ function armorHit(target,proj){
     }
     const ratio=penAvg/Math.max(1,eff);
     const aim=ratio>=1?1+Math.min(1.15,(ratio-1)*.85):Math.max(.045,Math.pow(ratio,2.2));
-    const weight=exposure*(value||1)*(typeof weak==='number'?weak:weak?1.7:1)*Math.pow(aim,skill)*(aimFactor||1);
+    /* Hull-downban a test, az alsó lemez és a lánctalp alig látszik,
+       a találat a toronyra megy. Jó lövegsüllyedésnél a kupola is
+       eltűnik a gerinc mögött. */
+    let exp=exposure;
+    if(scrape>.3&&zone==='track')exp*=1-scrape*.55; /* lánctalp is részben a sarok mögött */
+    if(cover>0){
+      if(zone==='hull'||zone==='lower'||zone==='track')exp*=1-cover*.93;
+      else if(zone==='cupola')exp*=1-cover*(depDeg<=-8?.82:.4);
+      else if(zone==='roof')exp*=1-cover*.45;
+      else exp*=1+cover*.3;
+    }
+    const weight=exp*(value||1)*(typeof weak==='number'?weak:weak?1.7:1)*Math.pow(aim,skill)*(aimFactor||1);
     cands.push({zone,zoneName,nominal,side,angle,impact,eff,weak:!!weak,overmatch:over,weight});
   };
   if(isStruct||isFlak){
@@ -8442,9 +8599,13 @@ function armorHit(target,proj){
   }else{
     addCand('turret',(target.card&&target.card.casemate?'felső felépítmény ':'torony ')+sideName[tur.side],
       (target.turretArmor||target.armor)[tur.side],tur.side,tur.angle,0,tur.side===1?28:30,false,1);
-    addCand('hull','test '+sideName[hull.side],target.armor[hull.side],hull.side,hull.angle,
+    if(scrape>.3){
+      /* Sidescrape: az eleje a fedezék mögött rejtőzik, csak a
+         döntött oldal páncélja látszik, nagy becsapódási szöggel */
+      addCand('hull','test oldala (sidescrape)',target.armor[1],1,Math.PI/2-relHull,0,32,false,1);
+    }else addCand('hull','test '+sideName[hull.side],target.armor[hull.side],hull.side,hull.angle,
       hull.side===0?(target.hullSlope||0):0,hull.side===1?34:hull.side===2?32:26,false,1);
-    if(hull.side===0){
+    if(hull.side===0&&scrape<=.3){
       const lowerNominal=target.lowerFront?target.lowerFront[0]:target.armor[0];
       const lowerSlope=target.lowerFront?target.lowerFront[1]:0;
       const hullFrontEff=effOf(target.armor[0],hull.angle+(target.hullSlope||0)*Math.PI/180);
@@ -8452,11 +8613,11 @@ function armorHit(target,proj){
       const lowerWeak=lowerEff<hullFrontEff*.96;
       addCand('lower','alsó lemez',lowerNominal,0,hull.angle,lowerSlope,17,lowerWeak?1.5:false,1,lowerWeak?weakAim:1);
     }
-    if(hull.side===1){
-      const hullSideEff=effOf(target.armor[1],hull.angle);
+    if(hull.side===1||scrape>.3){
+      const hullSideEff=effOf(target.armor[1],scrape>.3?Math.PI/2-relHull:hull.angle);
       /* Lánctalpra főleg akkor céloznak, ha a test oldalát nem ütik át:
          ilyenkor a mozgásképtelenné tétel a cél. */
-      addCand('track','lánctalp',target.trackArmor||30,1,hull.angle,0,18,false,hullSideEff>penAvg*1.15?.42:.18,Math.sqrt(weakAim)); /* a lánctalp eltalálása is pontosságfüggő, de enyhébben */
+      addCand('track','lánctalp',target.trackArmor||30,1,scrape>.3?Math.PI/2-relHull:hull.angle,0,18,false,hullSideEff>penAvg*1.15?.42:.18,Math.sqrt(weakAim)); /* a lánctalp eltalálása is pontosságfüggő, de enyhébben */
     }
     for(const w of (target.card&&WEAK_SPOTS[target.card.id])||[]){
       const face=w[3]==='t'?tur:hull;
@@ -8479,7 +8640,7 @@ function armorHit(target,proj){
   const head=isStruct?toShooter:((pick.zone==='turret'||pick.zone==='cupola'||pick.zone==='roof'||pick.zone==='weak')&&target.turretAng!==undefined&&!(target.card&&target.card.casemate)?target.turretAng:target.heading);
   const nAng=side===0?head:side===2?head+Math.PI:head+(angDiff(head,toShooter)>0?Math.PI/2:-Math.PI/2);
   const normal=[Math.cos(nAng),0,Math.sin(nAng)];
-  return{side,zone:pick.zone,zoneName:pick.zoneName,nominal,eff,pen,impact,angleFromNormal,dist,overmatch,autoRicochet,normal,isFlak,isStruct,weak:pick.weak,
+  return{side,zone:pick.zone,zoneName:pick.zoneName,nominal,eff,pen,impact,angleFromNormal,dist,overmatch,autoRicochet,normal,isFlak,isStruct,weak:pick.weak,cover,scrape,
     hullSideEff:target.armor[1]/Math.max(.42,Math.cos(Math.max(0,hull.angle-norm)))};
 }
 const ricochetMat=Mat('#ffe9b0',0,1,null,{unlit:1,additive:1,fog:0,alpha:.98});
@@ -8536,7 +8697,7 @@ function ammoRackRoll(target,proj,hit){
   if(target.dead||Math.random()>=ammoRackChance(target,proj,hit))return false;
   showAmmoIcon(target);
   addFloater(target.x,(target.height||3)+GROUND_Y+1.6,target.z,'Felrobbant a lőszerrekesz','#f87171',true);
-  damage(target,target.hp+9999,proj.team,'Felrobbant a lőszerrekesz','#f87171',{ammo:true,big:true});
+  damage(target,target.hp+9999,proj.team,'Felrobbant a lőszerrekesz','#f87171',{ammo:true,big:true,attacker:proj.shooter});
   return true;
 }
 function moduleDamage(target,proj,hit){
@@ -8544,7 +8705,7 @@ function moduleDamage(target,proj,hit){
   if(!target.card||target.card.kind!=='tank'||target.dead)return;
   const fireP=hit.zone==='hull'&&hit.side===2?.18:hit.zone==='hull'&&hit.side===1?.08:(hit.zone==='roof'||hit.zone==='cupola')?.06:hit.zone==='weak'?.05:.03;
   if(target.fireT<=0&&Math.random()<fireP){
-    target.fireT=4;target.fireTeam=proj.team;target.firePuff=0;
+    target.fireT=4;target.fireTeam=proj.team;target.fireBy=proj.shooter||null;target.firePuff=0;
     if(S.stats&&(proj.team===0||proj.team===1))S.stats.fires[proj.team]++;
     addFloater(target.x,(target.height||3)+GROUND_Y+1.4,target.z,'Kigyulladt!','#fb923c',true);
     playSound('fire');
@@ -8558,10 +8719,15 @@ function resolveHit(target,proj,splashFactor,hitPos){
   /* Átlagsebzés, plusz-mínusz 25 százalék szórás, mint a WoT-ban */
   const dmgRoll=proj.dmg*rand(.75,1.25)*(splashFactor||1);
   const fy=(target.height||3)+GROUND_Y+.7;
+  /* Felfogott sebzés a csatatéri statisztikakártyához: lepattanásnál
+     és át nem ütésnél a teljes sebzésdobás, HE repesznél a páncél
+     által megfogott rész, lánctalptalálatnál a testet el nem érő
+     sebzés számít felfogottnak. */
+  const blockDmg=v=>{if(target.card)target.blocked=(target.blocked||0)+Math.max(0,Math.round(v))};
   if(hit.zone==='track'&&!hit.autoRicochet&&hit.pen>=hit.eff){
     /* Lánctalp találat: mozgásképtelen, HP csak ha a testet is átüti */
     if(target.trackT<=0){
-      target.trackT=2.6;
+      target.trackT=rand(5,6.8); /* mozgásképtelenség véletlenszerűen 5 és 6,8 másodperc között */
       addFloater(target.x,fy,target.z,'Lánctalp sérült!','#fcd34d',true);
     }
     spawnSparks(pos,hit,true);playSound('nonpen');
@@ -8569,11 +8735,11 @@ function resolveHit(target,proj,splashFactor,hitPos){
       if(ammoRackRoll(target,proj,hit))salvoOther(proj,true);
       else{
         const amount=Math.round(dmgRoll);
-        const applied=damage(target,amount,proj.team,null,null,proj.salvo?{noFloater:true}:null);
+        const applied=damage(target,amount,proj.team,null,null,proj.salvo?{noFloater:true,attacker:proj.shooter}:{attacker:proj.shooter});
         if(applied>0)salvoPen(proj,target,Math.ceil(applied-1e-9));else salvoOther(proj,false);
         moduleDamage(target,proj,hit);
       }
-    }else salvoOther(proj,true); /* csak lánctalp sérült, HP-sebzés nincs */
+    }else{blockDmg(dmgRoll);salvoOther(proj,true)} /* csak lánctalp sérült, HP-sebzés nincs, a sebzést a páncél felfogta */
     return;
   }
   if(!hit.autoRicochet&&hit.pen>=hit.eff){
@@ -8582,7 +8748,7 @@ function resolveHit(target,proj,splashFactor,hitPos){
     if(ammoRackRoll(target,proj,hit))salvoOther(proj,true);
     else{
       const amount=Math.round(dmgRoll);
-      const applied=damage(target,amount,proj.team,null,null,proj.salvo?{noFloater:true}:null);
+      const applied=damage(target,amount,proj.team,null,null,proj.salvo?{noFloater:true,attacker:proj.shooter}:{attacker:proj.shooter});
       if(applied>0)salvoPen(proj,target,Math.ceil(applied-1e-9));else salvoOther(proj,false);
       moduleDamage(target,proj,hit);
     }
@@ -8592,19 +8758,20 @@ function resolveHit(target,proj,splashFactor,hitPos){
       spawnPuff([pos[0]+rand(-.6,.6),pos[1]+rand(-.3,.6),pos[2]+rand(-.6,.6)],
         [rand(-2,2),rand(.5,3),rand(-2,2)],i%2?'#e8a04c':'#8a7a5c',rand(.6,1.1),rand(.7,1.3),2,.5);
     const chip=Math.max(0,Math.round(.5*dmgRoll-1.1*hit.eff));
-    if(chip>0){if(hit.weak)addFloater(target.x,fy+.95,target.z,'Gyenge pont: '+hit.zoneName+(hit.zone==='roof'&&hit.overmatch?' (overmatch)':''),'#fcd34d',true);damage(target,chip,proj.team,null,'#fcd34d',{damagePrefix:'HE repesz: -'});playSound('nonpen')}
+    blockDmg(dmgRoll-chip);
+    if(chip>0){if(hit.weak)addFloater(target.x,fy+.95,target.z,'Gyenge pont: '+hit.zoneName+(hit.zone==='roof'&&hit.overmatch?' (overmatch)':''),'#fcd34d',true);damage(target,chip,proj.team,null,'#fcd34d',{damagePrefix:'HE repesz: -',attacker:proj.shooter});playSound('nonpen')}
     else{addFloater(target.x,fy,target.z,'Nem ütötte át! ('+hit.zoneName+')','#93c5fd',true);playSound('nonpen')}
     salvoOther(proj,true);
   }else if(hit.autoRicochet||hit.impact>.62||hit.pen<hit.eff*.72){
     /* Lepattanás: látható tükröződés, szikra, fémes ping */
-    spawnRicochet(pos,proj,hit);
-    addFloater(target.x,fy,target.z,'Lepattant! ('+hit.zoneName+')','#93c5fd',true);
+    spawnRicochet(pos,proj,hit);blockDmg(dmgRoll);
+    addFloater(target.x,fy,target.z,'Lepattant! ('+hit.zoneName+(hit.cover>.55&&hit.scrape<=.3?' - hull-down':'')+')','#93c5fd',true);
     playSound('ricochet');
     salvoOther(proj,true);
   }else{
     /* Nem ütötte át: a lövedék szétfröccsen a páncélon */
-    spawnSparks(pos,hit,true);
-    addFloater(target.x,fy,target.z,'Nem ütötte át! ('+hit.zoneName+')','#93c5fd',true);
+    spawnSparks(pos,hit,true);blockDmg(dmgRoll);
+    addFloater(target.x,fy,target.z,'Nem ütötte át! ('+hit.zoneName+(hit.cover>.55&&hit.scrape<=.3?' - hull-down':'')+')','#93c5fd',true);
     playSound('nonpen');
     salvoOther(proj,true);
   }
@@ -8773,7 +8940,7 @@ function fireBarrel(shooter,target,barrelIdx,salvo){
       nodeRef=add(null,artyShellGeo,artyShellMat,from[0],from[1],from[2]);nodeRef.shadow=false;
       bandRef=add(null,artyBandGeo,artyBandMat,from[0],from[1],from[2]);bandRef.shadow=false;
     });
-    const proj={x:from[0],y:from[1],z:from[2],target,team:shooter.team,dmg:shooter.dmg,
+    const proj={x:from[0],y:from[1],z:from[2],target,team:shooter.team,shooter,dmg:shooter.dmg,
       pen:shotPen,gold,shell:shooter.shell,caliber:shooter.caliber||88,disp:shooter.disp||.36,fromX:shooter.x,fromZ:shooter.z,miss,
       missOff:0,splash:shooter.splash||0,speed:0,node:nodeRef,extraNode:bandRef,store,done:false,trailT:0,
       salvo:null,salvoCounted:false,indirect:true,tx,ty,tz,flightT:T,age:0,g,
@@ -8783,7 +8950,7 @@ function fireBarrel(shooter,target,barrelIdx,salvo){
     return;
   }
   const speed=shooter.shell==='HE'?42:(shooter.caliber||88)>=128?52:58;
-  const proj={x:from[0],y:from[1],z:from[2],target,team:shooter.team,dmg:shooter.dmg,
+  const proj={x:from[0],y:from[1],z:from[2],target,team:shooter.team,shooter,dmg:shooter.dmg,
     pen:shotPen,gold,shell:shooter.shell,caliber:shooter.caliber||88,disp:shooter.disp||.36,fromX:shooter.x,fromZ:shooter.z,miss,
     missOff:miss?rand(2.2,4.2)*(Math.random()<.5?-1:1):0,
     splash:shooter.splash||0,speed,node:nodeRef,store,done:false,trailT:0,salvo:salvo||null,salvoCounted:false};
@@ -9213,6 +9380,102 @@ function navWaypoint(u,goalX,goalZ,goalObj,dt){
         Math.hypot(u.navPath[u.navIdx].x-u.x,u.navPath[u.navIdx].z-u.z)<2.5)u.navIdx++;
   return u.navPath[Math.min(u.navIdx,u.navPath.length-1)];
 }
+/* ===== Taktikai állásválasztás =====
+   Harcban a tank nem áll ki nyílt terepre: dombgerinc mögött
+   hull-down állást keres (jó lövegsüllyedéssel különösen, például
+   Canopener -10 fokkal csak a tornya látszik), ház vagy szikla
+   sarkánál sidescrape-el (eleje rejtve, döntött oldala látszik
+   ki), és ha jó az állása, ott marad és onnan lő, nem megy
+   tovább a nyíltba. Csak akkor indul tovább, ha a cél kilőve
+   vagy lőtávon kívülre került. Felső felépítményes páncélvadász
+   nem sidescrape-el, mert a lövege nem fordulna el annyira,
+   ő hull-downban, szemből áll. Hídon és folyónál nincs
+   taktikai megállás, ott át kell kelni. */
+function tacticalEvaluate(u,enemy){
+  const dx=enemy.x-u.x,dz=enemy.z-u.z,d0=Math.hypot(dx,dz)||1;
+  const dirX=dx/d0,dirZ=dz/d0,perpX=-dirZ,perpZ=dirX;
+  const dep=-(u.card.gunDep!==undefined?u.card.gunDep:-3.4);
+  const depQ=clamp((dep-3)/7,0,1);
+  const canScrape=u.card.gunTraverse===undefined&&u.armor[1]>=95; /* csak vastag oldalú tank sidescrape-el, vékony oldalról átütnék */
+  const hurt=u.hp/u.maxHp<.35?1.5:1;
+  const valid=(x,z)=>{
+    if(Math.abs(x)<10.5||Math.abs(x)>MOVE_X-1||Math.abs(z)>MOVE_Z-2)return false;
+    for(const o of terrainObstacles())
+      if(Math.hypot(x-o.x,z-o.z)<o.r+u.radius+.25)return false;
+    for(const o of S.units){
+      if(o===u||o.dead)continue;
+      if(Math.hypot(x-o.x,z-o.z)<u.radius+o.radius+1.0)return false;
+    }
+    for(const o of S.wrecks)
+      if(Math.hypot(x-o.x,z-o.z)<u.radius+o.radius+1.0)return false;
+    for(const st of S.structures)
+      if(Math.hypot(x-st.x,z-st.z)<st.radius+u.radius+1.0)return false;
+    return true;
+  };
+  const scorePos=(x,z,mode)=>{
+    if(!valid(x,z))return -1e9;
+    const d=Math.hypot(enemy.x-x,enemy.z-z)-enemy.radius;
+    let sc=0;
+    if(d>u.range)sc-=(d-u.range)*2.4;
+    if(d<16)sc-=(16-d)*1.15;
+    sc-=Math.abs(d-u.range*.78)*.12;
+    const cover=hullCoverFactor(x,z,enemy.x,enemy.z);
+    sc+=cover*(26+32*depQ)*hurt;
+    sc+=scrapeCoverFactor(x,z,enemy.x,enemy.z)*(mode==='scrape'?20:8)*hurt;
+    sc+=clamp(terrainHeight(x,z)-terrainHeight(enemy.x,enemy.z),-1,1.4)*7;
+    if(mode==='scrape')sc+=(canScrape?20+u.armor[1]/12:6)*hurt;
+    const progress=(x-u.x)*(u.team===0?1:-1);
+    sc+=clamp(progress,-12,12)*.4;
+    sc-=Math.hypot(x-u.x,z-u.z)*.55;
+    sc-=Math.abs(z-LANES[u.lane])*.06;
+    let exposed=0;
+    for(const e of S.units){
+      if(e.team===u.team||e.dead||e===enemy||isArty(e))continue;
+      if(Math.hypot(e.x-x,e.z-z)-u.radius<e.range)
+        exposed+=6*(1-hullCoverFactor(x,z,e.x,e.z));
+    }
+    sc-=Math.min(exposed,22);
+    return sc;
+  };
+  const curCover=hullCoverFactor(u.x,u.z,enemy.x,enemy.z);
+  const curScore=scorePos(u.x,u.z,u.tacMode==='scrape'?'scrape':'open');
+  let best=null,bestScore=curScore;
+  const consider=(x,z,mode,scrapeSign)=>{
+    const sc=scorePos(x,z,mode);
+    if(sc>bestScore){bestScore=sc;best={x,z,mode,scrapeSign:scrapeSign||0,score:sc}}
+  };
+  for(const f of[-12,-8,-4,0,4,8])for(const l of[-12,-8,-4,0,4,8]){
+    if(!f&&!l)continue;
+    consider(u.x+dirX*f+perpX*l,u.z+dirZ*f+perpZ*l,'hulldown',0);
+  }
+  for(const o of terrainObstacles()){
+    if(obstacleCoverHeight(o)<1.6)continue;
+    if(Math.hypot(o.x-u.x,o.z-u.z)>32)continue;
+    for(const side of[-1,1])
+      /* Sarokállás: a test eleje a ház/szikla sarka mögött, a
+         döntött oldal kilátszik az ellenség felé */
+      consider(o.x+perpX*side*(o.r+u.radius-.2)-dirX*(o.r*.35+1.1),
+               o.z+perpZ*side*(o.r+u.radius-.2)-dirZ*(o.r*.35+1.1),
+               canScrape?'scrape':'cover',-side);
+    consider(o.x-dirX*(o.r+u.radius+1.1),o.z-dirZ*(o.r+u.radius+1.1),'cover',0);
+  }
+  /* Jelenlegi állás jellege a tartáshoz és a testirányhoz */
+  let curMode='open',curScrapeSign=0;
+  if(canScrape&&scrapeCoverFactor(u.x,u.z,enemy.x,enemy.z)>.34){
+    let bo=null,bd=1e9;
+    for(const o of terrainObstacles()){
+      if(obstacleCoverHeight(o)<1.6)continue;
+      const d=Math.hypot(o.x-u.x,o.z-u.z);
+      if(d<bd){bd=d;bo=o}
+    }
+    if(bo&&bd<13){
+      const lat=(bo.x-u.x)*perpX+(bo.z-u.z)*perpZ;
+      if(Math.abs(lat)>1.2){curMode='scrape';curScrapeSign=lat>0?1:-1}
+    }
+  }
+  if(curMode==='open'&&curCover>=.42)curMode='hulldown';
+  return{best,bestScore,curScore,curCover,curMode,curScrapeSign};
+}
 function updateUnit(u,dt){
   u.shotT+=dt;for(let i=0;i<u.shotTs.length;i++)u.shotTs[i]+=dt;
   if(u.spawn>0){u.spawn-=dt;const sc=1-u.spawn*.55;u.root.scale=[sc,sc,sc];return}
@@ -9325,6 +9588,36 @@ function updateUnit(u,dt){
       }
     }
   }
+  /* Taktikai állás: harcban fedezéket keres, jó állásban ott marad.
+     A célzás és a lövés közben is megy, ha lőtávon belül van. */
+  u.tacHold=false;
+  if(!isArty(u)&&!u.immobile&&u.card.kind==='tank'&&u.target&&!u.target.dead&&
+     u.target.kind!=='flakturm'&&Math.abs(u.x)>10){
+    const td=dist2d(u,u.target)-u.target.radius;
+    if(td<=u.range+14){
+      u.tacT-=dt;
+      if(u.tacT<=0){
+        u.tacT=1.3+Math.random()*.5;
+        const ev=tacticalEvaluate(u,u.target);
+        u.tacCurMode=ev.curMode;u.tacCurScrapeSign=ev.curScrapeSign;u.tacCurCover=ev.curCover;
+        if(ev.best&&ev.bestScore>ev.curScore+7&&
+           Math.hypot(ev.best.x-u.x,ev.best.z-u.z)>3.5){
+          u.tacSpot=ev.best;u.tacMode=ev.best.mode;u.tacScrapeSign=ev.best.scrapeSign;
+        }else if(ev.curMode!=='open'){
+          u.tacSpot=null;u.tacMode=ev.curMode;u.tacScrapeSign=ev.curScrapeSign;
+        }else{u.tacSpot=null;u.tacMode='open';u.tacScrapeSign=0}
+      }
+      if(u.tacSpot){
+        if(Math.hypot(u.tacSpot.x-u.x,u.tacSpot.z-u.z)>2.3){
+          moveTo=u.tacSpot;aimAt=u.target;inRange=td<=u.range;
+        }else{u.tacHold=true;moveTo=null;aimAt=u.target;inRange=td<=u.range}
+      }else if(u.tacMode==='hulldown'||u.tacMode==='scrape'){
+        /* Jó állás: ott marad és onnan lő, nem megy ki a nyíltba.
+           Ha a cél lőtávon kívülre kerül, újra elindul felé. */
+        if(td<=u.range+3){u.tacHold=true;moveTo=null;aimAt=u.target;inRange=td<=u.range}
+      }
+    }else{u.tacSpot=null;u.tacMode='open'}
+  }else{u.tacSpot=null;if(!u.target||u.target.dead)u.tacMode='open'}
   /* Útvonaltervezés: az A* a folyón csak hídon vezet át, a Flak
      falban, roncsok, fák és sziklák között rést keres, a dombot és
      mélyedést kikerüli. Ha valamiért nincs út, a régi hídraállás a
@@ -9563,6 +9856,7 @@ function updateUnit(u,dt){
         const gx=moveTo.x-u.x,gz=moveTo.z-u.z,gl=Math.hypot(gx,gz)||1;
         u.navBan={x:u.x+gx/gl*3.2,z:u.z+gz/gl*3.2,t:3.2};
         u.navPath=null;u.navT=0;u.navCd=0;
+        if(moveTo===u.tacSpot)u.tacSpot=null; /* elérhetetlen taktikai állás eldobva */
         u.avoidSide*=-1;u.avoidHoldT=Math.max(u.avoidHoldT,2);
         u.velX*=.3;u.velZ*=.3;
       }
@@ -9597,6 +9891,14 @@ function updateUnit(u,dt){
       u.turretAng=turnToward(u.turretAng,clampedWant,dt*u.card.traverse);
       u.turretAng=u.heading+clamp(angDiff(u.heading,u.turretAng),limMin,limMax);
     }else{
+      /* Taktikai állásban a test is beáll: hull-downban szemből a
+         cél felé, sidescrape-nél döntve, az eleje a fedezék mögé
+         rejtve, a torony ettől függetlenül a célra fordul. */
+      if(u.tacHold&&aimAt&&aimAt.kind!=='flakturm'&&u.trackT<=0){
+        const wantHull=want+(u.tacMode==='scrape'?(u.tacScrapeSign||0)*.38:0);
+        const hullStep=clamp(angDiff(u.heading,wantHull),-dt*.55,dt*.55);
+        u.heading+=hullStep;u.pivotStep=(u.pivotStep||0)+hullStep*1.35;
+      }
       u.turretAng=turnToward(u.turretAng,want,dt*u.card.traverse);
     }
     const d=dist2d(u,aim);
@@ -9806,7 +10108,7 @@ function towerHp(team){return towersOf(team).reduce((a,s)=>a+Math.max(0,s.hp),0)
 function towerMaxHp(team){return towersOf(team).reduce((a,s)=>a+s.maxHp,0)}
 function endMatch(winner,reason){
   if(S.over)return;
-  S.over=true;S.running=false;deployZone.vis=false;
+  S.over=true;S.running=false;deployZone.vis=false;selectUnit(null);
   shake=0; /* győzelemkor és vereségkor sem rázkódhat tovább a képernyő */
   $('resultTitle').textContent=winner===0?'Győzelem':winner===1?'Vereség':'Döntetlen';
   $('resultText').textContent=reason;
@@ -9841,19 +10143,21 @@ function endMatch(winner,reason){
   document.body.classList.add('result-open'); /* eszközgombok és ragadós kártyasáv nem takarhatja a gombokat */
   playSound(winner===0?'deploy':'boom');
 }
-/* Tűz effekt: nagyobb lángok és sűrű, nagy fekete füstoszlop.
-   Élő égő tanknál és roncsnál is ez fut. */
+/* Tűz effekt: hatalmas, jól látható lángok és sűrű, nagy fekete
+   füstoszlop. Élő égő tanknál és roncsnál is ez fut. A lángok
+   magasra csapnak a torony fölé, élénk narancs-sárga színnel,
+   hogy messziről is egyértelmű legyen, melyik tank ég. */
 function spawnFireFx(u,intensity){
   const big=FEATURES.bigFireSmoke;
-  const flames=big?2:1;
+  const flames=big?3:1;
   for(let i=0;i<flames;i++)
-    spawnPuff([u.x+rand(-1.3,1.3),GROUND_Y+u.height*rand(.35,.62),u.z+rand(-1.3,1.3)],
-      [rand(-.5,.5),rand(2.6,4.6)*intensity,rand(-.5,.5)],
-      ['#f97316','#fbbf24','#ef4444'][(i+((Math.random()*3)|0))%3],
-      big?rand(.95,1.6):rand(.55,1),rand(.55,1),big?2.3:1.7,big?.72:.62);
-  spawnPuff([u.x+rand(-.7,.7),GROUND_Y+u.height*.85,u.z+rand(-.7,.7)],
+    spawnPuff([u.x+rand(-1.6,1.6),GROUND_Y+u.height*rand(.38,.78),u.z+rand(-1.6,1.6)],
+      [rand(-.5,.5),rand(3.4,6)*intensity,rand(-.5,.5)],
+      ['#f97316','#fbbf24','#ef4444','#fde047'][(i+((Math.random()*4)|0))%4],
+      big?rand(1.9,2.9):rand(.55,1),rand(.7,1.1),big?3.6:1.7,big?.92:.62);
+  if(Math.random()<.6)spawnPuff([u.x+rand(-.7,.7),GROUND_Y+u.height*1.02,u.z+rand(-.7,.7)],
     [rand(-.35,.35),rand(2.2,3.4)*intensity,rand(-.35,.35)],
-    big?'#151619':'#3f4448',big?rand(1.25,1.9):rand(.7,1.1),rand(1.6,2.6),big?2.9:2,big?.55:.45);
+    big?'#151619':'#3f4448',big?rand(1.4,2.1):rand(.7,1.1),rand(1.6,2.6),big?2.9:2,big?.5:.45);
 }
 function update(dt){
   if(!S||!S.running||S.paused||S.over)return;
@@ -9882,9 +10186,9 @@ function update(dt){
     u.fireT-=dt;
     const burn=Math.max(16,u.maxHp*.015)*dt;
     u.firePuff-=dt;
-    if(u.firePuff<=0){u.firePuff=.09;spawnFireFx(u,1)}
-    if(u.hp<=burn){u.fireT=0;damage(u,burn,u.fireTeam>=0?u.fireTeam:1-u.team,'Leégett!','#fb923c',{big:true})}
-    else damage(u,burn,u.fireTeam>=0?u.fireTeam:1-u.team,null,null,{noFloater:true});
+    if(u.firePuff<=0){u.firePuff=.075;spawnFireFx(u,1)}
+    if(u.hp<=burn){u.fireT=0;damage(u,burn,u.fireTeam>=0?u.fireTeam:1-u.team,'Leégett!','#fb923c',{big:true,attacker:u.fireBy})}
+    else damage(u,burn,u.fireTeam>=0?u.fireTeam:1-u.team,null,null,{noFloater:true,attacker:u.fireBy});
   }
   for(const u of S.units){if(S.over)break;if(!u.dead)updateUnit(u,dt)}
   for(let i=0;i<S.units.length;i++)for(let j=i+1;j<S.units.length;j++){
@@ -9907,7 +10211,7 @@ function update(dt){
     const u=S.wrecks[i];u.wreckT=(u.wreckT||0)+dt;
     const life=u.wreckLife||7;
     u.firePuff-=dt;
-    if(u.firePuff<=0){u.firePuff=.1;spawnFireFx(u,u.wreckT<life*.55?1:.45)}
+    if(u.firePuff<=0){u.firePuff=.085;spawnFireFx(u,u.wreckT<life*.55?1:.45)}
     const sinkT=clamp((u.wreckT-(life-1.2))/1.2,0,1);
     u.root.pos[1]=(u.groundY||GROUND_Y+.09)-sinkT*sinkT*2.6;
     const sc=1-.45*sinkT;u.root.scale=[sc,sc,sc];
@@ -10238,6 +10542,7 @@ function updateTags(VP){
     const op=Math.round(clamp(f.life/(f.maxLife||.95),0,1)*50)/50;
     if(f._op!==op){f._op=op;f.el.style.opacity=op}
   }
+  renderUnitCard(VP,rect);
 }
 
 /* ================= Bemutató modellek és kártyaképek ================= */
@@ -10836,6 +11141,96 @@ function renderStats(){
   for(const c of CARDS)h+=row(c.name,st.destroyed[0][c.id]||0,st.destroyed[1][c.id]||0);
   grid.innerHTML=h;
 }
+/* ===== Kijelölt egység statisztikakártyája =====
+   Csatatéren bármelyik lerakott tankra koppintva kis kártya jelenik
+   meg fölötte: páncél, felfogott és kiosztott sebzés, kilövések
+   darabszámmal és név szerint (többszörös kilövésnél x2, x3).
+   A kártya követi a tankot és élőben frissül, másik tankra
+   koppintva átvált, földre koppintva eltűnik. */
+let selectedUnit=null,unitCardSig='';
+function selectUnit(u){
+  selectedUnit=u;unitCardSig='';
+  if(!u){$('unitCard').hidden=true;$('unitSelRing').hidden=true}
+}
+function pickUnitAt(clientX,clientY){
+  if(!S||!S.running||S.over)return null;
+  const r=cv.getBoundingClientRect();
+  const ndcX=((clientX-r.left)/r.width)*2-1,ndcY=1-((clientY-r.top)/r.height)*2;
+  const fwd=V3.norm(V3.sub(camTarget,camEye));
+  const right=V3.norm(V3.cross(fwd,[0,1,0])),up=V3.cross(right,fwd);
+  const tanV=Math.tan(camFov*Math.PI/360),tanH=tanV*(cv.width/cv.height);
+  const dir=V3.norm(V3.add(fwd,V3.add(V3.scale(right,ndcX*tanH),V3.scale(up,ndcY*tanV))));
+  let best=null,bestScore=1e9;
+  for(const u of S.units){
+    if(u.dead)continue;
+    /* Sugár és a tank függőleges tengelye közötti legkisebb távolság */
+    const ax=u.x-camEye[0],az=u.z-camEye[2];
+    const tRay=ax*dir[0]+az*dir[2];
+    if(tRay<0)continue;
+    const px=camEye[0]+dir[0]*tRay,pz=camEye[2]+dir[2]*tRay;
+    const py=camEye[1]+dir[1]*tRay;
+    const horiz=Math.hypot(px-u.x,pz-u.z);
+    const vert=py<GROUND_Y?GROUND_Y-py:py>GROUND_Y+u.height?py-(GROUND_Y+u.height):0;
+    const dist=Math.hypot(horiz,vert);
+    const reach=u.radius*1.18+.7;
+    if(dist>reach)continue;
+    const score=dist/reach+tRay*.0006;
+    if(score<bestScore){bestScore=score;best=u}
+  }
+  return best;
+}
+function unitCardHtml(u){
+  const row=(label,value)=>'<div class="uc-row"><span>'+label+'</span><b>'+value+'</b></div>';
+  const armorText=a=>a[0]+' / '+a[1]+' / '+a[2]+' mm';
+  const turretLabel=u.card.casemate?'Felső felépítmény':u.card.kind==='flak'?'Lövegpajzs':'Torony';
+  let status='';
+  if(u.fireT>0)status='Ég!';
+  else if(u.trackT>0)status='Lánctalp sérült ('+u.trackT.toFixed(1).replace('.',',')+' mp)';
+  else if(u.tacHold&&u.tacMode==='scrape')status='Sidescrape állás';
+  else if(u.tacHold&&u.tacMode==='hulldown')status='Hull-down állás';
+  else if(u.tacSpot)status='Fedezékbe tart';
+  const counts=new Map();
+  for(const n of u.killList||[])counts.set(n,(counts.get(n)||0)+1);
+  const killText=counts.size?
+    [...counts.entries()].map(([n,c])=>n+(c>1?' ×'+c:'')).join(', '):'még nincs';
+  return '<div class="uc-name">'+u.name+'</div>'
+    +'<div class="uc-sub"><span class="'+(u.team===0?'friendly':'enemy')+'">'
+    +(u.team===0?'Saját':'Ellenséges')+' · '+u.owner.name+'</span>'
+    +(u.card.role?' · '+u.card.role:'')+(status?' · '+status:'')+'</div>'
+    +row('HP',Math.ceil(u.hp)+' / '+u.maxHp)
+    +row('Páncél, test (elöl/oldalt/hátul)',armorText(u.armor))
+    +row(turretLabel+' (elöl/oldalt/hátul)',armorText(u.turretArmor||u.armor))
+    +row('Kiosztott sebzés',Math.round(u.dealt||0))
+    +((u.dealtTower||0)>=1?row('ebből Flakturmnnak',Math.round(u.dealtTower)):'')
+    +row('Felfogott sebzés',Math.round(u.blocked||0))
+    +'<div class="uc-kills">Kilövések: <b>'+(u.killList?u.killList.length:0)+'</b><br>'+killText+'</div>';
+}
+function renderUnitCard(VP,rect){
+  const card=$('unitCard'),ring=$('unitSelRing');
+  if(!selectedUnit)return;
+  const u=selectedUnit;
+  if(u.dead||!S||!S.units.includes(u)){selectUnit(null);return}
+  const top=project(VP,u.x,GROUND_Y+u.height+.7,u.z,rect);
+  const base=project(VP,u.x,GROUND_Y+.15,u.z,rect);
+  if(!top||!base||top[0]<-80||top[0]>rect.width+80||top[1]<-40||top[1]>rect.height+40){
+    card.hidden=true;ring.hidden=true;return;
+  }
+  const sig=[u.name,Math.ceil(u.hp),Math.round(u.dealt||0),Math.round(u.blocked||0),
+    u.killList?u.killList.length:0,u.fireT>0?1:0,
+    u.trackT>0?Math.ceil(u.trackT*2):0,u.tacHold?u.tacMode:u.tacSpot?'go':''].join('|');
+  if(sig!==unitCardSig){unitCardSig=sig;card.innerHTML=unitCardHtml(u)}
+  card.hidden=false;ring.hidden=false;
+  const w=card.offsetWidth,h=card.offsetHeight;
+  const cx=clamp(top[0]-w/2,6,Math.max(6,rect.width-w-6));
+  let cy=top[1]-h-16;
+  if(cy<58)cy=Math.min(rect.height-h-6,base[1]+20); /* felül nincs hely: a tank alá kerül */
+  card.style.transform='translate3d('+Math.round(cx)+'px,'+Math.round(cy)+'px,0)';
+  const p1=project(VP,u.x-u.radius,GROUND_Y+.15,u.z,rect);
+  const p2=project(VP,u.x+u.radius,GROUND_Y+.15,u.z,rect);
+  const rw=p1&&p2?clamp(Math.abs(p2[0]-p1[0]),36,220):56;
+  ring.style.width=rw+'px';ring.style.height=(rw*.42)+'px';
+  ring.style.transform='translate3d('+Math.round(base[0])+'px,'+Math.round(base[1])+'px,0) translate(-50%,-50%)';
+}
 /* Lerakás koppintásra: sugár a talaj síkjára.
    Kamera: két ujjal pinch zoom, egy ujjal / egérrel húzva pásztázás,
    egérgörgő zoom, dupla koppintás zoom ki-be. A koppintás csak akkor
@@ -10940,9 +11335,18 @@ function ptrEnd(e){
   if(activePtrs.size<2)pinchStart=null;
   if(wasSingle&&ptrStart&&!ptrStart.moved&&performance.now()-ptrStart.t<450){
     const now=performance.now();
-    if(selected>=0)deployAt(e.clientX,e.clientY);
-    else if(now-lastTapAt<320)setZoom(camZoom>1.6?1.18:2.4); /* dupla koppintás */
-    lastTapAt=now;
+    if(selected>=0){selectUnit(null);deployAt(e.clientX,e.clientY)}
+    else{
+      /* Tankra koppintva statisztikakártya, földre koppintva eltűnik.
+         Dupla koppintás a földön továbbra is zoomol. */
+      const picked=pickUnitAt(e.clientX,e.clientY);
+      if(picked){selectUnit(picked);lastTapAt=0}
+      else{
+        selectUnit(null);
+        if(now-lastTapAt<320)setZoom(camZoom>1.6?1.18:2.4); /* dupla koppintás */
+        lastTapAt=now;
+      }
+    }
   }
   if(activePtrs.size===0)ptrStart=null;
 }
