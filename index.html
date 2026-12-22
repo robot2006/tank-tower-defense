@@ -430,7 +430,7 @@
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
         <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva eltűnik.</li>
-        <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém.</li>
+        <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Lerakáskor a modell fölött ki is írja a kapott festést és felületet, például így: Zöld álca festés · öntött fém felület, vagy Téli fehér festés · sima felület. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
       </ul>
     </details>
   </section>
@@ -687,7 +687,10 @@ const mainProg=link(
        col=linToSRGB(clamp(col,0.0,1.0));
      }
      if(uFogOn>0.5){
-       float fd=smoothstep(262.0,540.0,length(uEye-vWPos));
+       /* A köd csak a háttérdíszlet mögött erősödik: korábban már a
+          pálya északi pereménél kezdődött, és a perem meg a háttér
+          közötti talajsávot világos, fehéres csíkká mosta. */
+       float fd=smoothstep(300.0,600.0,length(uEye-vWPos));
        col=mix(col,uFogCol,fd);
      }
      gl_FragColor=vec4(clamp(col,0.0,1.0),alpha);
@@ -6917,6 +6920,12 @@ const sortOpaque=store=>store.opaque.sort((a,b)=>((a.material&&a.material._mid)|
 const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),concDark=Mat('#3c3e3a',0,.95),
       woodMat=Mat('#6e5135',0,.85),woodDark=Mat('#4c3722',0,.9),
       dirtMat=Mat('#d8bd8a',0,1,noiseTex('#c8ab76',7000,.13,true),{po:-8}),grassMat=Mat('#ffffff',0,1,lawn,{rough:1,po:-4}),
+      /* A pálya körüli külső talaj saját, lágy textúrás és sötétebb
+         anyagot kap (applyMapTheme állítja pályánként): a platform
+         északi széle és a háttérdíszlet közötti sáv korábban a pálya
+         apró szemcsés, világos textúrájával, ködben fürödve fehér,
+         villogó csíkként jelent meg lapos nézőszögben. */
+      outerMat=Mat('#c8ccc4',0,1,null,{rough:1,po:-4}),
       leafMat=Mat('#3f6128',0,.95),leafMat2=Mat('#557a33',0,.95),trunkMat=Mat('#4a3826',0,.95),
       rockMat=Mat('#767a7e',0,.95,conc),roofBlue=Mat('#1d4e6e',.2,.6),roofRed=Mat('#7e2a22',.2,.6),
       bannerBlue=Mat('#2563eb',0,.8,null,{unlit:0}),bannerRed=Mat('#dc2626',0,.8),
@@ -6984,7 +6993,13 @@ function buildArena(){
   collectInto(arena,()=>{
     skyNode=add(null,sphereGeo(510,24,14),Mat('#ffffff',0,1,skyTex(),{unlit:1,fog:0}));
     skyNode.shadow=false;arena.opaque.pop();
-    const ground=add(null,planeGeo(840,570,78),grassMat,0,-.4,0);
+    /* Külső talaj: nagyobb textúraismétlés (26) és a platform tetejéhez
+       közelebbi szint (-0,22 a korábbi -0,4 helyett), így az északi
+       perem és a háttér közötti sáv keskenyebb, a lágy, sötétebb
+       textúra pedig nem szikrázik és nem fehéredik ki. A háttérdíszlet
+       elemei a BASE=-0,4 szintről indulnak, az alapjuk így 18 cm-rel a
+       talajba süllyed, nem lebeg fölötte. */
+    const ground=add(null,planeGeo(840,570,26),outerMat,0,-.22,0);
     ground.rot[0]=-Math.PI/2;ground.shadow=false;
     /* Nagyobb lebegő aréna-platform Minion Masters mintára. A platform
        doboz teteje 28 cm-rel a hó/fű síkja alatt van, a peremét külön
@@ -7108,6 +7123,19 @@ function themeGroundTex(id){
     g.fillRect(Math.random()*512,Math.random()*512,2,2)}
   return themeTexCache['g'+id]=makeTex(c,true,true);
 }
+/* Külső talaj textúrája: csak nagy, lágy foltok, apró szemcse és
+   fűszál nélkül. Ez a sáv lapos szögben, messziről látszik a pálya
+   északi pereme és a háttérdíszlet között, ott a finom minta
+   kamera mozgáskor fehéren szikrázott. */
+function themeOuterTex(id){
+  if(themeTexCache['o'+id])return themeTexCache['o'+id];
+  const t=MAP_THEMES[id],c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle=t.ground[0];g.fillRect(0,0,512,512);
+  for(let i=0;i<90;i++){g.fillStyle=t.ground[1+(i%2)];g.globalAlpha=.13;
+    g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,40+Math.random()*120,22+Math.random()*60,Math.random()*3,0,7);g.fill()}
+  g.globalAlpha=1;
+  return themeTexCache['o'+id]=makeTex(c,true,true);
+}
 function themeNoiseTex(key,base,n,sp){
   if(!themeTexCache[key])themeTexCache[key]=noiseTex(base,n,sp,true); /* sáv és folyó textúrája: anizotróp */
   return themeTexCache[key];
@@ -7124,6 +7152,12 @@ function applyMapTheme(id){
   if(!MAP_THEMES[id])id='mezo';
   mapTheme=id;const t=MAP_THEMES[id];
   grassMat.color=hex2rgb('#ffffff');grassMat.tex=themeGroundTex(id);
+  /* Külső talaj: pályaszínű, de sötétebb árnyalatban, hogy a perem és
+     a háttér közötti sáv terepként folytatódjon, ne világos csíkként.
+     Havon erősebben sötétítünk, ott volt a legfehérebb. */
+  outerMat.tex=themeOuterTex(id);
+  const outerTint=id==='havas'?.68:id==='vulkani'?.92:.80;
+  outerMat.color=[outerTint,outerTint,outerTint];
   dirtMat.color=hex2rgb(t.dirt);dirtMat.tex=themeNoiseTex('d'+id,t.dirtBase,7000,id==='havas'?.055:.13);
   if(riverMat){riverMat.color=hex2rgb(t.river);riverMat.tex=themeNoiseTex('r'+id,t.riverBase,2600,id==='havas'?.07:.16);
     riverMat.unlit=id==='vulkani'?1:0;riverMat.alpha=id==='vulkani'?.98:.94}
@@ -11035,7 +11069,7 @@ function renderDetail(){
   $('detail').innerHTML='<h3>'+c.name+'</h3>'
     +'<div class="full">'+c.full+' - '+c.role+'</div>'
     +'<p class="trait">'+c.trait+'</p>'
-    +'<p class="trait">Festés: 80 százalékban a pályához illő álca (havas: téli fehér, sivatag: homokszín, mező: zöld, vulkáni: sötét), 20 százalékban egyéb séma.</p>'
+    +'<p class="trait">Festés: 80 százalékban a pályához illő álca (havas: téli fehér, sivatag: homokszín, mező: zöld, vulkáni: sötét), 20 százalékban egyéb séma. Felület: lerakáskor fele eséllyel sima, fele eséllyel érdes öntött fém, és a játék ki is írja a modell fölött, például: Zöld álca festés · öntött fém felület.</p>'
     +'<div class="detail-grid">'
     +(FEATURES.cardCaliber?'<div class="d"><small>Ágyú űrméret</small>'+caliberText(c)+'</div>':'')
     +'<div class="d"><small>Mana költség</small>'+c.cost+'</div>'
