@@ -1028,10 +1028,22 @@ function updateGraph(n,pw,pv=true,parentChanged=false){
   }
   for(const ch of n.ch)updateGraph(ch,n.world,n.wVis,worldChanged);
 }
-const lastBoundBuf={};
-function bindBuf(loc,buf){if(loc<0||lastBoundBuf[loc]===buf)return;lastBoundBuf[loc]=buf;
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf.b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,buf.sz,gl.FLOAT,false,0,0)}
+const lastBoundBuf={},attribOn={};
+function bindBuf(loc,buf){if(loc<0)return;
+  if(lastBoundBuf[loc]!==buf){lastBoundBuf[loc]=buf;
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.b);gl.vertexAttribPointer(loc,buf.sz,gl.FLOAT,false,0,0)}
+  if(!attribOn[loc]){attribOn[loc]=true;gl.enableVertexAttribArray(loc)}}
 function drawShadowList(list,lVP){
+  /* Az árnyékshader csak a pozíciót használja, ezért a normál- és
+     UV-attribútumot kikapcsoljuk az árnyékmenetre. Bekapcsolva hagyva
+     a böngésző minden árnyékrajzolásra INVALID_OPERATION hibát írt a
+     konzolba, amikor a hozzájuk kötött puffert időközben felszabadítottuk
+     (például kártyakép készítése után), mert ilyenkor az attribútum
+     puffer nélkül marad bekapcsolva. A kikapcsolás feltétel nélküli, és
+     a lastBoundBuf cache-t is töröljük hozzájuk, így a fő menet bindBuf-ja
+     biztosan újra köti és visszakapcsolja őket. */
+  for(const loc of[mA.p,mA.n,mA.u])if(loc>=0&&loc!==shA){
+    attribOn[loc]=false;delete lastBoundBuf[loc];gl.disableVertexAttribArray(loc)}
   gl.useProgram(shProg);gl.uniformMatrix4fv(shU.uLightVP,false,lVP);
   for(const n of list){
     /* 12 cm-nél kisebb részlet árnyéka az árnyéktérkép egy texelénél is
