@@ -76,7 +76,9 @@
     background:rgba(10,15,20,.93);border:1px solid var(--gold);border-radius:.75rem;
     padding:.5rem .7rem .55rem;box-shadow:0 10px 28px #000a;color:#fff;will-change:transform}
   .unit-card[hidden]{display:none}
-  .unit-card .uc-name{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:1rem;line-height:1.15}
+  .unit-card .uc-name{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:1rem;line-height:1.15;padding-right:1.9rem}
+  .unit-card .uc-close{position:absolute;top:.3rem;right:.3rem;width:1.9rem;height:1.9rem;min-height:0;padding:0;border-radius:50%;border:1px solid #ffffff44;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:1.05rem;line-height:1;pointer-events:auto;cursor:pointer}
+  .unit-card .uc-close:active{background:#0369a1}
   .unit-card .uc-sub{font-size:.78rem;font-weight:700;color:#cfdae3;line-height:1.2;margin-bottom:.3rem}
   .unit-card .uc-sub .friendly{color:#4ade80}
   .unit-card .uc-sub .enemy{color:#ff6b6b}
@@ -429,7 +431,7 @@
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
-        <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva eltűnik.</li>
+        <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva vagy a kártya X gombjával eltűnik.</li>
         <li>A festés a pályához igazodik: lerakáskor 93 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 7 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
       </ul>
     </details>
@@ -11272,33 +11274,45 @@ function selectUnit(u){
   selectedUnit=u;unitCardSig='';
   if(!u){$('unitCard').hidden=true;$('unitSelRing').hidden=true}
 }
-function pickUnitAt(clientX,clientY){
+/* Tank kiválasztása képernyő-koordinátákban: azt mérjük, amit a
+   játékos lát. A tank talptól a torony tetejéig tartó, képernyőre
+   vetített tengelyétől mért távolság számít, bőkezű koppintási
+   sugárral, mert alap zoomon a tank telefonon csak pár képpont
+   széles. (A korábbi világ-koordinátás sugárszámítás hibás volt:
+   a sugár paraméterét nem osztotta el a vízszintes iránykomponensek
+   négyzetösszegével, így minden koppintás kb. 50 méterrel a tank
+   mellé esett, és sosem jelent meg a kártya.)
+   strict=true lerakási kártya kiválasztásakor: ilyenkor csak a
+   tankra pontosan rányomva jön elő a statisztika, a tank mellé
+   nyomva továbbra is lerakás történik. */
+function pickUnitAt(clientX,clientY,strict){
   if(!S||!S.running||S.over)return null;
-  const r=cv.getBoundingClientRect();
-  const ndcX=((clientX-r.left)/r.width)*2-1,ndcY=1-((clientY-r.top)/r.height)*2;
-  const fwd=V3.norm(V3.sub(camTarget,camEye));
-  const right=V3.norm(V3.cross(fwd,[0,1,0])),up=V3.cross(right,fwd);
-  const tanV=Math.tan(camFov*Math.PI/360),tanH=tanV*(cv.width/cv.height);
-  const dir=V3.norm(V3.add(fwd,V3.add(V3.scale(right,ndcX*tanH),V3.scale(up,ndcY*tanV))));
+  const rect=cv.getBoundingClientRect();
+  const tx=clientX-rect.left,ty=clientY-rect.top;
+  const VP=cameraVP();
   let best=null,bestScore=1e9;
   for(const u of S.units){
     if(u.dead)continue;
-    /* Sugár és a tank függőleges tengelye közötti legkisebb távolság */
-    const ax=u.x-camEye[0],az=u.z-camEye[2];
-    const tRay=ax*dir[0]+az*dir[2];
-    if(tRay<0)continue;
-    const px=camEye[0]+dir[0]*tRay,pz=camEye[2]+dir[2]*tRay;
-    const py=camEye[1]+dir[1]*tRay;
-    const horiz=Math.hypot(px-u.x,pz-u.z);
-    const vert=py<GROUND_Y?GROUND_Y-py:py>GROUND_Y+u.height?py-(GROUND_Y+u.height):0;
-    const dist=Math.hypot(horiz,vert);
-    const reach=u.radius*1.18+.7;
+    const base=project(VP,u.x,GROUND_Y+.15,u.z,rect);
+    const top=project(VP,u.x,GROUND_Y+u.height+1.1,u.z,rect);
+    if(!base||!top)continue;
+    const edge=project(VP,u.x+u.radius,GROUND_Y+.15,u.z,rect);
+    const radiusPx=edge?Math.abs(edge[0]-base[0]):20;
+    const reach=strict?clamp(radiusPx*1.15,14,90):clamp(radiusPx*1.35,42,120);
+    const vx=top[0]-base[0],vy=top[1]-base[1];
+    const len2=vx*vx+vy*vy||1;
+    const t=clamp(((tx-base[0])*vx+(ty-base[1])*vy)/len2,0,1);
+    const dist=Math.hypot(tx-(base[0]+vx*t),ty-(base[1]+vy*t));
     if(dist>reach)continue;
-    const score=dist/reach+tRay*.0006;
+    /* Átfedésnél a kamerához közelebbi (nagyobb z) tank nyer. */
+    const score=dist/reach-clamp(u.z,-65,65)*.0012;
     if(score<bestScore){bestScore=score;best=u}
   }
   return best;
 }
+$('unitCard').addEventListener('click',e=>{
+  if(e.target.closest('.uc-close'))selectUnit(null);
+});
 function unitCardHtml(u){
   const row=(label,value)=>'<div class="uc-row"><span>'+label+'</span><b>'+value+'</b></div>';
   const armorText=a=>a[0]+' / '+a[1]+' / '+a[2]+' mm';
@@ -11310,7 +11324,8 @@ function unitCardHtml(u){
   for(const n of u.killList||[])counts.set(n,(counts.get(n)||0)+1);
   const killText=counts.size?
     [...counts.entries()].map(([n,c])=>n+(c>1?' ×'+c:'')).join(', '):'még nincs';
-  return '<div class="uc-name">'+u.name+'</div>'
+  return '<button type="button" class="uc-close" aria-label="Statisztikakártya bezárása">×</button>'
+    +'<div class="uc-name">'+u.name+'</div>'
     +'<div class="uc-sub"><span class="'+(u.team===0?'friendly':'enemy')+'">'
     +(u.team===0?'Saját':'Ellenséges')+' · '+u.owner.name+'</span>'
     +(u.card.role?' · '+u.card.role:'')+(status?' · '+status:'')+'</div>'
@@ -11442,7 +11457,7 @@ cv.addEventListener('pointermove',e=>{
     return;
   }
   if(activePtrs.size===1&&ptrStart){
-    if(Math.hypot(e.clientX-ptrStart.x,e.clientY-ptrStart.y)>9)ptrStart.moved=true;
+    if(Math.hypot(e.clientX-ptrStart.x,e.clientY-ptrStart.y)>16)ptrStart.moved=true;
     if(ptrStart.moved)panByPixels(dx,dy);
   }
 });
@@ -11450,9 +11465,18 @@ function ptrEnd(e){
   const wasSingle=activePtrs.size===1;
   activePtrs.delete(e.pointerId);
   if(activePtrs.size<2)pinchStart=null;
-  if(wasSingle&&ptrStart&&!ptrStart.moved&&performance.now()-ptrStart.t<450){
+  if(wasSingle&&ptrStart&&!ptrStart.moved&&performance.now()-ptrStart.t<800){
     const now=performance.now();
-    if(selected>=0){selectUnit(null);deployAt(e.clientX,e.clientY)}
+    if(selected>=0){
+      /* Lerakási kártyával a kézben is előjön a statisztika, ha
+         pontosan egy lent lévő tankra nyomsz rá (oda amúgy sem
+         lehetne lerakni); a tank mellé nyomva lerakás történik. */
+      const picked=pickUnitAt(e.clientX,e.clientY,true);
+      if(picked){
+        selected=-1;deployZone.vis=false;
+        selectUnit(picked);renderHand();setHintDefault();lastTapAt=0;
+      }else{selectUnit(null);deployAt(e.clientX,e.clientY)}
+    }
     else{
       /* Tankra koppintva statisztikakártya, földre koppintva eltűnik.
          Dupla koppintás a földön továbbra is zoomol. */
