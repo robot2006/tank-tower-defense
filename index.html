@@ -430,7 +430,7 @@
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
         <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
         <li>Csatatéren bármelyik lerakott tankra rányomhatsz: kis statisztikakártya jelenik meg fölötte a páncéljával (test és torony elöl, oldalt, hátul), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártya követi a tankot és élőben frissül, másik tankra nyomva átvált, a földre nyomva eltűnik.</li>
-        <li>A festés a pályához igazodik: lerakáskor 80 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 20 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Lerakáskor a modell fölött ki is írja a kapott festést és felületet, például így: Zöld álca festés · öntött fém felület, vagy Téli fehér festés · sima felület. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
+        <li>A festés a pályához igazodik: lerakáskor 93 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 7 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
       </ul>
     </details>
   </section>
@@ -2367,7 +2367,7 @@ return {roots:[base,trav],tur:trav,elev,bars:[bar],flashes:[flash],linkEq};
 /* ===== Object 279 (e): a jóváhagyott Object-279e.html modell pontos
    geometriája, a játék modellregiszteréhez igazítva. A festés alapja a
    szovjet 4BO zöld (#4f5b3c) a játék közös wear textúrájával, így az
-   applyPaint továbbra is 80 százalékban pályához illő álcát ad neki,
+   applyPaint továbbra is 93 százalékban pályához illő álcát ad neki,
    mint a többi egységnek. A kártya adatai és mechanikája változatlan. ===== */
 function build_object279(){
 const paint=Mat('#4f5b3c',.28,.54);
@@ -2786,7 +2786,7 @@ return {roots:[tank],tur,elev,bars:[bar122],flashes:[flash],rolls,track:{advance
 
 /* ===== Jagdpanzer E 100: a jagdpanzer-e-100 modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja a német
-   páncélszürke (#3f4648), így az applyPaint 80 százalékban pályához
+   páncélszürke (#3f4648), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. A felső felépítmény a test része,
    a tur csomópont csak a löveg oldalirány-pivotja (plusz-mínusz 8 fok),
    az elev az ágyúemelésé (-6/+17 fok). ===== */
@@ -3041,7 +3041,7 @@ return {roots:[tank],tur,elev,bars:[bar128],flashes:[flash128],rolls,track:{adva
 
 /* ===== IS-7: az is-7 modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja a szovjet
-   4BO zöld (#4f5b3c), így az applyPaint 80 százalékban pályához
+   4BO zöld (#4f5b3c), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. ===== */
 function build_is7(){
 const paint=Mat('#4f5b3c');const paintSmooth=Mat('#4f5b3c');
@@ -3386,7 +3386,7 @@ return {roots:[tank],tur,elev,bars:[bar],flashes:[flash],rolls,track:{advance:d=
 
 /* ===== ISU-152: az isu-152 modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja a szovjet
-   4BO zöld (#4f5b3c), így az applyPaint 80 százalékban pályához
+   4BO zöld (#4f5b3c), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. A felső felépítmény a test része,
    a tur csomópont csak a löveg oldalirány-pivotja (plusz-mínusz 8 fok),
    az elev az ágyúemelésé (-6/+18 fok). ===== */
@@ -3767,7 +3767,7 @@ function compactKit(paintMat,decalDraw,stHex){
 /* ===== Jagdtiger v4: a jóváhagyott új modell (csúcsosabb lövegpajzs,
    9 fehér csík a csövön, az oldalsó cucc a Balkenkreuzot nem takarja),
    a kompakt adapterrel a játék modellregiszteréhez igazítva. A festés
-   alapja a német páncélszürke (#41464a), így az applyPaint 80
+   alapja a német páncélszürke (#41464a), így az applyPaint 93
    százalékban pályához illő álcát ad neki, mint a többi egységnek.
    A felső felépítmény a test része, a tur csomópont csak a löveg
    oldalirány-pivotja (plusz-mínusz 10 fok), az elev az ágyúemelésé
@@ -3847,7 +3847,7 @@ return {roots:[tank],tur,elev,bars:[bar],flashes:[flash],rolls,track:{advance:d=
 
 /* ===== FV230 Canopener: brit X. szintű ikercsöves nehéztank, a kapott
    modellfájl geometriája a kompakt adapterrel. A festés alapja a brit
-   zöld (#4b4e38), így az applyPaint 80 százalékban pályához illő álcát
+   zöld (#4b4e38), így az applyPaint 93 százalékban pályához illő álcát
    ad neki. A torony körbefordul, az ágyúkitérítés -10/+20 fok, a két
    cső külön töltődik újra (splitReload), sortűznél egyszerre lő. ===== */
 function build_canopener(){
@@ -3951,7 +3951,7 @@ return {roots:[tank],tur,elev,bars,flashes,rolls,track:{advance:d=>{toff-=d;trac
 
 /* ===== T95: a jóváhagyott t95 modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja az amerikai
-   olívzöld (#474b31), így az applyPaint 80 százalékban pályához
+   olívzöld (#474b31), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. A felső felépítmény a test része,
    a tur csomópont csak a löveg oldalirány-pivotja (-10/+11 fok),
    az elev az ágyúemelésé (-5/+20 fok). Az optimalizálás a jóváhagyott
@@ -4502,7 +4502,7 @@ return {roots:[tank],tur:gunYaw,elev,bars:[bar],flashes:[flash],rolls,track:{adv
 
 /* ===== Conqueror GC: a jóváhagyott modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja a brit
-   bronzeszöld (#4b4e38), így az applyPaint 80 százalékban pályához
+   bronzeszöld (#4b4e38), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. A hatalmas hátsó felső
    felépítmény a test része, a tur csomópont csak a löveg
    oldalirány-pivotja (-30/+30 fok), az elev az ágyúemelésé
@@ -5008,7 +5008,7 @@ return {roots:[tank],tur:gunYaw,elev,bars:[bar],flashes:[flash],rolls,track:{adv
 
 /* ===== T92 HMC: a jóváhagyott modell eredeti építőkódja,
    a játék modellregiszteréhez igazítva. A festés alapja az amerikai
-   olívzöld (#5c5b41), így az applyPaint 80 százalékban pályához
+   olívzöld (#5c5b41), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. A nyitott küzdőtér a
    test része, a tur csomópont csak a löveg oldalirány-pivotja
    (-12/+12 fok), az elev az ágyúemelésé (0/+65 fok). Az
@@ -5556,7 +5556,7 @@ return {roots:[tank],tur:gunYaw,elev,bars:[bar],flashes:[flash],rolls,track:{adv
 
 /* ===== Bat.-Châtillon 155 58: a jóváhagyott modell eredeti
    építőkódja, a játék modellregiszteréhez igazítva. A festés alapja a
-   francia zöld (#2e4a3e), így az applyPaint 80 százalékban pályához
+   francia zöld (#2e4a3e), így az applyPaint 93 százalékban pályához
    illő álcát ad neki, mint a többi egységnek. Zárt, hatalmas
    forgótorony (360 fok), a test csak kicsivel hosszabb a toronynál,
    a csövön három fehér csík (3 gun mark), francia kokardák. A tur
@@ -6045,7 +6045,7 @@ return {roots:[tank],tur:gunYaw,elev,bars:[bar],flashes:[flash],rolls,track:{adv
    alakú toronyoldalak függőleges választóéllel, megemelt felső
    felépítmény, test szélesebb a toronynál, magasra emelt
    frontpáncél két karikával a hajtókerék vonalában. A festés
-   alapja a japán olívzöld (#27331d), így az applyPaint 80
+   alapja a japán olívzöld (#27331d), így az applyPaint 93
    százalékban pályához illő álcát ad neki, a felület (sima vagy
    öntött fém) lerakáskor véletlenszerű, mint a többi egységnél.
    A tur csomópont a torony forgáspivotja, az elev az ágyúemelésé
@@ -8000,9 +8000,9 @@ const PAINT_SCHEMES={
     {name:'Olívazöld',color:'#556b2f',w:2},
     {name:'Téli fehér',color:'#d9d6cc',w:1}]
 };
-/* Térképhez illő festések: lerakáskor 80 százalék eséllyel ezekből kap
+/* Térképhez illő festések: lerakáskor 93 százalék eséllyel ezekből kap
    az egység (havas: fehér téli, sivatag: homokszín, mező: zöld,
-   vulkáni: sötét), 20 százalékban a fenti változatos egyéb sémákból. */
+   vulkáni: sötét), 7 százalékban a fenti változatos egyéb sémákból. */
 const MAP_PAINT_SCHEMES={
   mezo:[
     {name:'Zöld álca',color:'#ffffff',tex:()=>camoGreen,w:3},
@@ -8028,10 +8028,10 @@ function applyPaint(store,cardId,randomSurface=false){
   const card=CARD_BY_ID[cardId];
   const mapList=MAP_PAINT_SCHEMES[mapTheme]||MAP_PAINT_SCHEMES.mezo;
   const otherList=(PAINT_SCHEMES[card.paint]||PAINT_SCHEMES.german)
-    .filter(sc=>!mapList.some(m=>m.name===sc.name)); /* a 20 százalék tényleg más séma legyen */
+    .filter(sc=>!mapList.some(m=>m.name===sc.name)); /* a 7 százalék tényleg más séma legyen */
   /* Szovjetnél a pályafestés sem adhat szürkét: mindig a zöld listából sorsolunk. */
   const list=card.nation==='soviet'?PAINT_SCHEMES.soviet
-    :(Math.random()<.8?mapList:(otherList.length?otherList:mapList));
+    :(Math.random()<.93?mapList:(otherList.length?otherList:mapList));
   let total=0;for(const sc of list)total+=sc.w;
   let r=Math.random()*total,scheme=list[0];
   for(const sc of list){r-=sc.w;if(r<=0){scheme=sc;break}}
@@ -8229,7 +8229,6 @@ function spawnUnit(owner,cardId,x,z){
   if(S.stats)S.stats.deployed[owner.team]++;
   for(let i=0;i<12;i++)spawnPuff([x+rand(-1.6,1.6),GROUND_Y+.4,z+rand(-1.6,1.6)],[rand(-.5,.5),rand(.8,1.8),rand(-.5,.5)],'#b7a888',rand(.5,.9),1.1,1.6,.4);
   playSound('deploy');
-  addFloater(x,GROUND_Y+c.height+1.5,z,paintName+' festés · '+surfaceName.toLowerCase()+' felület','#dbe4ec',false);
   return u;
 }
 function removeUnitView(u){
@@ -11069,7 +11068,7 @@ function renderDetail(){
   $('detail').innerHTML='<h3>'+c.name+'</h3>'
     +'<div class="full">'+c.full+' - '+c.role+'</div>'
     +'<p class="trait">'+c.trait+'</p>'
-    +'<p class="trait">Festés: 80 százalékban a pályához illő álca (havas: téli fehér, sivatag: homokszín, mező: zöld, vulkáni: sötét), 20 százalékban egyéb séma. Felület: lerakáskor fele eséllyel sima, fele eséllyel érdes öntött fém, és a játék ki is írja a modell fölött, például: Zöld álca festés · öntött fém felület.</p>'
+    +'<p class="trait">Festés: 93 százalékban a pályához illő álca (havas: téli fehér, sivatag: homokszín, mező: zöld, vulkáni: sötét), 7 százalékban egyéb séma. Felület: lerakáskor fele eséllyel sima, fele eséllyel érdes öntött fém.</p>'
     +'<div class="detail-grid">'
     +(FEATURES.cardCaliber?'<div class="d"><small>Ágyú űrméret</small>'+caliberText(c)+'</div>':'')
     +'<div class="d"><small>Mana költség</small>'+c.cost+'</div>'
