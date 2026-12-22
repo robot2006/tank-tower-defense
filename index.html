@@ -2394,7 +2394,12 @@ function rod(p,a,b,r,m,segs=10){
   return n;
 }
 function decalTex(type){
-  if(build_object279._decals&&build_object279._decals[type])return build_object279._decals[type];
+  /* Nincs textúra-cache: a kártyaképhez épített ideiglenes modell
+     textúráit a captureThumb fotózás után felszabadítja, a cache-elt
+     vörös csillag és 279 szám így törölt textúrára mutatna, amelynek
+     a helyét a következő modell emblémája (például a francia kokarda)
+     foglalja el a GPU-n. Minden építés friss textúrát kap, mint a
+     többi modellnél. */
   const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
   if(type==='star'){
     c.width=128;g.translate(64,68);
@@ -2405,10 +2410,7 @@ function decalTex(type){
     g.lineWidth=10;g.strokeStyle='#232820';g.strokeText('279',128,66);
     g.fillStyle='#f0ece0';g.fillText('279',128,66);
   }
-  const tex=makeTex(c,false);
-  if(!build_object279._decals)build_object279._decals={};
-  build_object279._decals[type]=tex;
-  return tex;
+  return makeTex(c,false);
 }
 
 function pushTriCheck(pos,norm,uvs,a,b,c,na,nb,nc,ua,ub,uc,outDir){
