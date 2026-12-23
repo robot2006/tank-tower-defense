@@ -28,7 +28,11 @@
   canvas#arena{display:block;width:100%;height:min(72dvh,760px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
   canvas#arena:active{cursor:grabbing}
   .zoom-controls{display:flex;gap:.35rem;pointer-events:auto}
-  .zoom-controls button{width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.15rem;font-weight:700;line-height:1}
+  .zoom-controls button{width:2.6rem;height:2.6rem;flex:none;padding:0;border-radius:50%;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.15rem;font-weight:700;line-height:1;white-space:nowrap}
+  /* A zoomértéket mutató középső gomb kapszula alakú és szélesebb,
+     így a leghosszabb felirat (például 14,9×) is teljesen belül
+     marad, nem lóg ki a körből. */
+  .zoom-controls #zoomReset{width:3.25rem;border-radius:99px;font-size:.82rem}
   .zoom-controls button:active{background:#0369a1}
   .arena-tools{position:relative;pointer-events:auto}
   .tool-pill{min-height:2.6rem;border-radius:99px;border:1px solid #ffffff55;background:rgba(10,15,20,.78);color:#fff;font-weight:700;font-size:.9rem;padding:.35rem .85rem}
@@ -66,7 +70,7 @@
   .hp-enemy>i{background:linear-gradient(90deg,#ef4444,#f97316)}
   .clock{background:rgba(10,15,20,.72);border:1px solid #ffffff2e;border-radius:.6rem;padding:.3rem .7rem;font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-size:1.3rem;font-weight:700;text-align:center;line-height:1.1;min-width:0;max-width:100%;overflow:hidden}
   .clock small{display:block;font-size:.66rem;color:#cfdae3;letter-spacing:.08em;font-family:Rajdhani,"Segoe UI",system-ui,sans-serif}
-  .status-chips{position:absolute;left:.7rem;top:5.4rem;display:flex;gap:.4rem;flex-wrap:wrap;z-index:4;pointer-events:none}
+  .status-chips{position:absolute;left:.7rem;top:7rem;display:flex;gap:.4rem;flex-wrap:wrap;z-index:4;pointer-events:none}
   .chip{background:rgba(10,15,20,.72);border:1px solid #ffffff2e;border-radius:99px;padding:.18rem .65rem;font-weight:700;font-size:.85rem}
   .chip b{color:var(--gold)}
   .chip.mana-hot{border-color:var(--mana);box-shadow:0 0 0 1px var(--mana),0 0 14px #9333ea88}
@@ -140,7 +144,8 @@
   .basechip.friendly .who{color:#4ade80}
   .basechip.enemy .who{color:#ff6b6b}
   .basechip .who small{color:inherit;opacity:.92}
-  .clock small.kills{color:var(--gold);letter-spacing:.02em;font-size:.72rem}
+  .clock small.kills{color:var(--gold);letter-spacing:.02em;font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .clock small.damage-score{letter-spacing:.01em}
   .clock small.match-info{color:#fff;letter-spacing:.02em;font-size:.78rem;font-weight:700;white-space:nowrap}
   /* Eredményképernyő: a statisztika görgethető része zsugorodik,
      a cím és a két gomb mindig teljesen látható marad, a gombokat
@@ -260,16 +265,22 @@
        pedig keskenyebb, törhető meccsinfó-sorral. Így a teljes név
        kifér, látható réssel a kártyák között, és csak nagyon keskeny
        nézeten rövidül három ponttal. */
-    .hud-top{padding:.3rem .35rem;gap:.3rem;grid-template-columns:minmax(0,.82fr) auto minmax(0,1.18fr)}
-    .basechip{padding:.2rem .4rem;border-radius:.5rem;min-width:0;max-width:100%}
+    .hud-top{padding:.3rem .32rem;gap:.28rem;grid-template-columns:minmax(0,.78fr) auto minmax(0,1.22fr)}
+    .basechip{padding:.2rem .34rem;border-radius:.5rem;min-width:0;max-width:100%}
     .basechip.right{justify-self:stretch}
-    .basechip .who{font-size:clamp(.63rem,2.8vw,.73rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .basechip .who{font-size:clamp(.58rem,2.55vw,.73rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .basechip .who small{font-size:.63rem}
     #playerTowerLabel,#enemyTowerLabel,.tower-dash{display:none}
     .hpbar{height:.38rem;margin-top:.14rem}
-    .clock{font-size:.95rem;padding:.14rem .4rem;border-radius:.5rem;max-width:min(6.2rem,31vw)}
+    /* A középső kártya a kilövés és a két sebzéssor miatt szélesebb,
+       de legfeljebb a képernyő 43 százaléka: az oldalsó kártyák a
+       saját oszlopukban maradnak, átfedés nélkül. A sebzéssorok
+       betűmérete a képernyőszélességgel skálázódik, hogy több
+       számjegyű értékekkel is egy sorban maradjanak. */
+    .clock{font-size:.95rem;padding:.14rem .3rem;border-radius:.5rem;max-width:min(9.8rem,43vw)}
     .clock small{display:none}
-    .clock small.kills{display:block;font-size:.6rem;white-space:nowrap}
+    .clock small.kills{display:block;font-size:.6rem;line-height:1.15;white-space:nowrap}
+    .clock small.damage-score{font-size:clamp(.47rem,2.28vw,.58rem);letter-spacing:-.01em}
     /* A pálya neve, a mód (1 vs 1 / 2 vs 2) és a nehézség mobilon is
        mindig látszik a visszaszámlálás alatt, kompakt sorban, szükség
        esetén két sorba törve, hogy a kártya keskeny maradhasson. */
@@ -279,7 +290,8 @@
     .settings-panel{max-height:calc(100dvh - 12rem);overflow-y:auto}
     .control-bar{padding:.22rem .4rem}
     .tool-pill{min-height:2.05rem;padding:.18rem .55rem;font-size:.78rem}
-    .zoom-controls button{width:2.05rem;height:2.05rem;font-size:1rem}
+    .zoom-controls button{width:2.15rem;height:2.15rem;font-size:1rem}
+    .zoom-controls #zoomReset{width:2.9rem;font-size:.78rem}
     .dock{padding:.3rem .45rem calc(.35rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .dock-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.55rem;align-items:start;min-width:0}
     .dock-inner>*{min-width:0}
@@ -314,8 +326,9 @@
     .tool-pill{padding:.16rem .45rem;font-size:.74rem}
     .gear-btn{gap:.3rem}
     .gear-btn svg{width:15px;height:15px}
-    .zoom-controls{gap:.25rem}
-    .zoom-controls button{width:1.95rem;height:1.95rem;font-size:.95rem}
+    .zoom-controls{gap:.22rem}
+    .zoom-controls button{width:2.05rem;height:2.05rem;font-size:.95rem}
+    .zoom-controls #zoomReset{width:2.75rem;font-size:.75rem}
   }
 </style>
 </head>
@@ -338,7 +351,7 @@
         <div class="who"><span id="playerNames">Te</span><small><span id="playerTowerLabel">Saját Flakturm</span><span class="tower-dash"> - </span><span id="playerBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-player"><i id="playerBaseHp"></i></div>
       </div>
-      <div class="clock"><span id="clock">60:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="match-info" id="matchInfo">1 vs 1 · Mező · Normál</small></div>
+      <div class="clock"><span id="clock">60:00</span><small>hátralévő idő</small><small class="kills" id="killScore">Kilövés 0 - 0</small><small class="kills damage-score" id="dealtScore">Kiosztott sebzés 0 - 0</small><small class="kills damage-score" id="blockedScore">Felfogott sebzés 0 - 0</small><small class="match-info" id="matchInfo">1 vs 1 · Mező · Normál</small></div>
       <div class="basechip right enemy">
         <div class="who"><span id="enemyNames">Vörös Bot</span><small><span id="enemyTowerLabel">Ellenséges Flakturm</span><span class="tower-dash"> - </span><span id="enemyBaseHpText">5200</span> HP</small></div>
         <div class="hpbar hp-enemy"><i id="enemyBaseHp"></i></div>
@@ -408,7 +421,7 @@
         <button class="tool-pill gear-btn" id="btnSettings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>Beállítások</button>
         </div>
       </div>
-      <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="Kamera kicsinyítése">−</button><button id="zoomReset" type="button" aria-label="Kamera visszaállítása" style="font-size:.82rem">1×</button><button id="zoomIn" type="button" aria-label="Kamera nagyítása">+</button></div>
+      <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="Kamera kicsinyítése">−</button><button id="zoomReset" type="button" aria-label="Kamera visszaállítása">1×</button><button id="zoomIn" type="button" aria-label="Kamera nagyítása">+</button></div>
     </div>
   <div class="dock">
     <div class="dock-inner">
@@ -456,7 +469,7 @@
         <li>Nincs szintlépés: a HP, a sebzés, a páncél, az átütés, a lőtáv és az újratöltés végig fix érték, a meccs elején és végén is ugyanaz a kártya ugyanazt a járművet adja. Csak a sebzés és az átütés szór lövésenként plusz-mínusz 25 százalékot, ahogy fent is szerepel.</li>
         <li>A bal alsó fogaskerék Beállítások gombbal bármikor külön-külön ki- és bekapcsolhatod a tankok nevét, a HP csíkot, a HP számot, az újratöltési csíkot és az újratöltési számlálót (a neveket billentyűzettel az N gombbal is). Alapból a nevek, a HP szám és az újratöltési számláló be van kapcsolva, a HP csík és az újratöltési csík ki van kapcsolva. Az újratöltési számláló azt mutatja, hány másodperc van hátra az újratöltésből, a csíktól függetlenül kapcsolható.</li>
         <li>A baráti egységek neve és HP száma zöld, az ellenségeseké piros, így csata közben is könnyű megkülönböztetni őket. A kilőtt tank nem tűnik el azonnal: elszenesedett, égő roncs marad a pályán pár másodpercig, aztán elsüllyed.</li>
-        <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás az óra alatt is mindig látszik.</li>
+        <li>Meccs közben a bal alsó Statisztika gombbal élő statisztikát nézhetsz: kilövések, sebzés, lőszerrobbanások, kigyújtások, és típusonként is, miből mennyit lőtt ki a csapatod és az ellenfél. A kill állás, valamint a kiosztott és a felfogott sebzés csapatösszesenje az óra alatt is mindig látszik.</li>
         <li>Csatatéren bármelyik lerakott egységre és bármelyik Flakturmra is rányomhatsz: kis statisztikakártya jelenik meg a páncéljával (tanknál test és torony elöl, oldalt, hátul, Flakturmnál a betonpáncél), a felfogott sebzésével, a kiosztott sebzésével és a kilövéseivel, név szerint is, többszörös kilövésnél darabszámmal, például Tiger I ×2. A kártyán minden löveg tulajdonsága is rajta van: űrméret és lőszertípus, átlagsebzés, átütés (gold lőszerrel együtt, ha van), újratöltés, lőtáv, szórás és sebzés másodpercenként, táras, ikercsöves és sortüzes lövegeknél a külön mechanikával. Flakturmnál a középső iker 128 mm-es fő löveg és a négy sarok 88 mm-es löveg külön sorban szerepel, mindegyiknél a saját kiosztott sebzésével és kilövéseivel. A kártya követi az egységet és élőben frissül, másik egységre vagy Flakturmra nyomva átvált, a földre nyomva vagy a kártya X gombjával eltűnik.</li>
         <li>A festés a pályához igazodik: lerakáskor 93 százalék eséllyel a térképhez illő álcát kap az egység (havas pályán fehér téli, sivatagon homokszín, mezőn zöld, vulkánin sötét), 7 százalékban pedig változatos egyéb sémát, például páncélszürkét, Dunkelgelbet vagy háromszínű álcát. Kivétel a szovjet egység: az minden pályán zöld festést kap, szürkét sosem. A felülete is véletlenszerű minden lerakáskor, a botok egységeinél is: fele eséllyel sima, fele eséllyel érdes öntött fém. Ez minden egységnél így van, a Flak ágyúknál is, és csak a látványt érinti, a páncélt és a sebzést nem.</li>
       </ul>
@@ -8241,7 +8254,7 @@ function newMatch(m){
     :[makeStructure(players[0],-TOWER_X,LANES[1],1,towerHp),makeStructure(players[1],TOWER_X,LANES[1],1,towerHp)];
   S={running:false,paused:false,over:false,time:0,players,units:[],projectiles:[],puffs:[],floaters:[],ricochets:[],wrecks:[],booms:[],craters:[],
     structures,bridges:LANES.map(()=>({owner:-1})),kills:[0,0],
-    stats:{destroyed:[{},{}],dmg:[0,0],towerDmg:[0,0],ammoKills:[0,0],fires:[0,0],deployed:[0,0]}};
+    stats:{destroyed:[{},{}],dmg:[0,0],towerDmg:[0,0],blocked:[0,0],ammoKills:[0,0],fires:[0,0],deployed:[0,0]}};
   selected=-1;
   $('modeLabel').textContent=m==="2v2"?"2 vs 2 - Nova bot a csapattársad":"1 vs 1 - bot ellen";
   $('enemyNames').textContent=m==="2v2"?"Vörös Bot + Narancs Bot":"Vörös Bot";
@@ -8990,11 +9003,19 @@ function resolveHit(target,proj,splashFactor,hitPos){
   /* Átlagsebzés, plusz-mínusz 25 százalék szórás, mint a WoT-ban */
   const dmgRoll=proj.dmg*rand(.75,1.25)*(splashFactor||1);
   const fy=(target.height||3)+GROUND_Y+.7;
-  /* Felfogott sebzés a csatatéri statisztikakártyához: lepattanásnál
-     és át nem ütésnél a teljes sebzésdobás, HE repesznél a páncél
-     által megfogott rész, lánctalptalálatnál a testet el nem érő
-     sebzés számít felfogottnak. */
-  const blockDmg=v=>{if(target.card||target.kind==='flakturm')target.blocked=(target.blocked||0)+Math.max(0,Math.round(v))};
+  /* Felfogott sebzés a csatatéri statisztikakártyához és az óra alatti
+     csapatösszesítőhöz: lepattanásnál és át nem ütésnél a teljes
+     sebzésdobás, HE repesznél a páncél által megfogott rész,
+     lánctalptalálatnál a testet el nem érő sebzés számít
+     felfogottnak. A csapatösszesen külön gyűlik, így az egység
+     kilövése után sem vész el. */
+  const blockDmg=v=>{
+    if(!(target.card||target.kind==='flakturm'))return;
+    const amount=Math.max(0,Math.round(v));
+    target.blocked=(target.blocked||0)+amount;
+    if(S&&S.stats&&S.stats.blocked&&(target.team===0||target.team===1))
+      S.stats.blocked[target.team]+=amount;
+  };
   if(hit.zone==='track'&&!hit.autoRicochet&&hit.pen>=hit.eff){
     /* Lánctalp találat: mozgásképtelen, HP csak ha a testet is átüti */
     if(target.trackT<=0){
@@ -10622,7 +10643,15 @@ function cameraVP(){
   camNear=48/sq;
   return M4.mul(new Float32Array(16),M4.persp(camFov,asp,camNear,960),M4.lookAt(camEye,camTarget,[0,1,0]));
 }
-function setZoom(z){camZoom=clamp(z,1,15); /* max 15x zoom: a nagyobb pályán így a tank ugyanakkora, mint régen 10x-en */const b=$('zoomReset');if(b)b.textContent=camZoom<1.05?'1×':camZoom.toFixed(1).replace('.',',')+'×'}
+function setZoom(z){
+  camZoom=clamp(z,1,15); /* max 15x zoom: a nagyobb pályán így a tank ugyanakkora, mint régen 10x-en */
+  const b=$('zoomReset');
+  if(b){
+    const rounded=Math.round(camZoom*10)/10;
+    /* Egész zoomnál nincs felesleges ,0: 15×, nem 15,0×. */
+    b.textContent=(Number.isInteger(rounded)?rounded:rounded.toFixed(1).replace('.',','))+'×';
+  }
+}
 const lightVP=M4.mul(new Float32Array(16),M4.ortho(-177,177,-117,117,1,420),M4.lookAt([82,120,68],[0,0,0],[0,1,0]));
 let shadowTick=0;
 function render(now){
@@ -11363,12 +11392,25 @@ function updateHud(force){
   renderStats();
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
 }
-/* Élő statisztika: kill állás az óra alatt, részletek a panelben */
+/* Élő statisztika: kill állás, kiosztott és felfogott sebzés
+   csapatösszesenje az óra alatt, részletek a panelben. A kiosztott
+   sebzés az egységekre és a Flakturmokra okozott tényleges
+   HP-sebzés összege. */
 function renderStats(){
-  const ks=$('killScore');
-  if(ks){ks.style.display=FEATURES.liveStats?'':'none';
-    const t='Kilövés '+S.kills[0]+' - '+S.kills[1];
-    if(ks.textContent!==t)ks.textContent=t}
+  const stats=S.stats||{dmg:[0,0],towerDmg:[0,0],blocked:[0,0]};
+  const dealt=[0,1].map(team=>Math.round((stats.dmg[team]||0)+(stats.towerDmg[team]||0)));
+  const blocked=[0,1].map(team=>Math.round((stats.blocked&&stats.blocked[team])||0));
+  const scoreRows=[
+    ['killScore','Kilövés '+S.kills[0]+' - '+S.kills[1]],
+    ['dealtScore','Kiosztott sebzés '+dealt[0]+' - '+dealt[1]],
+    ['blockedScore','Felfogott sebzés '+blocked[0]+' - '+blocked[1]]
+  ];
+  for(const [id,text] of scoreRows){
+    const el=$(id);
+    if(!el)continue;
+    el.style.display=FEATURES.liveStats?'':'none';
+    if(el.textContent!==text)el.textContent=text;
+  }
   const grid=$('statsGrid');
   if(!grid||!S.stats||$('statsPanel').hidden)return;
   const st=S.stats,row=(label,a,b)=>'<span>'+label+'</span><b class="mi">'+a+'</b><b class="them">'+b+'</b>';
