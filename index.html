@@ -6893,8 +6893,9 @@ return {roots:[tank],tur,elev,bars:[bar],flashes:[flash],rolls,track:{advance:d=
    kompakt adapterrel. A modell 1 egysége 3,5 m, a játékban 1,85-szörös
    méretben szerepel (kb. 19 m hosszú test, 5 m ütközési sugár), így a
    hídon is átfér. Fő torony iker 280 mm SK C/34, hátul két Maus torony
-   (12,8 cm + 7,5 cm koaxiális, üreges csőtorkolat, Balkenkreuz és 205
-   szám helyett csak Balkenkreuz mindkét oldalon), oldalt 2-2 kis torony.
+   (12,8 cm + 7,5 cm koaxiális, üreges csőtorkolat, toronyszám nélkül,
+   csak Balkenkreuz mindkét oldalon), oldalt 2-2 kis torony. Lövéskor
+   egyik ágyúból sem esik ki üres hüvely.
    A festés alapja a német páncélszürke (#41464a), az applyPaint adja az
    álcát, mint a többi német egységnél. A hátsó Maus tornyok külön
    fordulnak célra (secTurs), csöveik hátrasiklanak (secBars) és
@@ -6903,7 +6904,7 @@ function build_ratte(){
 const paint=Mat('#41464a',.15,.62);const paintSmooth=Mat('#41464a',.15,.58);
 const kit=compactKit(paint,g=>{const r=(c,a)=>{g.fillStyle=c;for(const q of a)g.fillRect(...q)};
   r('#e8e4d8',[[88,14,80,228],[14,88,228,80]]);r('#111111',[[112,14,32,228],[14,112,228,32]])});
-const {M,hexa,slab,box,lathe,cyl,plane,triGeo,P,K,ST,BR,RU,nodeAt}=kit;
+const {M,hexa,slab,box,lathe,cyl,plane,triGeo,P,K,ST,RU,nodeAt}=kit;
 const SC=1.85;
 const tank=node(null);tank.scale=[SC,SC,SC];
 const hull=node(tank);
