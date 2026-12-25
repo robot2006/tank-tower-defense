@@ -9552,7 +9552,7 @@ const craterTex=(()=>{const c=document.createElement('canvas');c.width=c.height=
   for(let i=0;i<900;i++){const a=Math.random()*6.28,r=Math.pow(Math.random(),.6)*120;
     g.fillStyle='rgba('+(20+Math.random()*40|0)+','+(14+Math.random()*26|0)+',8,'+(.25+Math.random()*.5)+')';
     g.beginPath();g.arc(128+Math.cos(a)*r,128+Math.sin(a)*r,1+Math.random()*5,0,7);g.fill()}
-  return makeTex(c,false)})();
+  return makeTex(c,false,true)})(); /* anizotróp szűrés: lapos nézőszögben sem szikrázik a pöttyös krátertextúra */
 function spawnArtyExplosion(x,y,z,splash){
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
   const m1=Mat('#ffb347',0,1,null,{unlit:1,alpha:.9,additive:1,fog:0});
@@ -9582,11 +9582,40 @@ function craterMatrix(c){
   const cs=Math.cos(c.rot)*c.d,sn=Math.sin(c.rot)*c.d;
   return new Float32Array([cs,0,-sn,0,-sn,0,-cs,0,0,1,0,0,c.x,c.y,c.z,1]);
 }
+/* A kráter középpontja alatti legmagasabb talajréteg szintje,
+   GROUND_Y-hoz képest: fű .03, sáv .09, folyó .10, lerakási zóna
+   .135, hídpalló .24, folyóparti kőszegély .28. A surfaceY önmagában
+   kevés: sávon .06-ot ad, miközben a sáv síkja .09-en fut, így a
+   kráter korábban csak 1,5 cm-rel ült a sáv felett, a lerakási zóna
+   síkja alá pedig be is csúszott, és a telefonos GPU mélység-
+   pontosságán a két közeli sík összevillogott (z-fighting). */
+function craterGroundTop(x,z){
+  let laneDist=1e9;for(const lz of LANES)laneDist=Math.min(laneDist,Math.abs(z-lz));
+  let top=surfaceY(x,z); /* fű .03, híd feljárója és pallója .24-ig */
+  if(laneDist<=9.75&&Math.abs(x)<=139.5)top=Math.max(top,.09); /* sáv síkja */
+  if(Math.abs(x)<=3.5)top=Math.max(top,.10); /* folyó vízszintje */
+  if(x>=-DEPLOY_BACK&&x<=-DEPLOY_FRONT&&Math.abs(z)<=63)top=Math.max(top,.135); /* lerakási zóna síkja */
+  if(Math.abs(x)<=5.3&&laneDist<=9)top=Math.max(top,.24); /* hídpalló teteje a szélein is */
+  if(Math.abs(Math.abs(x)-3.9)<=.4)top=Math.max(top,.28); /* folyóparti kőszegély teteje */
+  return top;
+}
 function addCrater(x,z,splash){
   const m=Mat('#ffffff',0,1,craterTex,{alpha:.88,rough:1,po:-16});
   const store={roots:[],opaque:[],decal:[],add:[],puff:[]};
-  const c={m,age:0,life:16,store,x,y:GROUND_Y+surfaceY(x,z)+.045,z,
-    d:splash*1.9,rot:Math.random()*6.283,n:null};
+  const d=splash*1.9;
+  /* Legalább 7 cm-rel a legmagasabb talajréteg felett ül, így a
+     mélységpuffer pontossága sem tudja összevillogtatni vele. Az
+     egymást átfedő kráterek pár mm-rel egymás fölé lépcsőznek, és a
+     rajzolásuk mélységírás nélkül történik (lásd a renderelést), így
+     egymással sem z-fightolnak, a frissebb mindig felül látszik. */
+  let stagger=0;
+  for(const o of S.craters){
+    const dx=o.x-x,dz=o.z-z,rr=(o.d+d)*.5;
+    if(dx*dx+dz*dz<rr*rr)stagger++;
+  }
+  const c={m,age:0,life:16,store,x,
+    y:GROUND_Y+craterGroundTop(x,z)+.07+Math.min(stagger,8)*.006,z,
+    d,rot:Math.random()*6.283,n:null};
   collectInto(store,()=>{
     c.n=add(null,craterGeoShared,m,c.x,c.y,c.z,decalList);
     c.n.shadow=false;
@@ -11316,7 +11345,12 @@ function render(now){
   for(const u of wrecks)for(const n of u.store.opaque)drawNode(n);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   poBase=-2; /* matricák mélységeltolása, a drawNode kapcsolja ténylegesen */
+  /* Kráterek mélységírás nélkül, de mélységteszttel: a tankok és a
+     talaj továbbra is takarják őket, egymást átfedve viszont nem
+     z-fightolnak, a később rajzolt frissebb kráter kerül felülre. */
+  gl.depthMask(false);
   for(const c of craters)drawNode(c.n);
+  gl.depthMask(true);
   for(const sc of showcase)for(const n of sc.store.decal)drawNode(n);
   for(const u of units)for(const n of u.store.decal)drawNode(n);
   for(const u of wrecks)for(const n of u.store.decal)drawNode(n);
