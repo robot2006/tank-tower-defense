@@ -212,9 +212,15 @@
   .mana-wrap{margin:.22rem 0 .3rem}
   .mana-head{display:flex;justify-content:space-between;font-weight:700;line-height:1.1}
   .mana-head .val{color:var(--mana);font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif}
-  .mana-bar{height:.72rem;background:#0c0f13;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
-  .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7e22ce,#c084fc);width:20%}
-  .mana-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/50 - 2px),#0c0f13 calc(100%/50 - 2px) calc(100%/50))}
+  .mana-bar{height:.72rem;background:#141a21;border:1px solid var(--line);border-radius:.45rem;overflow:hidden;position:relative}
+  .mana-bar>i{display:block;height:100%;background:linear-gradient(90deg,#9333ea,#c084fc 70%,#d8b4fe);box-shadow:inset 0 1px 0 #ffffff66;transition:width .12s linear;width:20%}
+  /* Az 1 manánkénti elválasztó vonal csak 1 képpontos és áttetsző:
+     a korábbi 2 képpontos, teljesen sötét vonal mobilon, ahol a
+     csík kb. 130 képpont széles (egy mana kb. 2,6 képpont), a lila
+     töltés kb. 80 százalékát eltakarta, így a csík üresnek látszott,
+     pedig a szám helyes volt. A vékony, áttetsző vonal mellett a
+     töltés minden szélességben egyértelműen látszik. */
+  .mana-ticks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/50 - 1px),rgba(10,12,16,.45) calc(100%/50 - 1px) calc(100%/50))}
   /* Fix magasságú kártyatálca: csak vízszintesen görgethető, függőlegesen
      sosem csúszik fel a manacsíkra. A felső padding a költség- és
      limitjelvényeknek, valamint a kiválasztott kártya felugrásának ad
@@ -451,7 +457,7 @@
       </div>
       <div class="mana-wrap">
         <div class="mana-head"><span>Mana<span class="mana-regen-tag" id="manaRegenTag">2x mana regen - 0,72/s</span></span><span class="val" id="manaVal">10 / 50</span></div>
-        <div class="mana-bar"><i id="manaFill"></i><div class="mana-ticks"></div></div>
+        <div class="mana-bar" id="manaBar" role="progressbar" aria-label="Mana" aria-valuemin="0" aria-valuemax="50" aria-valuenow="10"><i id="manaFill"></i><div class="mana-ticks"></div></div>
       </div>
       <div class="hand" id="hand"></div>
       <p class="hint" id="hint">Válassz egy kártyát, majd koppints a saját lerakási zónádra.</p>
@@ -7515,7 +7521,10 @@ const MAP_THEMES={
     stone:'#b3a184',stoneDark:'#8a7a5f',rock:'#a08a68',wood:'#8a6a42',woodDark:'#5f4729',
     fog:'#e3d3ae',clear:'#e3d3ae',sky:['#6fa8c9','#e8dcbc']},
   vulkani:{name:'Vulkáni',ground:['#3b3633','#2c2826','#4c443e'],dirt:'#5a4e44',dirtBase:'#4c4138',
-    river:'#e05a1e',riverBase:'#c94a12',leaf:'#242120',leaf2:'#37302b',trunk:'#1e1a18',
+    /* A láva folyó fehér színszorzót kap, a magma narancs színe a
+       saját textúrájából jön (themeLavaTex). Korábban narancs szín
+       szorzódott narancs textúrával, és a szorzat mélyvörös lett. */
+    river:'#ffffff',riverBase:'#f26d0d',leaf:'#242120',leaf2:'#37302b',trunk:'#1e1a18',
     stone:'#6f655e',stoneDark:'#47413c',rock:'#554d47',wood:'#4a3a30',woodDark:'#33271f',
     fog:'#8a7a6e',clear:'#8a7a6e',sky:['#5a4a44','#a08a7a']}
 };
@@ -7558,6 +7567,42 @@ function themeNoiseTex(key,base,n,sp){
   if(!themeTexCache[key])themeTexCache[key]=noiseTex(base,n,sp,true); /* sáv és folyó textúrája: anizotróp */
   return themeTexCache[key];
 }
+/* A vulkáni pálya láva folyójának magma textúrája: narancs alap
+   (#f26d0d, képernyőn kb. #ed801e), mélyebb narancs foltokkal,
+   sárgás-narancs izzó sávokkal és kevés sötét kéregpöttyel, nem
+   piros. A folyósík UV-je mindkét irányban hatszor ismétlődik,
+   ezért egy textúracsempe a 7 méter széles folyón kb. 1,2 méter
+   széles, de kb. 21,7 méter hosszú: a vásznon széles, lapos foltok
+   kellenek, hogy a világban folyás irányába nyúló magmafoltok
+   legyenek belőlük. A foltokat a széleken átmásolva rajzoljuk,
+   így az ismétlődésnél nincs varrat. */
+function themeLavaTex(){
+  if(themeTexCache.lava)return themeTexCache.lava;
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle='#f26d0d';g.fillRect(0,0,512,512);
+  const blob=(x,y,rx,ry,col,alpha)=>{
+    g.fillStyle=col;g.globalAlpha=alpha;
+    for(const dx of[-512,0,512])for(const dy of[-512,0,512]){
+      g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,0,0,7);g.fill()}
+  };
+  for(let i=0;i<40;i++) /* mélyebb és világosabb narancs foltok */
+    blob(Math.random()*512,Math.random()*512,70+Math.random()*100,10+Math.random()*20,
+      i%2?'#d94f04':'#ff8a1e',.18+Math.random()*.14);
+  for(let i=0;i<30;i++) /* izzó sávok */
+    blob(Math.random()*512,Math.random()*512,35+Math.random()*50,16+Math.random()*32,
+      '#ff9e1b',.30+Math.random()*.20);
+  for(let i=0;i<14;i++) /* legforróbb, sárgás-narancs magok */
+    blob(Math.random()*512,Math.random()*512,18+Math.random()*27,10+Math.random()*20,
+      '#ffb52e',.35+Math.random()*.20);
+  for(let i=0;i<220;i++) /* sötét kéregpöttyök, csak kevés és halvány */
+    blob(Math.random()*512,Math.random()*512,6+Math.random()*14,2+Math.random()*4,
+      '#4a1e05',.12+Math.random()*.13);
+  for(let i=0;i<160;i++) /* világos izzó pöttyök */
+    blob(Math.random()*512,Math.random()*512,3+Math.random()*6,1.5+Math.random()*2.5,
+      '#ffd23f',.30+Math.random()*.25);
+  g.globalAlpha=1;
+  return themeTexCache.lava=makeTex(c,true,true);
+}
 function themeSkyTex(id){
   if(themeTexCache['s'+id])return themeTexCache['s'+id];
   const t=MAP_THEMES[id],c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');
@@ -7577,7 +7622,12 @@ function applyMapTheme(id){
   const outerTint=id==='havas'?.68:id==='vulkani'?.92:.80;
   outerMat.color=[outerTint,outerTint,outerTint];
   dirtMat.color=hex2rgb(t.dirt);dirtMat.tex=themeNoiseTex('d'+id,t.dirtBase,7000,id==='havas'?.055:.13);
-  if(riverMat){riverMat.color=hex2rgb(t.river);riverMat.tex=themeNoiseTex('r'+id,t.riverBase,2600,id==='havas'?.07:.16);
+  if(riverMat){
+    if(id==='vulkani'){ /* láva: fehér szorzó, a magma színe a textúrában van, különben a szín és a textúra szorzata mélyvörös lenne */
+      riverMat.color=hex2rgb('#ffffff');riverMat.tex=themeLavaTex();
+    }else{
+      riverMat.color=hex2rgb(t.river);riverMat.tex=themeNoiseTex('r'+id,t.riverBase,2600,id==='havas'?.07:.16);
+    }
     riverMat.unlit=id==='vulkani'?1:0;riverMat.alpha=id==='vulkani'?.98:.94}
   leafMat.color=hex2rgb(t.leaf);leafMat2.color=hex2rgb(t.leaf2);trunkMat.color=hex2rgb(t.trunk);
   if(typeof navStatic==='function')try{navStatic()}catch(e){} /* útvonalrács előre, ne meccs közben akadjon meg az első tervezés */
@@ -11560,9 +11610,9 @@ function placeTag(ent,p,tagScale,hpPct,reloadPct,rTxt,rColor,hpTxt){
     st.x=tx;st.y=ty;st.sc=tagScale;
     ent.tag.style.transform='translate3d('+tx+'px,'+ty+'px,0) translate(-50%,-100%) scale('+tagScale+')';
   }
-  const hw=Math.round(hpPct*2)/2;
+  const hw=clamp(Math.round((Number.isFinite(hpPct)?hpPct:0)*2)/2,0,100);
   if(st.hpW!==hw){st.hpW=hw;ent.tagEls.hpFill.style.width=hw+'%'}
-  const rw=Math.round(reloadPct);
+  const rw=clamp(Math.round(Number.isFinite(reloadPct)?reloadPct:0),0,100);
   if(st.rW!==rw){st.rW=rw;ent.tagEls.rFill.style.width=rw+'%'}
   if(st.rTxt!==rTxt){st.rTxt=rTxt;ent.tagEls.rSec.textContent=rTxt}
   if(st.rCol!==rColor){st.rCol=rColor;ent.tagEls.rSec.style.color=rColor}
@@ -12167,11 +12217,17 @@ function updateHud(force){
   if(!force&&now-hudTimer<120)return;
   hudTimer=now;
   const h=human();
-  $('manaVal').textContent=Math.floor(h.mana)+' / '+MANA_MAX;
-  $('manaFill').style.width=(h.mana/MANA_MAX*100)+'%';
+  /* Minden csíkszélesség 0 és 100 százalék közé szorítva, hibás
+     (NaN) értékre 0: így egy csík sem ragadhat be üresen vagy
+     telin egy érvénytelen szélesség miatt. */
+  const pct=(v,max)=>max>0&&Number.isFinite(v)?clamp(v/max*100,0,100):0;
+  const mana=Number.isFinite(h.mana)?clamp(h.mana,0,MANA_MAX):0;
+  $('manaVal').textContent=Math.floor(mana)+' / '+MANA_MAX;
+  $('manaFill').style.width=pct(mana,MANA_MAX)+'%';
+  const manaBar=$('manaBar');if(manaBar)manaBar.setAttribute('aria-valuenow',Math.floor(mana));
   $('clock').textContent=fmtTime(MATCH_TIME-S.time);
-  $('playerBaseHp').style.width=(towerHp(0)/towerMaxHp(0)*100)+'%';
-  $('enemyBaseHp').style.width=(towerHp(1)/towerMaxHp(1)*100)+'%';
+  $('playerBaseHp').style.width=pct(towerHp(0),towerMaxHp(0))+'%';
+  $('enemyBaseHp').style.width=pct(towerHp(1),towerMaxHp(1))+'%';
   $('playerBaseHpText').textContent=Math.ceil(towerHp(0));
   $('enemyBaseHpText').textContent=Math.ceil(towerHp(1));
   /* A 2x mana regen jelzés a mana sávnál jelenik meg, külön
