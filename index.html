@@ -519,6 +519,7 @@ const extAniso=gl.getExtension('EXT_texture_filter_anisotropic');
 const extDbg=gl.getExtension('WEBGL_debug_renderer_info');
 const glRenderer=extDbg?String(gl.getParameter(extDbg.UNMASKED_RENDERER_WEBGL)||''):'';
 const isSoftwareGL=/swiftshader|llvmpipe|software/i.test(glRenderer);
+const coarse=matchMedia('(pointer:coarse)').matches; /* érintőképernyő (telefon): kisebb felbontás és árnyéktérkép, lásd resize és SH_SIZE */
 
 // ---- Vektor & Mátrix segédek ----
 const V3={
@@ -768,7 +769,7 @@ const shU=getLocs(shProg,['uLightVP','uModel']),shA=gl.getAttribLocation(shProg,
 const mU=getLocs(mainProg,['uVP','uModel','uNormMat','uLightVP','uEye','uColor','uTex','uHasTex','uUvOff','uBump','uHasBump','uBumpScale','uShadow','uMetal','uRough','uAlpha','uUnlit','uFlashPos','uFlashInt','uFogCol','uFogOn','uAdditive','uSurface','uUvScale']);
 const mA={p:gl.getAttribLocation(mainProg,'aPos'),n:gl.getAttribLocation(mainProg,'aNorm'),u:gl.getAttribLocation(mainProg,'aUv')};
 
-const SH_SIZE=isSoftwareGL?512:2048,shFB=gl.createFramebuffer(),shTex=gl.createTexture(),shRB=gl.createRenderbuffer();
+const SH_SIZE=isSoftwareGL?512:coarse?1024:2048,shFB=gl.createFramebuffer(),shTex=gl.createTexture(),shRB=gl.createRenderbuffer(); /* telefonon negyedannyi árnyéktexel; a shader PCF-lépése marad 2048-hoz mérve, így az árnyékél nem lesz durvább */
 gl.bindTexture(gl.TEXTURE_2D,shTex);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SH_SIZE,SH_SIZE,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -859,10 +860,22 @@ function cacheGeo(key,geo){
   return geo;
 }
 function uploadGeo(pos,norm,uv){
-  const makeBuf=(arr,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,sz}};
-  let ext=0;
-  for(let i=0;i<pos.length;i++){const a=Math.abs(pos[i]);if(a>ext)ext=a}
-  return{p:makeBuf(pos,3),n:makeBuf(norm,3),u:makeBuf(uv,2),count:pos.length/3,ext};
+  const P=pos instanceof Float32Array?pos:new Float32Array(pos),
+        N=norm instanceof Float32Array?norm:new Float32Array(norm),
+        U=uv instanceof Float32Array?uv:new Float32Array(uv);
+  const makeBuf=(arr,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);return{b,sz}};
+  let ext=0;const bbMin=[1e9,1e9,1e9],bbMax=[-1e9,-1e9,-1e9];
+  for(let i=0;i<P.length;i+=3)for(let a=0;a<3;a++){
+    const v=P[i+a],av=Math.abs(v);
+    if(av>ext)ext=av;
+    if(v<bbMin[a])bbMin[a]=v;
+    if(v>bbMax[a])bbMax[a]=v;
+  }
+  /* A CPU-oldali másolat (cpu) a statikus geometria összevonásához
+     kell (mergeStatic), a befoglaló doboz (bbMin/bbMax) pedig a
+     frustum culling gömbjéhez. A cache-elt geometriák megosztottak,
+     így a másolatból is csak egy példány él. */
+  return{p:makeBuf(P,3),n:makeBuf(N,3),u:makeBuf(U,2),count:P.length/3,ext,cpu:{p:P,n:N,u:U},bbMin,bbMax};
 }
 function hexaGeo(bbl,bbr,fbr,fbl,btl,btr,ftr,ftl){
   const _k='hexa|'+JSON.stringify([bbl,bbr,fbr,fbl,btl,btr,ftr,ftl]);
@@ -1113,8 +1126,10 @@ function drawShadowList(list,lVP){
   gl.useProgram(shProg);gl.uniformMatrix4fv(shU.uLightVP,false,lVP);
   for(const n of list){
     /* 12 cm-nél kisebb részlet árnyéka az árnyéktérkép egy texelénél is
-       kisebb, ezért kimarad az árnyékmenetből. */
-    if(!n.wVis||!n.shadow||!n.geo||n._ws<.12)continue;
+       kisebb, ezért kimarad az árnyékmenetből. A frustum itt a fény
+       ortografikus nézetéé (setFrustum a renderben): a kamerán kívüli
+       tank árnyéka továbbra is bevetülhet a képbe, azt nem vágjuk. */
+    if(!n.wVis||!n.shadow||!n.geo||n._ws<.12||!nodeInFrustum(n))continue;
     gl.uniformMatrix4fv(shU.uModel,false,n.world);
     bindBuf(shA,n.geo.p);gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
   }
@@ -1124,7 +1139,7 @@ function drawShadowList(list,lVP){
    változott (például füst alpha), csak az megy fel a GPU-ra. */
 let lastDrawMat=null,poBase=0,lastPo=null;
 function drawNode(n){
-  if(!n.wVis||!n.geo||n._ws<lodMinSize)return;
+  if(!n.wVis||!n.geo||n._ws<lodMinSize||!nodeInFrustum(n))return;
   const m=n.material;
   gl.uniformMatrix4fv(mU.uModel,false,n.world);
   if(n._normWv!==n._wv){
@@ -1183,6 +1198,162 @@ function drawNode(n){
     else gl.disable(gl.POLYGON_OFFSET_FILL)}
   bindBuf(mA.p,n.geo.p);bindBuf(mA.n,n.geo.n);bindBuf(mA.u,n.geo.u);
   gl.drawArrays(gl.TRIANGLES,0,n.geo.count);
+}
+/* ================= Frustum culling =================
+   A képernyőn kívüli alkatrészek nem rajzolódnak ki, ami főleg
+   zoomolva spórol sokat: ilyenkor a pálya nagy része a nézetön
+   kívül esik. Minden csomópont a geometriája befoglaló dobozából
+   számolt világ-gömbbel tesztelődik a nézet hat síkja ellen. A gömb
+   csak akkor számolódik újra, ha a csomópont világmátrixa változott
+   (_wv), az álló arénánál és tornyoknál tehát egyszer. A síkokat a
+   render állítja be menetenként: árnyékmenetben a fény nézetéét,
+   főmenetben a kameráét, kártyaképnél kikapcsolva (null). */
+let frustumPlanes=null;
+function setFrustum(vp){
+  if(!vp){frustumPlanes=null;return}
+  const m=vp,row=r=>[m[r],m[4+r],m[8+r],m[12+r]],r3=row(3);
+  frustumPlanes=[];
+  for(const[k,s]of[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]]){
+    const rk=row(k);
+    let a=r3[0]+s*rk[0],b=r3[1]+s*rk[1],c=r3[2]+s*rk[2],d=r3[3]+s*rk[3];
+    const l=Math.hypot(a,b,c)||1;
+    frustumPlanes.push([a/l,b/l,c/l,d/l]);
+  }
+}
+function nodeInFrustum(n){
+  if(!frustumPlanes||n.noCull)return true;
+  if(n._bsWv!==n._wv){
+    n._bsWv=n._wv;
+    const m=n.world,mn=n.geo.bbMin,mx=n.geo.bbMax;
+    let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+    for(let i=0;i<8;i++){
+      const x=i&1?mx[0]:mn[0],y=i&2?mx[1]:mn[1],z=i&4?mx[2]:mn[2];
+      const wx=m[0]*x+m[4]*y+m[8]*z+m[12],
+            wy=m[1]*x+m[5]*y+m[9]*z+m[13],
+            wz=m[2]*x+m[6]*y+m[10]*z+m[14];
+      if(wx<x0)x0=wx;if(wx>x1)x1=wx;
+      if(wy<y0)y0=wy;if(wy>y1)y1=wy;
+      if(wz<z0)z0=wz;if(wz>z1)z1=wz;
+    }
+    if(!n._bsC)n._bsC=[0,0,0];
+    n._bsC[0]=(x0+x1)/2;n._bsC[1]=(y0+y1)/2;n._bsC[2]=(z0+z1)/2;
+    n._bsR=Math.hypot(x1-x0,y1-y0,z1-z0)/2+.01;
+  }
+  const c=n._bsC,r=n._bsR;
+  for(const p of frustumPlanes)
+    if(p[0]*c[0]+p[1]*c[1]+p[2]*c[2]+p[3]<-r)return false;
+  return true;
+}
+/* ================= Statikus geometria összevonása =================
+   Az aréna, a háttérdíszlet és a Flakturmok álló részei sok száz
+   apró alkatrészből állnak, mindegyik külön draw call és uniform-
+   feltöltés képkockánként. Ezeket anyagonként (és árnyékvetés
+   szerint, nagy pályán térbeli darabokban is, hogy a frustum
+   culling zoomolva továbbra is vágjon) egyetlen geometriába
+   sütjük a világ-, illetve a torony gyökeréhez viszonyított
+   transzformációjukkal. A mozgó részek (forgó torony, sarokágyúk,
+   zászló, szélmalom-vitorlák) külön csomópontként maradnak, a
+   dynamic listában kell őket megadni. Az anyagobjektum közös marad,
+   ezért a pályatéma szín- és textúracseréje, a híd zászlójának
+   színe és a folyó UV-animációja összevonás után is működik.
+   Az összevont csomópont a bakeRoot gyermeke (toronynál a gyökér,
+   így a torony lerakási helye és pusztuláskori elrejtése is
+   érvényes rá), bakeRoot nélkül új, egységmátrixú gyökér alá kerül.
+   Az eredeti csomópontok a store.mergedFrom listába kerülnek, hogy
+   meccs végén a nem megosztott puffereik felszabaduljanak. */
+function mergeStatic(store,opts={}){
+  const bakeRoot=opts.bakeRoot||null,chunk=opts.chunk||0;
+  for(const r of store.roots)updateGraph(r,null);
+  const dyn=new Set();
+  const mark=n=>{dyn.add(n);for(const c of n.ch)mark(c)};
+  for(const d of opts.dynamic||[])if(d)mark(d);
+  for(const e of opts.exclude||[])if(e)dyn.add(e);
+  const groups=new Map(),kept=[],mergedFrom=[];
+  for(const n of store.opaque){
+    if(dyn.has(n)||!n.vis||!n.geo||!n.geo.cpu||!n.material){kept.push(n);continue}
+    let bm;
+    if(bakeRoot){
+      const chain=[];let cur=n;
+      while(cur&&cur!==bakeRoot){chain.push(cur);cur=cur.p}
+      if(cur!==bakeRoot){kept.push(n);continue}
+      bm=M4.id();
+      for(let i=chain.length-1;i>=0;i--){
+        const c=chain[i];
+        const lm=c.matOv?c.matOv:M4.compose(new Float32Array(16),c.pos,c.rot,c.scale);
+        bm=M4.mul(new Float32Array(16),bm,lm);
+      }
+    }else bm=n.world;
+    let sub='0';
+    if(chunk){
+      const mn=n.geo.bbMin,mx=n.geo.bbMax;
+      const lx=(mn[0]+mx[0])/2,ly=(mn[1]+mx[1])/2,lz=(mn[2]+mx[2])/2;
+      const cx=bm[0]*lx+bm[4]*ly+bm[8]*lz+bm[12],
+            cz=bm[2]*lx+bm[6]*ly+bm[10]*lz+bm[14];
+      sub=Math.floor(cx/chunk)+','+Math.floor(cz/chunk);
+    }
+    sub+='|'+(n.shadow?1:0);
+    let bySub=groups.get(n.material);
+    if(!bySub){bySub=new Map();groups.set(n.material,bySub)}
+    let g=bySub.get(sub);
+    if(!g){g={mat:n.material,shadow:n.shadow,items:[]};bySub.set(sub,g)}
+    g.items.push({n,bm});
+  }
+  if(!groups.size)return;
+  let parent=bakeRoot;
+  if(!parent){
+    parent={p:null,ch:[],pos:[0,0,0],rot:[0,0,0],scale:[1,1,1],mat:M4.id(),world:M4.id(),
+      matOv:null,geo:null,material:null,vis:true,wVis:true,shadow:true};
+    store.roots.push(parent);
+  }
+  for(const bySub of groups.values())for(const g of bySub.values()){
+    let total=0;
+    for(const it of g.items)total+=it.n.geo.count;
+    const P=new Float32Array(total*3),N=new Float32Array(total*3),U=new Float32Array(total*2);
+    let vo=0;
+    for(const{n,bm}of g.items){
+      const cpu=n.geo.cpu,cp=cpu.p,cn=cpu.n,cu=cpu.u;
+      const nm=M4.norm3(new Float32Array(9),bm);
+      /* Negatív determináns (tükrözés) megfordítaná a háromszögek
+         körüljárását, és a hátlap-vágás eltüntetné őket: ilyenkor
+         a csúcsok sorrendjét is megfordítjuk. */
+      const det=bm[0]*(bm[5]*bm[10]-bm[6]*bm[9])
+               -bm[4]*(bm[1]*bm[10]-bm[2]*bm[9])
+               +bm[8]*(bm[1]*bm[6]-bm[2]*bm[5]);
+      const ord=det<0?[0,2,1]:[0,1,2];
+      for(let t=0;t<n.geo.count;t+=3)for(let k=0;k<3;k++){
+        const si=(t+ord[k])*3,di=vo*3;
+        const x=cp[si],y=cp[si+1],z=cp[si+2];
+        P[di]=bm[0]*x+bm[4]*y+bm[8]*z+bm[12];
+        P[di+1]=bm[1]*x+bm[5]*y+bm[9]*z+bm[13];
+        P[di+2]=bm[2]*x+bm[6]*y+bm[10]*z+bm[14];
+        const nx=cn[si],ny=cn[si+1],nz=cn[si+2];
+        let ox=nm[0]*nx+nm[3]*ny+nm[6]*nz,
+            oy=nm[1]*nx+nm[4]*ny+nm[7]*nz,
+            oz=nm[2]*nx+nm[5]*ny+nm[8]*nz;
+        const ol=Math.hypot(ox,oy,oz)||1;
+        N[di]=ox/ol;N[di+1]=oy/ol;N[di+2]=oz/ol;
+        U[vo*2]=cu[(t+ord[k])*2];U[vo*2+1]=cu[(t+ord[k])*2+1];
+        vo++;
+      }
+      mergedFrom.push(n);
+    }
+    const geo=uploadGeo(P,N,U);
+    geo.cpu=null; /* az összevont geometriát nem vonjuk össze újra, a CPU-másolat felesleges */
+    const mn={p:parent,ch:[],pos:[0,0,0],rot:[0,0,0],scale:[1,1,1],mat:M4.id(),world:M4.id(),
+      matOv:null,geo,material:g.mat,vis:true,wVis:true,shadow:g.shadow,_ws:geo.ext};
+    parent.ch.push(mn);
+    kept.push(mn);
+  }
+  /* Az összevont eredeti alkatrészek kikerülnek a gráfból is, így a
+     képkockánkénti gráfbejárás sem fizet értük. Gyerekkel rendelkező
+     csomópont marad, a gyerekei (mozgó részek) frissítése miatt. */
+  for(const n of mergedFrom){
+    if(n.ch.length||!n.p)continue;
+    const i=n.p.ch.indexOf(n);
+    if(i>=0)n.p.ch.splice(i,1);
+  }
+  store.opaque=kept;
+  store.mergedFrom=(store.mergedFrom||[]).concat(mergedFrom);
 }
 const fogCol=hex2rgb('#b3c8d6');
 
@@ -7417,7 +7588,8 @@ function deployZoneTex(){
 function buildArena(){
   collectInto(arena,()=>{
     skyNode=add(null,sphereGeo(510,24,14),Mat('#ffffff',0,1,skyTex(),{unlit:1,fog:0}));
-    skyNode.shadow=false;arena.opaque.pop();
+    skyNode.shadow=false;skyNode.noCull=true; /* a kamera az égboltgömb belsejében van, frustumteszt sosem vághatja ki */
+    arena.opaque.pop();
     /* Külső talaj: nagyobb textúraismétlés (26) és a platform tetejéhez
        közelebbi szint (-0,22 a korábbi -0,4 helyett), így az északi
        perem és a háttér közötti sáv keskenyebb, a lágy, sötétebb
@@ -7500,6 +7672,10 @@ function buildArena(){
       box(null,.55,.55,.55,sx<0?bannerBlue:bannerRed,sx*3.9,GROUND_Y+.38,-54+i*18);
   });
   sortOpaque(arena);
+  /* Álló aréna anyagonként és 64 méteres térbeli darabokban összevonva:
+     a lerakási zóna külön marad, mert ki-be kapcsolódik. A híd zászlóinak
+     anyaga közös objektum marad, a színük továbbra is állítható. */
+  mergeStatic(arena,{exclude:[deployZone],chunk:64});
   /* A lerakási zóna mindig a talajrétegek (fű, sávok) után rajzolódik,
      anyag-sorrendtől függetlenül: így mélységegyenlőségnél is a zóna
      nyer, nem villog át rajta a sáv vagy a fű. */
@@ -7662,6 +7838,11 @@ function buildBackdrop(){
     sortOpaque(store);
     const walk=n=>{n.shadow=false;for(const c of n.ch)walk(c)};
     for(const r of store.roots)walk(r);
+    /* Álló háttérdíszlet anyagonként, 80 méteres darabokban összevonva.
+       A szélmalom forgó vitorlái külön maradnak, a felhők, füst és
+       parázs nem az opaque listában vannak, a lávaanyagok színpulzálása
+       a közös anyagobjektumon keresztül továbbra is működik. */
+    mergeStatic(store,{dynamic:backdropAnim.windmill?[backdropAnim.windmill]:[],chunk:80});
     return store;
   };
   const scatter=(x0,x1,z0,z1,n,seed,fn)=>{
@@ -8440,6 +8621,13 @@ function buildTowerView(team,ownerColor){
     for(const sz of[-1,1])rod(root,[-4.55,18.1,0],[-5.35,14.25,sz*5.35],.016,dark);
   });
   sortOpaque(store);
+  /* A torony álló teste anyagonként összevonva a gyökérhez viszonyítva,
+     így a lerakási hely, forgatás és pusztuláskori elrejtés érvényes rá.
+     A forgó főtorony, a négy sarokágyú, a távmérő, a fényszórók és a
+     lobogó zászló külön csomópontként maradnak. A jelzőfények anyaga
+     közös objektum, a pulzálása összevonás után is működik. */
+  mergeStatic(store,{bakeRoot:store.roots[0],
+    dynamic:[turret,director,flag,...searchlights,...cornerViews.map(cv=>cv.g)]});
   return{store,turret,elev,flag,bars,centralFlashes,cornerViews,director,searchlights,beaconMat};
 }
 function buildRubble(x,z){
@@ -8455,6 +8643,7 @@ function buildRubble(x,z){
     }
   });
   sortOpaque(store);
+  mergeStatic(store,{bakeRoot:store.roots[0]}); /* romhalom: minden része álló */
   structureViews.push(store);
 }
 
@@ -8781,8 +8970,8 @@ function clearMatchViews(){
   selectUnit(null);
   for(const u of (S?S.units:[]))removeUnitView(u);
   for(const u of (S?S.wrecks:[]))removeUnitView(u);
-  const seen=new Set(); /* a régi tornyok és romhalmok GPU pufferei is felszabadulnak */
-  for(const st of structureViews)for(const list of[st.opaque,st.decal,st.add])
+  const seen=new Set(); /* a régi tornyok és romhalmok GPU pufferei is felszabadulnak, az összevont geometriák és az összevonás előtti eredeti alkatrészek (mergedFrom) pufferei is */
+  for(const st of structureViews)for(const list of[st.opaque,st.decal,st.add,st.mergedFrom||[]])
     for(const n of list)if(n.geo&&!n.geo.shared&&!seen.has(n.geo)){seen.add(n.geo);
       gl.deleteBuffer(n.geo.p.b);gl.deleteBuffer(n.geo.n.b);gl.deleteBuffer(n.geo.u.b)}
   structureViews=[];bridgeFlags.forEach(b=>b.mat.color=hex2rgb('#9ca3af'));
@@ -11499,7 +11688,7 @@ let camZoom=1.18,camPanX=0,camPanZ=0; /* alapból közelebb, két ujjal tovább 
 let renderScale=1,frameEma=16.7,lastScaleChange=0;
 function resize(){
   const r=cv.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?.65:1.75)*renderScale;
+  const dpr=Math.min(window.devicePixelRatio||1,isSoftwareGL?.65:coarse?1.5:1.75)*renderScale; /* telefonon 1,5-es plafon: kb. 27%-kal kevesebb képpont, mint 1,75-nél */
   const w=Math.max(2,Math.round(r.width*dpr)),h=Math.max(2,Math.round(r.height*dpr));
   if(cv.width!==w)cv.width=w;
   if(cv.height!==h)cv.height=h;
@@ -11509,7 +11698,7 @@ function adaptRenderScale(now,dtMs){
   frameEma=frameEma*.97+dtMs*.03;
   if(frameEma>30&&renderScale>.85&&now-lastScaleChange>4000){
     renderScale=Math.max(.85,renderScale-.025);lastScaleChange=now;resize();
-  }else if(frameEma<15.5&&renderScale<1&&now-lastScaleChange>15000){
+  }else if(frameEma<17.5&&renderScale<1&&now-lastScaleChange>15000){ /* 60 FPS-es limitnél a képkocka 16,7 ms: 15,5-ös küszöbbel a felbontás sosem állna vissza */
     renderScale=Math.min(1,renderScale+.025);lastScaleChange=now;resize();
   }
 }
@@ -11597,6 +11786,7 @@ function render(now){
     /* Árnyéktérképbe íráskor a mélységet hátrafelé toljuk: ez a másik
        fele az acne elleni védelemnek a shaderbeli normal-offset mellett. */
     gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
+    setFrustum(lightVP); /* árnyékmenetben a fény nézete vág, nem a kameráé */
     drawShadowList(arena.opaque,lightVP);
     for(const st of structureViews)drawShadowList(st.opaque,lightVP);
     for(const u of units)drawShadowList(u.store.opaque,lightVP);
@@ -11624,6 +11814,7 @@ function render(now){
   gl.uniform3fv(mU.uFogCol,fogCol);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(mU.uShadow,2);
   gl.disable(gl.BLEND);gl.depthMask(false);gl.cullFace(gl.FRONT);
+  setFrustum(VPsh); /* főmenetben a kamera nézete vág (rázkódással együtt) */
   lastDrawMat=null;lastPo=null;drawNode(skyNode);
   gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.cullFace(gl.BACK);
   if(activeBackdrop)for(const n of activeBackdrop.opaque)drawNode(n);
@@ -11855,6 +12046,7 @@ function ensureThumbFB(){
   return thumbFB;
 }
 function renderThumbScene(store,eye,tgt,w,h,targetFB){
+  setFrustum(null); /* kártyaképnél nincs frustumvágás: kicsi a jelenet, és a kamera sem a fő nézet */
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SH_SIZE,SH_SIZE);
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.bindFramebuffer(gl.FRAMEBUFFER,targetFB);gl.viewport(0,0,w,h);
@@ -12840,17 +13032,24 @@ newMatch('1v1');
 setTimeout(ensureAllThumbs,isSoftwareGL?900:250); /* minden kártya előnézete elkészül, kézben lévők elöl, az első képkocka után */
 buildShowcase();
 renderCollectionInfo();renderDetail();renderDeckList();renderHand();
-let prevT=performance.now(),lastRenderAt=0;
+let prevT=performance.now(),lastRenderAt=0,nextAt=0;
 function frame(now){
   requestAnimationFrame(frame);
   /* Szoftveres GL-nél (gyenge eszköz, előnézeti környezet) a menü
      képkockáit ritkítjuk, hogy a kártyaképek és a bemutató építése
      is kapjon CPU-t, és az oldal ne akadjon be induláskor. */
   if(isSoftwareGL&&now-lastRenderAt<66)return;
+  /* FPS-limit: meccs közben 60, menüben és szünetben 30. A kijelző
+     120/144 Hz-es frissítésén renderelni csak a telefont melegíti,
+     a játék mozgása 60 FPS-en is ugyanaz. A dt a ténylegesen
+     kirajzolt képkockák közti idő, ezért a sebesség nem változik. */
+  const fps=S&&S.running&&!S.paused&&!S.over?60:30;
+  if(now<nextAt-1)return;
+  nextAt=Math.max(nextAt+1000/fps,now);
   lastRenderAt=now;
   const dtMs=now-prevT;
   const dt=Math.min(.05,Math.max(0,dtMs/1000));prevT=now;
-  adaptRenderScale(now,dtMs);
+  if(fps===60)adaptRenderScale(now,dtMs); /* menüben a 33 ms-os képkocka nem lassú futás, nem szabad miatta felbontást csökkenteni */
   try{
     parallax+=(parallaxTarget-parallax)*Math.min(1,dt*3);
     /* A rázkódás mindig lecseng, szünetben és meccs vége után is,
