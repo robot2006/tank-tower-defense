@@ -419,7 +419,7 @@
            Minden patch +0,01 (0.51, 0.52, ...), kivéve ha új tank
            kerül be, akkor +0,1 (például 0.5 után 0.6, a százados
            rész nullázódik). Minden módosításnál itt kell emelni. -->
-      <div class="version-tag" id="versionTag">Béta: 0.53</div>
+      <div class="version-tag" id="versionTag">Béta: 0.55</div>
       <p id="cardCountIntro">A saját 3D modelleid kártyaként kerülnek a csatatérre. Minden játékosnak egy hatalmas beton Flakturmja van. Törd át a három széles acélhíd valamelyikén, és rombold le az ellenség tornyát.</p>
       <div class="row">
         <button class="btn primary big-btn" id="start1v1" type="button">1 vs 1 bot ellen</button>
@@ -7584,7 +7584,8 @@ const smooth01=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 function surfaceY(x,z){
   let laneDist=1e9;for(const lz of LANES)laneDist=Math.min(laneDist,Math.abs(z-lz));
   let y=.03+.03*(1-smooth01(8.7,11.1,laneDist)); /* fű -> sáv */
-  const bridge=.06+.38*(1-smooth01(5.35,11.6,Math.abs(x))); /* feljáró -> hídpalló (.44) */
+  let bridge=.16+.28*(1-smooth01(5.35,11.6,Math.abs(x))); /* feljáró -> hídpalló (.44); a feljáró lába .16, a sáv síkja (.09) fölött, hogy a két felület ne vágja egymást lapos szögben (flickering) */
+  bridge*=1-smooth01(11.6,12.6,Math.abs(x)); /* a feljáró lába után vissza a sáv szintjére, különben a tank végig lebegne a sáv fölött */
   y=Math.max(y,bridge*(1-smooth01(8.55,9.45,laneDist)));
   return y;
 }
@@ -7626,7 +7627,7 @@ const stoneMat=Mat('#9a9c96',0,.94,conc),stoneDark=Mat('#686a64',0,.96,conc),con
          vulkánin is acél marad. */
       steelDeck=Mat('#77808a',.7,.58,steelDeckTex()),steelDeck2=Mat('#646d76',.7,.62,steelDeckTex()),
       steelFrame=Mat('#434b54',.8,.52),steelRail=Mat('#5d6771',.78,.46),
-      deckLine=Mat('#e3ddba',0,.85,null,{po:-6}),deckWear=Mat('#454c54',.4,.72,null,{po:-6}),
+      deckLine=Mat('#e3ddba',0,.85,null,{po:-16}),deckWear=Mat('#454c54',.4,.72,null,{po:-16}), /* erős po: a festett vonal és kopáscsík a fedélzet fölött ül, mélységben is egyértelműen előtte kell lennie, különben villog rajta */
       goldMat=Mat('#c7a94f',.8,.35);
 /* Acél fedélzeti lemez textúrája: a hexaGeo UV-je méterenként
    .25, így egy 512-es csempe 4x4 méter a világban, a fugák 2
@@ -7787,8 +7788,14 @@ function buildArena(){
       [0,0, 1,18.6, 1,0, 0,0, 0,18.6, 1,18.6]);
     const river=add(null,riverGeo,riverMat,0,GROUND_Y+.17,0);river.shadow=false;
     for(const sx of[-1,1]){
-      box(null,.8,.52,MAP_WID,stoneMat,sx*3.9,GROUND_Y+.1,0); /* kőpart */
-      box(null,1.0,.1,MAP_WID,stoneDark,sx*3.9,GROUND_Y+.38,0); /* partszegély, teteje .43 */
+      /* Kőpart és partszegély alacsonyabban: a szegély teteje .30, a
+         kőparté .24 (GROUND_Y-hoz képest), a híd fedélzete .44.
+         Korábban a szegély teteje .43 volt, mindössze 1 cm-rel a
+         fedélzet alatt, és a híd alatt végigfutva összevillogott
+         vele (z-fighting); most 14 cm a távolság, a part a víz
+         (.17) fölött így is rendesen kiáll. */
+      box(null,.8,.52,MAP_WID,stoneMat,sx*3.9,GROUND_Y-.02,0); /* kőpart, teteje .24 */
+      box(null,1.0,.1,MAP_WID,stoneDark,sx*3.9,GROUND_Y+.25,0); /* partszegély, teteje .30 */
     }
     /* Három széles, magasabb acélhíd, hogy a tankok egymás mellett is
        elférjenek: a fedélzet teteje GROUND_Y+.44 (korábban .24), így
@@ -7801,17 +7808,24 @@ function buildArena(){
        korláttal X-merevítőkkel, beton hídfőkkel és szárnyfalakkal,
        középen kétoszlopos beton pillérrel, a két végén pedig a
        surfaceY görbéjét követő, korláttal együtt folytatódó acél
-       feljáróval, hogy a tank ne a levegőben másszon fel a pallóra. */
-    const rampH=ax=>.06+.38*(1-smooth01(5.35,11.6,ax)); /* a feljáró teteje, a surfaceY hídgörbéje */
+       feljáróval, hogy a tank ne a levegőben másszon fel a pallóra.
+       Flickering ellen minden híd-felületpár fizikailag el van
+       választva: a partszegély 14 cm-rel a fedélzet alatt, a hídfő
+       és szárnyfal teteje legalább 17 cm-rel a feljáró alatt, a
+       kopáscsík és festett vonal 5-6 cm-rel a fedélzet fölött
+       (erős polygonOffsettal is), a feljáró lába 7 cm-rel a sáv
+       síkja fölött, a feljárószegmensek csíkjai és szegélygerendái
+       pedig nem fedik át egymást az illesztéseknél. */
+    const rampH=ax=>.16+.28*(1-smooth01(5.35,11.6,ax)); /* a feljáró teteje, a surfaceY hídgörbéje */
     for(let li=0;li<LANES.length;li++){
       const lz=LANES[li],br=node(null);br.pos=[0,GROUND_Y,lz];
       /* Fedélzeti tábla hexaGeo-ból, hogy az UV méretarányos legyen
          és a lemezminta ne nyúljon el; teteje .44 */
       add(br,hexaGeo([-5.28,.28,-9.3],[-5.28,.28,9.3],[5.28,.28,9.3],[5.28,.28,-9.3],
                      [-5.28,.44,-9.3],[-5.28,.44,9.3],[5.28,.44,9.3],[5.28,.44,-9.3]),steelDeck);
-      for(const wz of[-3.4,3.4])box(br,10.56,.02,2.6,deckWear,0,.45,wz); /* kopott lánctalp-nyomvonalak */
+      for(const wz of[-3.4,3.4])box(br,10.56,.05,2.6,deckWear,0,.465,wz); /* kopott lánctalp-nyomvonalak, tetejük 5 cm-rel a fedélzet fölött */
       for(const sz of[-1,1]){
-        box(br,10.56,.03,.22,deckLine,0,.455,sz*8.35); /* festett szegélyvonal */
+        box(br,10.56,.06,.22,deckLine,0,.47,sz*8.35); /* festett szegélyvonal, teteje 6 cm-rel a fedélzet fölött */
         box(br,10.6,.18,.28,steelFrame,0,.53,sz*8.95); /* emelt szegélygerenda */
         for(let i=0;i<7;i++)box(br,.16,.05,.16,steelRail,-4.8+i*1.6,.645,sz*8.95); /* szegecsfejek a szegélyen */
       }
@@ -7853,9 +7867,9 @@ function buildArena(){
       box(br,.9,.35,13,stoneMat,0,.18,0); /* pillérgerenda a főtartók alatt */
       /* Feljárók és hídfők a két végén */
       for(const sx of[-1,1]){
-        box(br,1.6,.9,19.2,stoneMat,sx*5.9,-.05,0); /* beton hídfő a feljáró alatt */
+        box(br,1.6,.9,19.2,stoneMat,sx*5.9,-.23,0); /* beton hídfő a feljáró alatt, teteje .22, jóval a feljáró felszíne alatt */
         for(const sz of[-1,1]){
-          const wing=box(br,2.6,.8,.5,stoneMat,sx*6.4,-.05,sz*9.55);wing.rot[1]=sx*sz*.35; /* szárnyfal */
+          const wing=box(br,2.6,.8,.5,stoneMat,sx*6.4,-.17,sz*9.55);wing.rot[1]=sx*sz*.35; /* szárnyfal, teteje .23 */
         }
         const joints=[];
         for(let i=0;i<7;i++){
@@ -7866,11 +7880,15 @@ function buildArena(){
           const hA=rampH(Math.abs(xA)),hB=rampH(Math.abs(xB));
           add(br,hexaGeo([xA,hA-.16,-9.3],[xA,hA-.16,9.3],[xB,hB-.16,9.3],[xB,hB-.16,-9.3],
                          [xA,hA,-9.3],[xA,hA,9.3],[xB,hB,9.3],[xB,hB,-9.3]),i%2?steelDeck2:steelDeck);
-          for(const wz of[-3.4,3.4]){const wear=box(br,segLen,.02,2.6,deckWear,cx,cy+.01,wz);wear.rot[2]=ang}
+          /* A csíkok és gerendák rövidebbek a szegmensnél, hogy az
+             illesztéseknél ne fedjék át egymást közel egy síkban
+             (az átfedő tető- és oldalélek villogtak); a kopáscsík
+             és a vonal itt is 5-6 cm-rel áll ki a feljáróból. */
+          for(const wz of[-3.4,3.4]){const wear=box(br,segLen-.12,.05,2.6,deckWear,cx,cy+.025,wz);wear.rot[2]=ang}
           for(const sz of[-1,1]){
-            const girder=box(br,segLen,.3,.24,steelFrame,cx,cy-.22,sz*8.95);girder.rot[2]=ang;
-            const curb=box(br,segLen,.16,.26,steelFrame,cx,cy+.06,sz*8.95);curb.rot[2]=ang;
-            const line=box(br,segLen,.03,.22,deckLine,cx,cy+.015,sz*8.35);line.rot[2]=ang;
+            const girder=box(br,segLen-.12,.3,.24,steelFrame,cx,cy-.22,sz*8.95);girder.rot[2]=ang;
+            const curb=box(br,segLen-.12,.16,.26,steelFrame,cx,cy+.06,sz*8.95);curb.rot[2]=ang;
+            const line=box(br,segLen-.12,.06,.22,deckLine,cx,cy+.03,sz*8.35);line.rot[2]=ang;
           }
           if(i===0)joints.push([sx*ax0,h0]);
           joints.push([sx*ax1,h1]);
@@ -7932,7 +7950,7 @@ function buildArena(){
     /* Csapat térfél jelölő kövek a folyónál, csak a hidak között:
        a sávközéppontokra tett kő a híd fedélzetén ült volna */
     for(const sx of[-1,1])for(const mz of[-54,-18,18,54])
-      box(null,.55,.55,.55,sx<0?bannerBlue:bannerRed,sx*3.9,GROUND_Y+.62,mz);
+      box(null,.55,.55,.55,sx<0?bannerBlue:bannerRed,sx*3.9,GROUND_Y+.55,mz); /* a lejjebb vitt partszegélyen ül */
   });
   sortOpaque(arena);
   /* Álló aréna anyagonként és 64 méteres térbeli darabokban összevonva:
@@ -8751,22 +8769,31 @@ function buildTowerView(team,ownerColor){
       const stripe=box(root,.16,.62,.78,k%2?dark:glowMat,7.28,.82,-2.34+k*.78);
       stripe.rot[2]=-.62;
     }
-    /* Betonplacc a torony körül festett szegélycsíkkal, lőszeres
-       ládák, hordók és homokzsákfalak a kapu két oldalán. Minden
-       része álló és meglévő anyagokat használ, összevonás után
-       nem ad új rajzolási hívást. */
-    box(root,19,.12,19,stoneDark,0,0,0);
+    /* Betonplacc a torony körül festett csapat-szegélycsíkkal (kék,
+       illetve piros), lőszeres ládák, hordók és homokzsákfalak a
+       kapu két oldalán. Minden része álló és meglévő anyagokat
+       használ, összevonás után nem ad új rajzolási hívást.
+       A placc teteje helyi .18, vagyis világban kb. .46: a sáv
+       síkja (.34) és a lerakási zóna síkja (.42) fölött is
+       egyértelműen, a csík teteje pedig kb. .53. Korábban a placc
+       teteje világban .32 volt, a sáv síkja alá temetve, a vékony
+       (.03 magas) csík teteje meg csak 1,4 cm-rel emelkedett a sáv
+       fölé, ezért a kék/piros csík telefonon összevillogott a
+       sávval és a fűvel (z-fighting), főleg nagy zoomnál. A
+       vastagabb, magasabbra emelt placc és csík fizikai távolsága
+       ezt megszünteti, a kellékek is a placc tetejére ülnek. */
+    box(root,19,.34,19,stoneDark,0,.01,0);
     for(const sd of[-1,1]){
-      box(root,18.4,.03,.3,ownerMat,0,.075,sd*8.9);
-      box(root,.3,.03,18.4,ownerMat,sd*8.9,.075,0);
+      box(root,18.4,.06,.42,ownerMat,0,.21,sd*8.9);
+      box(root,.42,.06,18.4,ownerMat,sd*8.9,.21,0);
       for(let k=0;k<3;k++){ /* ládarakás az elülső sarkoknál */
-        const crate=box(root,1.15,.62,.8,woodDark,6.9-k*.24,.37+k*.63,sd*(5.1+k*.3));
+        const crate=box(root,1.15,.62,.8,woodDark,6.9-k*.24,.49+k*.63,sd*(5.1+k*.3));
         crate.rot[1]=sd*(.16+k*.22);
       }
       for(let k=0;k<3;k++) /* hordók a hátsó sarkoknál */
-        cyl(root,.34,.95,k%2?rustMat:armorDark,-7.1+(k%2)*.78,.54,sd*(4.7+((k/2)|0)*.8),'y',.34,14);
+        cyl(root,.34,.95,k%2?rustMat:armorDark,-7.1+(k%2)*.78,.66,sd*(4.7+((k/2)|0)*.8),'y',.34,14);
       for(let row=0;row<3;row++)for(let k=0;k<5;k++){ /* homokzsákfal a kapu mellett */
-        const bag=box(root,.4,.24,.66,woodMat,7.55+(row%2)*.1,.18+row*.25,sd*(2.9+k*.68)+(row%2)*.3);
+        const bag=box(root,.4,.24,.66,woodMat,7.55+(row%2)*.1,.30+row*.25,sd*(2.9+k*.68)+(row%2)*.3);
         bag.rot[1]=(k%2?.06:-.06);
       }
     }
