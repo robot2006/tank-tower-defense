@@ -419,7 +419,7 @@
            Minden patch +0,01 (0.51, 0.52, ...), kivéve ha új tank
            kerül be, akkor +0,1 (például 0.5 után 0.6, a százados
            rész nullázódik). Minden módosításnál itt kell emelni. -->
-      <div class="version-tag" id="versionTag">Béta: 0.5</div>
+      <div class="version-tag" id="versionTag">Béta: 0.51</div>
       <p id="cardCountIntro">A saját 3D modelleid kártyaként kerülnek a csatatérre. Minden játékosnak egy hatalmas beton Flakturmja van. Törd át a három széles híd valamelyikén, és rombold le az ellenség tornyát.</p>
       <div class="row">
         <button class="btn primary big-btn" id="start1v1" type="button">1 vs 1 bot ellen</button>
@@ -13414,8 +13414,8 @@ function renderHand(){
       }
       else{
         selected=i;deployZone.vis=true;
-        if(h.mana<c.cost){setHint('<b>'+c.name+'</b>: még '+Math.ceil(c.cost-h.mana)+' mana kell hozzá.');playSound('error')}
-        else setHint('<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz, vagy akár azon kívülre: akkor a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül.'+(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad. Védelmi lövegek: '+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+'.':c.artillery?' Önjáró löveg: hátul marad, indirekt ívben az egész pályát belövi, újratöltés közben hátrafelé mozog és távolságot tart, töltve 1,5 másodpercre megáll, lő, majd újabb 1,5 másodpercet vár, mielőtt újra elindulna, a Flakturmot nem lövi. Önjáró lövegek: '+artyCount(h)+' / '+MAX_ARTY_PER_PLAYER+'.':''));
+        if(h.mana<c.cost){showManaShortageHint(c,h);playSound('error')}
+        else setHint(selectedReadyHint(c,h));
       }
       renderHand();
     });
@@ -13527,21 +13527,45 @@ function renderCollectionInfo(){
   }
 }
 let hintFadeTimers=[];
+/* A "még X mana kell" tipp élő: amíg a kiválasztott, még ki nem
+   fizethető kártyára vonatkozik, a mana töltődésével a szám
+   magától csökken, és amint megvan a mana, a lerakásra kész
+   tipp váltja fel. Bármilyen más tipp felülírja és leállítja. */
+let manaHintCardId=null,manaHintMissing=0;
 function cancelHintFade(){
   for(const t of hintFadeTimers)clearTimeout(t);
   hintFadeTimers=[];
   const el=$('hint');if(el)el.style.opacity='1';
 }
-function setHint(html){cancelHintFade();$('hint').innerHTML=html}
+function setHint(html){manaHintCardId=null;cancelHintFade();$('hint').innerHTML=html}
+function selectedReadyHint(c,h){
+  return '<b>'+c.name+'</b> kiválasztva. Koppints a zöldessárga lerakási zónádra a lerakáshoz, vagy akár azon kívülre: akkor a kattintásoddal egy vonalban, a zóna legközelebbi pontjára kerül.'
+    +(c.kind==='flak'?' Ez az ágyú mozgásképtelen: ahova lerakod, ott marad. Védelmi lövegek: '+flakCount(h)+' / '+MAX_FLAK_PER_PLAYER+'.'
+      :c.artillery?' Önjáró löveg: hátul marad, indirekt ívben az egész pályát belövi, újratöltés közben hátrafelé mozog és távolságot tart, töltve 1,5 másodpercre megáll, lő, majd újabb 1,5 másodpercet vár, mielőtt újra elindulna, a Flakturmot nem lövi. Önjáró lövegek: '+artyCount(h)+' / '+MAX_ARTY_PER_PLAYER+'.':'');
+}
+function showManaShortageHint(c,h){
+  manaHintMissing=Math.max(1,Math.ceil(c.cost-h.mana));
+  setHint('<b>'+c.name+'</b>: még '+manaHintMissing+' mana kell hozzá.');
+  manaHintCardId=c.id; /* setHint után, különben az törölné */
+}
+function refreshManaShortageHint(h){
+  if(!manaHintCardId)return;
+  if(!S||!S.running||S.over||selected<0||h.hand[selected]!==manaHintCardId){manaHintCardId=null;return}
+  const c=CARD_BY_ID[manaHintCardId];
+  if(h.mana>=c.cost)setHint(selectedReadyHint(c,h));
+  else if(Math.ceil(c.cost-h.mana)!==manaHintMissing)showManaShortageHint(c,h);
+}
 /* Ideiglenes üzenet: 3,6 másodpercig olvasható, utána elhalványul,
    és 5 másodpercen belül eltűnik, visszaáll az alap szöveg. */
 function setHintTransient(html){
+  manaHintCardId=null;
   cancelHintFade();
   $('hint').innerHTML=html;
   hintFadeTimers.push(setTimeout(()=>{$('hint').style.opacity='0'},3600));
   hintFadeTimers.push(setTimeout(()=>{setHintDefault()},5000));
 }
 function setHintDefault(){
+  manaHintCardId=null;
   cancelHintFade();
   $('hint').textContent=S&&S.running
     ?'Válassz egy kártyát, majd koppints a lerakási zónádra.'
@@ -13578,6 +13602,7 @@ function updateHud(force){
   if(mi){const t=(mode==='2v2'?'2 vs 2':'1 vs 1')+' · '+(MAP_NAMES[mapTheme]||mapTheme)+' · '+DIFF_NAMES[difficulty];
     if(mi.textContent!==t)mi.textContent=t}
   renderStats();
+  refreshManaShortageHint(h);
   if(now-handTimer>450){handTimer=now;if(S.running)renderHand()}
 }
 /* Élő statisztika: a középső HUD kártyán csak a kill állás
@@ -13870,7 +13895,7 @@ function deployAt(clientX,clientY){
     playSound('error');return;
   }
   if(h.mana<c.cost){
-    setHint('<b>'+c.name+'</b>: még '+Math.ceil(c.cost-h.mana)+' mana kell hozzá.');
+    showManaShortageHint(c,h);
     playSound('error');return;
   }
   if(placementBlocked(c.id,deployX,deployZ)){
