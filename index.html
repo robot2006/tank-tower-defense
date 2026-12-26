@@ -243,7 +243,12 @@
   .gcard .art{height:2.75rem;flex:none;border-radius:.5rem;overflow:hidden;background:linear-gradient(180deg,#9db8d1 0 46%,#8aa873 55%,#5d7c3a 68% 100%)}
   .gcard .art img{width:100%;height:100%;object-fit:contain;display:block}
   .gcard .art-empty{display:block;width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'%3E%3Cg fill='%23262d33'%3E%3Cpath d='M18 58 L34 44 L96 44 L112 58 Z'/%3E%3Cpath d='M48 44 L58 30 L88 30 L98 44 Z'/%3E%3Crect x='88' y='33' width='58' height='6' rx='3'/%3E%3Crect x='14' y='56' width='104' height='13' rx='6'/%3E%3C/g%3E%3Cg fill='%234b5866'%3E%3Ccircle cx='30' cy='62' r='5'/%3E%3Ccircle cx='52' cy='62' r='5'/%3E%3Ccircle cx='74' cy='62' r='5'/%3E%3Ccircle cx='96' cy='62' r='5'/%3E%3C/g%3E%3C/svg%3E") center/88% auto no-repeat}
-  .gcard .nm{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.86rem;line-height:1.1}
+  /* A kártya minden belső eleme legfeljebb a kártya belső
+     szélességéig nőhet: enélkül a hosszú név (például Jagdpanzer
+     E 100) min-content szélessége túlnyúlt a paddingen, és a név
+     vége, a 0, a kártya szegélyén ült. */
+  .gcard .art,.gcard .nm,.gcard .stats,.gcard .role{min-width:0;max-width:100%}
+  .gcard .nm{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700;font-size:.86rem;line-height:1.1;overflow-wrap:break-word}
   /* A statisztikasor sosem lehet szélesebb a kártyánál: hosszú érték
      (például táras töltés) esetén korábban a teljes stats-blokk
      széthúzódott, így a többi sor jobb szélre igazított értéke is
@@ -340,12 +345,17 @@
     .mana-wrap{grid-column:1;grid-row:1;margin:0;min-width:0}
     .mana-head{font-size:.78rem}
     .mana-bar{height:.55rem;margin-top:.12rem}
-    .hand{grid-column:1/-1;grid-row:2;gap:.36rem;height:8.4rem;padding:.55rem .3rem .22rem;max-width:none;min-width:0;width:100%}
+    .hand{grid-column:1/-1;grid-row:2;gap:.36rem;height:8.55rem;padding:.55rem .3rem .22rem;max-width:none;min-width:0;width:100%}
     .gcard{flex:1 0 calc((100% - 1.08rem)/4);min-width:4.85rem;padding:.24rem .26rem .28rem;gap:.08rem;border-radius:.55rem}
     .gcard .cost{width:1.35rem;height:1.35rem;font-size:.78rem;top:-.35rem;left:-.25rem}
     .gcard .limit-badge{font-size:.6rem;padding:.02rem .3rem;top:-.35rem;right:-.2rem}
-    .gcard .art{height:1.95rem;border-radius:.4rem}
-    .gcard .nm{flex:none;font-size:.68rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gcard .art{height:1.72rem;border-radius:.4rem}
+    /* Mobilon a hosszú kártyanév két sorba törik, nem egy sorban
+       nyúlik a kártya széléig és nem is vágódik le: a Jagdpanzer
+       E 100 vége, a 0 is a belső térközön belül marad. A két sor
+       helye minden kártyán foglalt, így a statisztikák minden
+       kártyán ugyanott kezdődnek. */
+    .gcard .nm{flex:none;font-size:.66rem;line-height:1.12;white-space:normal;overflow:hidden;min-height:2.24em}
     .gcard .stats{flex:none;font-size:.55rem;line-height:1.14;letter-spacing:-.03em;gap:0}
     .gcard .stats .s-cal{display:none}
     .deck-row .s{font-size:.78rem}
